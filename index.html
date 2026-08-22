@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
+<title>البورصة العراقية العالمية | Global Iraqi Stock Exchange</title>
+<meta name="theme-color" content="#FFD700">
+<link href="https://fonts.googleapis.com/css2?family=Kufam:wght@700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(circle at 20% 30%,#0a0a2a,#000000);color:#fff;font-family:'Kufam',sans-serif;padding-bottom:70px;overflow-x:hidden}
+body:lang(en){direction:ltr}
+body:lang(ar){direction:rtl}
+.glass-card{background:rgba(15,15,30,0.85);border:1px solid rgba(255,215,0,0.25);border-radius:24px;padding:18px 10px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.4),0 0 15px rgba(255,215,0,0.15);transition:all 0.3s ease}
+.glass-card:hover{transform:translateY(-5px);border-color:rgba(255,215,0,0.6)}
+.foreign-row{background:rgba(15,15,30,0.85);border:1px solid rgba(255,215,0,0.2);border-radius:24px;padding:15px;margin-bottom:12px;transition:all 0.3s ease}
+.stock-banner{position:fixed;top:0;width:100%;z-index:1000;background:linear-gradient(90deg,#FFD700,#FFA500,#FFD700);color:#000;padding:10px 54px 10px 12px;text-align:center;font-weight:900;font-size:clamp(16px,5vw,20px);animation:bg 3s infinite,goldShine 2s ease-in-out infinite}
+@keyframes bg{0%,100%{box-shadow:0 4px 20px rgba(255,215,0,0.6)}50%{box-shadow:0 4px 34px rgba(255,215,0,1)}}
+@keyframes goldShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.menu-btn{position:fixed;top:10px;right:10px;z-index:1001;font-size:22px;color:#000;cursor:pointer;background:linear-gradient(45deg,#FFD700,#FFA500);padding:10px 12px;border-radius:14px;box-shadow:0 5px 20px rgba(255,215,0,0.6);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.menu-btn:active{transform:scale(0.92)}
+.ai-float{position:fixed;bottom:20px;right:16px;z-index:1001;width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#9C27B0,#4A148C);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;box-shadow:0 5px 20px rgba(156,39,176,0.6);border:2px solid rgba(255,215,0,0.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:aiPulse 2s ease-in-out infinite}
+.ai-float:active{transform:scale(0.9)}
+@keyframes aiPulse{0%,100%{box-shadow:0 5px 20px rgba(156,39,176,0.6)}50%{box-shadow:0 5px 30px rgba(156,39,176,1),0 0 15px rgba(255,215,0,0.5)}}
+.mini-time{position:fixed;top:52px;right:14px;z-index:1000;font-family:'Orbitron';font-size:11px;color:#FFD700;background:rgba(0,0,0,0.5);padding:4px 10px;border-radius:20px}
+.sidebar{position:fixed;top:0;right:-300px;width:270px;max-width:80%;height:100%;background:rgba(10,10,30,0.95);z-index:2000;transition:0.3s ease-in-out;padding-top:65px;border-left:2px solid #FFD700;box-shadow:-20px 0 50px rgba(0,0,0,0.8);backdrop-filter:blur(20px);overflow-y:auto}
+.sidebar.active{right:0}
+.menu-item{padding:14px 20px;color:#FFD700;border-bottom:1px solid rgba(255,215,0,0.12);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:space-between;transition:0.2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.menu-item:hover{background:rgba(255,215,0,0.12)}
+.menu-item:active{transform:scale(0.98)}
+.menu-close{position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,215,0,0.5);color:#FFD700;font-size:12px;padding:6px 14px;border-radius:25px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:1500}
+.wrapper{padding:4px;margin-top:48px}
+.logo-section{text-align:center;margin:0;padding:0}
+.logo-wrap{position:relative;display:inline-block}
+.logo-img{width:200px;max-width:42vw;height:auto;border-radius:50%;animation:lionPulse 6s ease-in-out infinite;filter:drop-shadow(0 0 50px rgba(255,215,0,1));cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.logo-img:active{transform:scale(0.97)}
+@keyframes lionPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.logo-ring{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:230px;max-width:50vw;height:230px;max-height:50vw;border:4px solid rgba(255,215,0,0.4);border-radius:50%;animation:ringGlow 3s ease-in-out infinite}
+@keyframes ringGlow{0%,100%{border-color:rgba(255,215,0,0.2)}50%{border-color:rgba(255,215,0,0.8)}}
+.title-trigger{color:#FFD700;font-size:clamp(18px,5vw,24px);cursor:pointer;font-family:'Orbitron';padding:12px 20px;background:rgba(0,0,0,0.65);border-radius:18px;border:2px solid rgba(255,215,0,0.65);display:inline-block;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.title-trigger:active{transform:scale(0.96)}
+.section-title{color:#00FF88;margin:20px 0 12px 0;border-right:5px solid #00FF88;padding-right:14px;font-size:clamp(18px,4.5vw,22px)}
+body:lang(en) .section-title{border-right:none;border-left:5px solid #00FF88;padding-right:0;padding-left:14px}
+.countries-bar{width:100%;background:rgba(20,20,40,0.7);border:1px solid rgba(255,215,0,0.3);border-radius:50px;padding:8px 4px;margin:15px 0 20px 0}
+.countries-scroll{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;padding:0 8px}
+.country-item{display:flex;flex-direction:column;align-items:center;min-width:70px;padding:8px 0;background:rgba(255,255,255,0.05);border-radius:40px;cursor:pointer;transition:0.1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.country-item:active{transform:scale(0.94)}
+.country-item.active{background:linear-gradient(145deg,#FFD700,#FFA500)}
+.live-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.city-label{font-size:clamp(18px,4.5vw,22px);color:#ddd;margin-bottom:10px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+.kurd-flag{width:42px;height:30px;display:inline-block;background:linear-gradient(#ED2024 33%,#FFF 33% 66%,#278E3C 66%);position:relative;border:1px solid #333;border-radius:4px;margin-left:8px}
+.p-sell{font-size:clamp(28px,8vw,38px);color:#00FF88;font-family:'Orbitron';font-weight:900;position:relative}
+.p-buy{font-size:clamp(18px,6vw,26px);color:#ff4757;font-family:'Orbitron';font-weight:900;margin-top:6px}
+.trend-indicator{position:absolute;top:6px;right:6px;font-size:14px;padding:4px 10px;border-radius:12px;font-weight:900}
+.trend-up{background:#00FF88;color:#000}
+.trend-down{background:#ff4757;color:#fff}
+.trend-same{background:#FFD700;color:#000}
+.fx-top-info{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:8px}
+.fx-flag-icon{font-size:32px}
+.fx-name-text{font-weight:900;font-size:18px;color:#fff}
+.fx-key-label{font-family:'Orbitron';font-size:12px;color:#FFD700}
+.fx-prices-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fx-box{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px 5px;text-align:center}
+.fx-label{font-size:11px;color:#aaa;margin-bottom:6px}
+.fx-val{font-family:'Orbitron';font-weight:900;font-size:clamp(18px,5.5vw,26px)}
+.fx-sell .fx-val{color:#00FF88}
+.fx-buy .fx-val{color:#ff4757}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:95%;max-width:540px;max-height:90vh;overflow-y:auto;background:rgba(10,10,30,0.98);padding:22px;border:2px solid rgba(255,215,0,0.55);z-index:1600;border-radius:28px;backdrop-filter:blur(20px)}
+.admin-input{width:100%;background:#000;border:2px solid rgba(255,215,0,0.2);color:#FFD700;padding:14px;margin:8px 0;text-align:center;font-size:16px;border-radius:20px;font-family:'Orbitron';-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
+.btn{border:none;font-weight:900;border-radius:20px;cursor:pointer;padding:14px;width:100%;font-size:16px;margin:8px 0;font-family:'Orbitron';transition:0.05s transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(0.96)}
+.btn-green{background:linear-gradient(45deg,#00FF88,#00CC66);color:#000}
+.btn-yellow{background:linear-gradient(45deg,#FFD700,#FFC107);color:#000}
+.btn-red{background:linear-gradient(45deg,#FF4444,#CC0000);color:#fff}
+.btn-update{background:linear-gradient(45deg,#FFD700,#FFA500);color:#000}
+.btn-purple{background:linear-gradient(45deg,#9C27B0,#4A148C);color:#fff}
+.bubble-popup{position:fixed;top:120px;left:50%;transform:translateX(-50%) scale(0.9);background:rgba(0,0,0,0.85);border:1px solid rgba(255,215,0,0.6);border-radius:60px;padding:12px 30px;color:#FFD700;opacity:0;transition:0.3s;z-index:3000}
+.bubble-popup.show{opacity:1;transform:translateX(-50%) scale(1)}
+.ticker-container{width:100%;background:rgba(0,0,0,0.9);border:2px solid rgba(255,215,0,0.4);border-radius:20px;overflow:hidden;margin:2px 0;height:88px;position:relative;z-index:100}
+.ticker-label{display:inline-block;background:linear-gradient(45deg,#FFD700,#FFA500);color:#000;padding:5px 14px;font-weight:900;font-size:16px;border-radius:14px;white-space:nowrap;flex-shrink:0;margin-bottom:4px}
+.ticker-track{position:absolute;left:8px;right:8px;top:0;height:100%;overflow:hidden}
+.ticker-content{position:absolute;left:0;top:50%;transform:translateY(-50%);white-space:nowrap;will-change:transform}
+.ticker-item{color:#FFD700;font-size:18px;font-weight:700;display:inline-block;padding:0 25px}
+.ticker-item.pro-ad{color:#00FF88;font-weight:900}
+.ticker-sep{color:#FFA500;font-size:16px;display:inline-block;padding:0 5px}
+.advertise-banner{background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,165,0,0.1));border:2px solid rgba(255,215,0,0.4);border-radius:20px;padding:22px;text-align:center;margin:15px 0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.advertise-banner:active{transform:scale(0.98)}
+.advertise-banner-title{font-size:24px;font-weight:900;color:#FFD700}
+.advertise-banner-sub{font-size:15px;color:#aaa;margin-top:5px}
+.viewport{position:relative;width:100%;height:460px;background:#050505;border-radius:40px;border:2px solid rgba(255,215,0,0.5);overflow:hidden;margin:15px 0}
+#candleCanvas{position:absolute;width:100%;height:100%;z-index:1;background:#050505}
+.city-box{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:linear-gradient(145deg,#fff7ad,#ffd700,#b8860b,#ffd700,#fff7ad);color:#000;padding:8px 35px;border-radius:50px;font-weight:900;font-size:18px;z-index:50;display:flex;align-items:center;gap:12px;transition:all 0.9s cubic-bezier(0.175,0.885,0.32,1.275)}
+.price-line{position:absolute;width:100%;height:3px;z-index:40;transition:top 2.5s cubic-bezier(0.4,0,0.2,1)}
+.line-green{border-top:3px solid #00ff88;filter:drop-shadow(0 0 15px #00ff88)}
+.line-red{border-top:3px solid #ff4444;filter:drop-shadow(0 0 15px #ff4444)}
+.price-display{background:rgba(0,0,0,0.95);border:2px solid #ffd700;padding:4px 12px;border-radius:12px;margin-right:20px;transform:translateY(-50%)}
+.price-text{font-family:'Orbitron';font-size:20px;font-weight:900}
+.particle{position:absolute;width:5px;height:5px;background:#ffd700;border-radius:50%;pointer-events:none;z-index:60}
+@keyframes explode-stars{0%{transform:translate(0,0) scale(1.5);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.entry-hide{opacity:0;transform:translateY(-50%) scale(0.5)}
+.price-notification{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);border:2px solid #FFD700;border-radius:50px;padding:12px 25px;z-index:2000;font-family:'Orbitron';font-size:16px;display:flex;align-items:center;gap:12px;opacity:0;transition:0.3s;pointer-events:none}
+.price-notification.show{opacity:1}
+.ai-chat-box{background:rgba(0,0,0,0.5);border:1px solid rgba(156,39,176,0.4);border-radius:15px;padding:12px;margin:10px 0;max-height:300px;overflow-y:auto}
+.ai-message{padding:10px 14px;border-radius:15px;margin-bottom:8px;font-size:13px;line-height:1.6}
+.ai-message.bot{background:rgba(156,39,176,0.15);border:1px solid rgba(156,39,176,0.3);color:#E1BEE7}
+.ai-message.user{background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.2);color:#FFD700;text-align:left}
+.ai-quick-btn{background:rgba(156,39,176,0.2);border:1px solid rgba(156,39,176,0.4);color:#CE93D8;padding:6px 12px;border-radius:20px;font-size:11px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ai-quick-btn:active{transform:scale(0.95)}
+.pro-plan-card{background:linear-gradient(135deg,rgba(255,215,0,0.1),rgba(0,0,0,0.5));border:2px solid rgba(255,215,0,0.3);border-radius:20px;padding:15px;margin:10px 0;text-align:center}
+.pro-plan-card.featured{border-color:#00FF88;box-shadow:0 0 20px rgba(0,255,136,0.2)}
+.zain-cash-box{background:rgba(0,150,80,0.1);border:2px solid rgba(0,150,80,0.4);border-radius:15px;padding:15px;text-align:center;margin:10px 0}
+.zain-cash-number{font-family:'Orbitron';font-size:20px;color:#00FF88;font-weight:900;margin:10px 0;letter-spacing:2px}
+.zain-cash-btn{background:linear-gradient(45deg,#009650,#006B3C);color:#fff;border:none;padding:14px;border-radius:20px;font-weight:900;font-size:16px;font-family:'Orbitron';width:100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.zain-cash-btn:active{transform:scale(0.96)}
+.pro-code-input{background:#000;border:2px solid rgba(0,255,136,0.3);color:#00FF88;padding:16px;border-radius:15px;text-align:center;font-size:20px;font-family:'Orbitron';width:100%;margin:8px 0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box;letter-spacing:1px}
+.trial-badge{background:linear-gradient(45deg,#2196F3,#0D47A1);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:900;display:inline-block}
+.trial-expired-badge{background:linear-gradient(45deg,#FF4444,#CC0000);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:900;display:inline-block}
+.admin-ad-item{background:#111;border:1px solid #333;border-radius:8px;padding:8px;margin-bottom:5px}
+.admin-code-item{background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);border-radius:8px;padding:8px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.trial-expired-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:5000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.trial-expired-overlay.show{display:flex}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7915631449697284" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="menu-btn" onclick="bubbleClick(event);toggleMenu()">&#9776;</div>
+<div class="ai-float" onclick="bubbleClick(event);openAI()">&#129302;</div>
+<div class="stock-banner" id="bannerText">&#127470;&#127466; البورصة العراقية العالمية | Global Iraqi Stock Exchange | PRO</div>
+<div class="mini-time" id="miniTopTime">آخر تحديث: -</div>
+<div class="sidebar" id="sidebar">
+<div class="menu-close" onclick="bubbleClick(event);toggleMenu()">&#10005;</div>
+<div class="menu-item" onclick="bubbleClick(event);openCalc()"><span id="menuCalc">&#128199; حاسبة الصرف</span><span>&rsaquo;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);openNormalCalc()"><span id="menuNormalCalc">&#129518; حاسبة عادية</span><span>&rsaquo;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);openAI()"><span id="menuAI">&#129302; المساعد الذكي PRO</span><span>&rsaquo;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);openPRO()"><span id="menuPRO">&#11088; اشتراك PRO</span><span>&rsaquo;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);toggleLanguage()"><span id="menuLang">&#127760; English</span><span>&rsaquo;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);window.open('https://t.me/Borsa_Iraq_exchange','_blank')" style="color:#00FF88"><span id="menuTelegram">&#128226; قناة تليجرام</span><span>&#8599;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);shareApp()"><span id="menuShare">&#128226; مشاركة التطبيق</span><span>&#8599;</span></div>
+<div class="menu-item" onclick="bubbleClick(event);openDisclaimer()" style="font-size:12px;color:#888"><span>&#9888; Disclaimer</span><span>&rsaquo;</span></div>
+</div>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="modal" id="calcBS">
+<h3 id="calcTitle" style="color:#FFD700;text-align:center;margin-bottom:15px">&#128199; حاسبة الصرف المفصلة</h3>
+<div id="calcSection1" style="color:#FFD700;font-size:14px;margin:15px 0 10px 0;border-bottom:1px solid rgba(255,215,0,0.2);padding-bottom:5px">&#128181; تحويل الدولار إلى دينار</div>
+<div style="text-align:center;margin-bottom:10px"><input type="number" id="usd-in" class="admin-input" placeholder="أدخل مبلغ الدولار $" oninput="doBSCalc()"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+<div class="glass-card" style="padding:10px"><span id="calcSellLabel" style="color:#00FF88;font-size:11px">سعر البيع</span><div id="res-s" style="color:#00FF88;font-size:22px;font-family:'Orbitron';font-weight:900">0</div></div>
+<div class="glass-card" style="padding:10px"><span id="calcBuyLabel" style="color:#ff4757;font-size:11px">سعر الشراء</span><div id="res-b" style="color:#ff4757;font-size:22px;font-family:'Orbitron';font-weight:900">0</div></div>
+</div>
+<div id="calcSection2" style="color:#FFD700;font-size:14px;margin:15px 0 10px 0;border-bottom:1px solid rgba(255,215,0,0.2);padding-bottom:5px">&#128176; تحويل الدينار إلى دولار</div>
+<div style="text-align:center;margin-bottom:10px"><input type="number" id="iqd-in" class="admin-input" placeholder="أدخل مبلغ الدينار IQD" oninput="doRevBSCalc()"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;">
+<div class="glass-card" style="padding:10px"><span id="calcUsdSellLabel" style="color:#00FF88;font-size:11px">بالدولار (بيع)</span><div id="res-usd-s" style="color:#00FF88;font-size:20px;font-family:'Orbitron';font-weight:900">0</div></div>
+<div class="glass-card" style="padding:10px"><span id="calcUsdBuyLabel" style="color:#ff4757;font-size:11px">بالدولار (شراء)</span><div id="res-usd-b" style="color:#ff4757;font-size:20px;font-family:'Orbitron';font-weight:900">0</div></div>
+</div>
+<div id="calcSectionUser" style="color:#FFA500;font-size:14px;margin:20px 0 10px 0;border-bottom:1px solid rgba(255,165,0,0.3);padding-bottom:5px">👤 سعر المستخدم الخاص للصيرفة</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+<input type="number" id="userSellPrice" class="admin-input" placeholder="سعر بيعك (100$)" style="font-size:14px;padding:10px">
+<input type="number" id="userBuyPrice" class="admin-input" placeholder="سعر شرائك (100$)" style="font-size:14px;padding:10px">
+</div>
+<div style="font-size:11px;color:#aaa;margin-bottom:10px;text-align:center">كل صيرفي يدخل سعره الخاص — النتائج تحسب بناءً على سعرك أنت</div>
+<div style="text-align:center;margin-bottom:10px"><input type="number" id="user-usd-in" class="admin-input" placeholder="أدخل مبلغ الدولار $" oninput="doUserBSCalc()"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+<div class="glass-card" style="padding:10px"><span style="color:#00FF88;font-size:11px">بيع المستخدم</span><div id="user-res-s" style="color:#00FF88;font-size:22px;font-family:'Orbitron';font-weight:900">0</div></div>
+<div class="glass-card" style="padding:10px"><span style="color:#ff4757;font-size:11px">شراء المستخدم</span><div id="user-res-b" style="color:#ff4757;font-size:22px;font-family:'Orbitron';font-weight:900">0</div></div>
+</div>
+<div style="text-align:center;margin-bottom:10px"><input type="number" id="user-iqd-in" class="admin-input" placeholder="أدخل مبلغ الدينار IQD" oninput="doUserRevBSCalc()"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px">
+<div class="glass-card" style="padding:10px"><span style="color:#00FF88;font-size:11px">بالدولار (بيع)</span><div id="user-res-usd-s" style="color:#00FF88;font-size:20px;font-family:'Orbitron';font-weight:900">0</div></div>
+<div class="glass-card" style="padding:10px"><span style="color:#ff4757;font-size:11px">بالدولار (شراء)</span><div id="user-res-usd-b" style="color:#ff4757;font-size:20px;font-family:'Orbitron';font-weight:900">0</div></div>
+</div>
+<button class="btn btn-red" id="calcCloseBtn" onclick="bubbleClick(event);closeAll()">إغلاق</button>
+</div>
+<div class="modal" id="normalCalcModal">
+<h3 id="normalCalcTitle" style="color:#FFD700;text-align:center;margin-bottom:15px">&#129518; الحاسبة العادية</h3>
+<div class="glass-card" style="padding:15px">
+<input type="number" id="num1" class="admin-input" placeholder="الرقم الأول" style="margin-bottom:10px">
+<select id="operator" class="admin-input" style="margin-bottom:10px"><option value="+">+ جمع</option><option value="-">- طرح</option><option value="*">× ضرب</option><option value="/">÷ قسمة</option></select>
+<input type="number" id="num2" class="admin-input" placeholder="الرقم الثاني" style="margin-bottom:10px">
+<button class="btn btn-green" id="normalCalcBtn" onclick="bubbleClick(event);calculateNormal()">احسب</button>
+<div style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,215,0,0.3);border-radius:15px;padding:12px;text-align:center;margin-top:15px"><div id="normalResultLabel" style="color:#aaa">النتيجة</div><div style="font-family:'Orbitron';font-size:28px;font-weight:900;color:#FFD700" id="normalResult">0</div></div>
+</div>
+<button class="btn btn-red" id="normalCloseBtn" onclick="bubbleClick(event);closeAll()">إغلاق</button>
+</div>
+<div class="modal" id="aiModal">
+<h3 style="color:#9C27B0;text-align:center;margin-bottom:10px">&#129302; المساعد الذكي PRO</h3>
+<div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0">
+<div class="ai-quick-btn" onclick="bubbleClick(event);askAI('هل سعر الدولار سيرتفع؟')">&#128201; هل سعر الدولار سيرتفع؟</div>
+<div class="ai-quick-btn" onclick="bubbleClick(event);askAI('تحليل سوق النفط')">&#128474; تحليل سوق النفط</div>
+<div class="ai-quick-btn" onclick="bubbleClick(event);askAI('نصائح للصيرفة')">&#128161; نصائح للصيرفة</div>
+<div class="ai-quick-btn" onclick="bubbleClick(event);askAI('تنبيهات السوق')">&#128276; تنبيهات السوق</div>
+<div class="ai-quick-btn" onclick="bubbleClick(event);askAI('مميزات البرنامج')">&#128241; مميزات البرنامج</div>
+</div>
+<div class="ai-chat-box" id="aiChatBox"></div>
+<input type="text" id="aiInput" class="admin-input" style="border-color:rgba(156,39,176,0.3);color:#CE93D8" placeholder="اكتب سؤالك هنا..." onkeypress="if(event.key==='Enter')askAI()">
+<button class="btn btn-purple" onclick="bubbleClick(event);askAI()" style="margin-top:5px">إرسال</button>
+<div style="font-size:10px;color:#ff4757;margin-top:8px;text-align:center;font-weight:700" id="aiDisclaimer">&#9888; هذه نصائح استرشادية وليست توصيات ملزمة</div>
+<button class="btn btn-red" onclick="bubbleClick(event);closeAll()" style="margin-top:5px">إغلاق</button>
+</div>
+<div class="modal" id="proModal">
+<h3 style="color:#FFD700;text-align:center;margin-bottom:15px">&#11088; فتح الباقات الكاملة</h3>
+<div id="proStatusBox" style="text-align:center;margin-bottom:15px"></div>
+<div class="glass-card" style="padding:15px;margin-bottom:15px">
+<div style="color:#00FF88;margin-bottom:10px">&#128273; لديك كود تفعيل؟</div>
+<input type="text" id="proCodeInput" class="pro-code-input" placeholder="VIP-ALL-M-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onfocus="this.select()" onclick="this.focus();this.select()" style="min-height:56px">
+<div style="display:flex;gap:8px">
+<button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);pasteProCode()">📋 لصق الكود</button>
+<button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);activateProCode()">تفعيل</button>
+</div>
+</div>
+<div class="pro-plan-card featured" id="planAll">
+<div style="font-size:18px;font-weight:900;color:#FFD700;font-family:'Orbitron'">&#11088; فتح الباقات: الإعلان + الذكاء + الحاسبة</div>
+<div style="font-size:30px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:8px 0">15,000 <span style="font-size:14px;color:#aaa">د.ع/شهر</span></div>
+<div style="font-size:12px;color:#aaa;text-align:right;padding:10px 0"><div>&#10003; فتح بانر الباقات</div><div>&#10003; فتح إدارة الإعلانات المتحركة</div><div>&#10003; فتح المساعد الذكي AI</div><div>&#10003; فتح حاسبة الصيرفة</div><div>&#10003; التفعيل الأوتوماتيكي لإظهار السعر</div><div style="color:#00FF88;font-weight:900">&#10003; باقة واحدة شاملة بدون تقسيم</div></div>
+<button class="btn btn-green" onclick="bubbleClick(event);subscribePlan('all')">اشترك الآن</button>
+</div>
+<div class="zain-cash-box">
+<div style="color:#009650;font-weight:900;font-size:14px;margin-bottom:8px">&#128179; الدفع عبر زين كاش</div>
+<div class="zain-cash-number" id="zainCashNumber">+9647501700795</div>
+<button class="zain-cash-btn" onclick="bubbleClick(event);showZainCash()">ادفع بزين كاش</button>
+<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">الباقات الكاملة 15,000 د.ع — ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
+</div>
+<button class="btn btn-red" onclick="bubbleClick(event);closeAll()" style="margin-top:10px">إغلاق</button>
+</div>
+<div class="modal" id="emergencyModal">
+<h3 id="emergencyTitle" style="color:#FF4444;text-align:center;font-family:Orbitron;font-size:26px">&#128680; لوحة التحكم</h3>
+<div class="glass-card" style="padding:18px;margin:14px 0;text-align:center">
+<div id="serverInfo" style="font-size:20px;color:#00FF88;font-family:Orbitron;font-weight:900">&#128994; الخدمة نشطة</div>
+<div style="font-size:14px;color:#FFD700;margin-top:8px"><span id="sourceLabel">المصدر:</span> <span id="fxLastSource">الخادم الرئيسي</span></div>
+<div id="debugMessage" style="font-size:12px;color:#aaa;margin-top:10px"></div>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px">
+<div style="color:#FFD700;margin-bottom:10px" id="statsTitle">&#128202; إحصائيات التطبيق</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span id="statsOpenCount" style="color:#aaa">عدد مرات الفتح:</span><span id="visitCounter" style="color:#00FF88;font-family:Orbitron;font-size:22px;font-weight:900">0</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="statsLastOpen" style="color:#aaa">آخر فتح:</span><span id="lastVisit" style="color:#FFD700;font-size:12px">-</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:#aaa" id="statsProUsers">مشتركين PRO:</span><span id="proUsersCount" style="color:#00FF88;font-family:Orbitron;font-size:18px;font-weight:900">0</span></div>
+<button class="btn btn-update" id="resetStatsBtn" style="margin-top:10px;padding:8px" onclick="bubbleClick(event);resetCounter()">إعادة تعيين</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px">
+<div style="color:#FFD700;margin-bottom:10px" id="localPricesTitle">&#128181; الأسعار المحلية</div>
+<input type="number" id="m-sell" class="admin-input" placeholder="سعر البيع">
+<input type="number" id="m-buy" class="admin-input" placeholder="سعر الشراء">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn btn-green" id="localAutoBtn" onclick="bubbleClick(event);startLiveLocal()">تلقائي</button><button class="btn btn-yellow" id="localManualBtn" onclick="bubbleClick(event);stopLiveLocal()">يدوي</button></div>
+<button class="btn btn-update" id="localSaveBtn" onclick="bubbleClick(event);saveLocalManual()">حفظ</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px">
+<div style="color:#FFD700;margin-bottom:10px" id="foreignTitle">&#127759; العملات الأجنبية</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn btn-green" id="foreignAutoBtn" onclick="bubbleClick(event);startLiveForeign()">تلقائي</button><button class="btn btn-yellow" id="foreignManualBtn" onclick="bubbleClick(event);stopLiveForeign()">يدوي</button></div>
+<div id="foreignAdminList" style="margin-top:10px"></div>
+<button class="btn btn-update" id="foreignSaveBtn" onclick="bubbleClick(event);saveForeignManual()">حفظ</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px">
+<div style="color:#FFD700;margin-bottom:10px" id="citiesTitle">&#127961; زيادات المحافظات</div>
+<div id="citiesAdminList"></div>
+<button class="btn btn-update" id="citiesSaveBtn" onclick="bubbleClick(event);saveCitiesManual()">حفظ</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(255,215,0,0.4)">
+<div style="color:#FFD700;margin-bottom:10px;font-weight:900">&#128226; إدارة الإعلانات المتحركة</div>
+<input id="newAdInput" class="admin-input" placeholder="اكتب إعلان..." style="padding:8px;font-size:13px;margin:5px 0">
+<select id="newAdType" class="admin-input" style="padding:6px;font-size:12px;margin:5px 0"><option value="normal">إعلان عادي</option><option value="pro">إعلان PRO (أخضر)</option></select>
+<button class="btn btn-green" onclick="bubbleClick(event);addTickerAd()" style="padding:8px;font-size:13px;margin-top:5px">+ إضافة إعلان (30 يوم)</button>
+<div style="display:flex;justify-content:space-between;margin-top:8px"><span style="color:#aaa;font-size:10px">العدد: <span id="tickerAdCount" style="color:#FFD700">0</span></span><button onclick="clearAllTickerAds()" style="background:#222;color:#ff4757;border:1px solid #ff4757;padding:4px 8px;border-radius:8px;font-size:10px;cursor:pointer">مسح الكل</button></div>
+<div id="tickerAdList" style="max-height:120px;overflow-y:auto;margin-top:5px"></div>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(255,215,0,0.4)">
+<div style="color:#FFD700;margin-bottom:10px;font-weight:900">&#128227; بانر "أعلن تربح"</div>
+<input id="advertiseText" class="admin-input" placeholder="نص البانر..." style="padding:8px;font-size:13px;margin:5px 0">
+<input id="advertisePhone" class="admin-input" placeholder="رقم التواصل..." style="padding:8px;font-size:13px;margin:5px 0">
+<button class="btn btn-green" onclick="bubbleClick(event);saveAdvertiseBanner()" style="padding:8px;font-size:13px">حفظ البانر</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(0,255,136,0.4)">
+<div style="color:#00FF88;margin-bottom:10px;font-weight:900">&#128273; توليد أكواد PRO</div>
+<select id="codeTypeSelect" class="admin-input" style="padding:8px;font-size:13px;margin:5px 0">
+<option value="all">كود شامل (ALL) — يفتح كل الخدمات</option>
+</select>
+<select id="codeDurationSelect" class="admin-input" style="padding:8px;font-size:13px;margin:5px 0">
+<option value="monthly">شهري (30 يوم)</option>
+<option value="yearly">سنوي (365 يوم)</option>
+</select>
+<button class="btn btn-green" onclick="bubbleClick(event);generateProCode()" style="padding:10px;font-size:14px">&#128272; توليد كود جديد</button>
+<div id="genCodeResult" style="display:none;margin-top:10px">
+<div style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:10px;padding:12px;text-align:center">
+<div style="color:#aaa;font-size:10px">الكود الناتج:</div>
+<div id="genCodeText" style="color:#00FF88;font-family:Orbitron;font-size:18px;font-weight:900;margin:8px 0;letter-spacing:2px"></div>
+<button onclick="copyGeneratedCode()" style="background:#FFD700;color:#000;border:none;padding:6px 16px;border-radius:15px;font-weight:900;font-size:12px;cursor:pointer">&#128203; نسخ الكود</button>
+</div>
+</div>
+<div style="margin-top:10px"><div style="color:#aaa;font-size:10px;margin-bottom:5px">الأكواد المولدة:</div><div id="generatedCodesList" style="max-height:100px;overflow-y:auto"></div></div>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(33,150,243,0.3)">
+<div style="color:#2196F3;margin-bottom:10px;font-weight:900">&#128101; إدارة المشتركين</div>
+<div id="subscribersList" style="max-height:150px;overflow-y:auto"></div>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(0,150,80,0.3)">
+<div style="color:#009650;margin-bottom:10px;font-weight:900">&#128179; رقم زين كاش للدفع</div>
+<input id="zainCashAdminInput" class="admin-input" placeholder="رقم زين كاش..." style="padding:8px;font-size:14px" value="+9647501700795">
+<button class="btn btn-green" onclick="bubbleClick(event);saveZainCashNumber()" style="padding:10px;font-size:13px">حفظ الرقم</button>
+</div>
+<button class="btn btn-red" id="emergencyCloseBtn" onclick="bubbleClick(event);closeAll()">إغلاق</button>
+</div>
+<div id="priceNotification" class="price-notification"><span id="notifIcon">&#128200;</span><span id="notifText">السعر الآن</span></div>
+<div class="overlay" id="disclaimerOverlay" style="display:none;z-index:3000;justify-content:center;align-items:center;flex-direction:column">
+<div style="background:rgba(10,10,30,0.98);max-width:400px;width:90%;border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:25px;margin:20px;text-align:left">
+<h3 style="color:#FFD700;text-align:center;margin-bottom:20px;font-family:Orbitron">⚠️ Disclaimer</h3>
+<p style="color:#ccc;font-size:13px;line-height:1.8;margin-bottom:15px">This application provides exchange rate information for informational purposes only. It does not constitute financial, investment, or trading advice.</p>
+<p style="color:#ccc;font-size:13px;line-height:1.8;margin-bottom:15px">Exchange rates are subject to change without notice. The application is not responsible for any financial losses or decisions made based on the information provided.</p>
+<p style="color:#ccc;font-size:13px;line-height:1.8;margin-bottom:15px">The AI assistant provides general information and should not be relied upon for financial decisions. Always consult a licensed financial advisor before making investment decisions.</p>
+<p style="color:#888;font-size:12px;line-height:1.8;margin-bottom:20px">By using this application, you acknowledge and agree to this disclaimer.</p>
+<button class="btn btn-green" onclick="bubbleClick(event);closeDisclaimer()" style="width:100%">OK, I Understand</button>
+</div>
+</div>
+<div class="trial-expired-overlay" id="trialExpiredOverlay">
+<div style="font-size:48px;margin-bottom:20px">&#128546;</div>
+<h2 style="color:#FFD700;font-family:Orbitron;margin-bottom:15px" id="expiredTitle">انتهت تجربتك المجانية</h2>
+<p style="color:#aaa;font-size:14px;margin-bottom:20px;max-width:320px" id="expiredSub">افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع</p>
+<button class="btn btn-green" style="max-width:280px" onclick="bubbleClick(event);openPRO()" id="expiredSubscribeBtn">&#11088; افتح الباقات الآن</button>
+</div>
+<div class="wrapper">
+<div class="admob-banner-top" style="margin:0;text-align:center;display:none"><ins class="adsbygoogle" style="display:inline-block;width:100%;max-height:70px" data-ad-client="ca-pub-7915631449697284" data-ad-slot="8806179716" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+<div style="text-align:center;margin-bottom:2px"><div class="ticker-label" id="tickerLabel">&#128226; إعلانات</div></div>
+<div class="ticker-container">
+<div class="ticker-track"><div class="ticker-content" id="tickerContent"></div></div>
+</div>
+<div class="logo-section">
+<div class="logo-wrap">
+<div class="logo-ring"></div>
+<img class="logo-img" id="secretLogo" src="https://i.postimg.cc/fRPdGcf5/macaron-1773097725261-edit-1622017595952679.jpg" alt="logo">
+</div>
+</div>
+<div style="text-align:center;margin-top:2px"><div class="title-trigger" id="mainTitle" onclick="bubbleClick(event)">بُورْصَة العِرَاق العَالَمِيَّة</div></div>
+<div class="viewport" id="viewport">
+<canvas id="candleCanvas"></canvas>
+<div id="particle-field"></div>
+<div class="city-box" id="cityContainer"><span id="flagIcon">&#127470;&#127466;</span><span id="cityName">بغداد</span></div>
+<div id="sellLine" class="price-line line-green" style="top:35%"><div class="price-display" id="sellBox"><span class="price-text" style="color:#00ff88" id="sellVal">153,200</span><span style="font-size:10px;color:#ffd700;margin-right:8px">SELL</span></div></div>
+<div id="buyLine" class="price-line line-red" style="top:55%"><div class="price-display" id="buyBox"><span class="price-text" style="color:#ff4444" id="buyVal">152,800</span><span style="font-size:10px;color:#ffd700;margin-right:8px">BUY</span></div></div>
+</div>
+<div class="countries-bar"><div class="countries-scroll" id="countryBar"></div></div>
+<div class="bubble-popup" id="countryBubble"><span id="bubbleMessage"></span></div>
+<div class="advertise-banner" id="advertiseBanner" onclick="bubbleClick(event);openPRO()">
+<div class="advertise-banner-title" id="advertiseBannerTitle">&#128227; افتح الباقات</div>
+<div class="advertise-banner-sub" id="advertiseBannerSub">الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع</div>
+</div>
+<div class="section-title" id="citiesSectionTitle">&#128205; أسعار المحافظات</div>
+<div class="live-rates" id="ratesGrid"></div>
+<div class="section-title" id="foreignSectionTitle">&#127759; العملات الأجنبية</div>
+<div id="foreignList"></div>
+<div class="admob-banner-bottom" style="margin:0;text-align:center;display:none"><ins class="adsbygoogle" style="display:inline-block;width:100%;max-height:70px" data-ad-client="ca-pub-7915631449697284" data-ad-slot="7213662332" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+</div><script>
+Number.prototype._orig=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(){return this._orig.call(this,"en-US")};
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{
+if(e.ctrlKey&&(e.key==='u'||e.key==='s'||e.key==='i'||e.key==='j'||e.key==='c'))e.preventDefault();
+if(e.keyCode===123)e.preventDefault();
+});
+
+try{
+firebase.initializeApp({
+apiKey:atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr"),
+authDomain:"iraq-stock-b3561-6e5df.firebaseapp.com",
+databaseURL:"https://iraq-stock-b3561-6e5df-default-rtdb.firebaseio.com",
+projectId:"iraq-stock-b3561-6e5df",
+storageBucket:"iraq-stock-b3561-6e5df.firebasestorage.app",
+messagingSenderId:"59291571626",
+appId:"1:59291571626:web:c0c300c2d90a0e59cc07d3",
+measurementId:"G-MCYJKR2X2B"
+});
+var db=firebase.firestore();
+}catch(e){var db=null}
+var GEMINI_API_KEY=atob("QVEuQWI4Uk42SVZHd2ltTmRONk5FR2xoMVZpNzJSVlZWNWdnbTl2WXZ2dTZ4Y3N4NUJkaFE=");
+
+let isEnglish=false;
+let localLive=true,foreignLive=true;
+let visitCount=0;
+let chartIndex=0,chartUpdateInterval=null;
+let clickCount=0,clickTimer=null;
+let candleData=[],volumeData=[],lastPrice=153000;
+let foreignMap={},foreignManual={};
+let st={buy:153000,sell:153000,prevSell:153000,trend:'same',lastUpdate:'-'};
+
+const ZAIN_DEFAULT='+9647501700795';
+const ADMIN_PASSWORD='@10079';
+const TRIAL_DAYS=7;
+const _0x5f2=[
+"aHR0cHM6Ly93aWxkLWdyYXNzLWUyNzBib3JzYS1pcmFxLXByb3h5LWJhY2t1cC5zNjMwNDI4NTQud29ya2Vycy5kZXYvcmF0ZXM=",
+"aHR0cHM6Ly9yZXN0bGVzcy1tZWFkb3ctM2VkZGJvcnNhLWlyYXEtcHJveHktbWFpbjIuczYzMDQyODU0LndvcmtlcnMuZGV2L3JhdGVz"
+];
+const MAIN_SERVER_CF={url:atob(_0x5f2[0]),backupUrl:atob(_0x5f2[1])};
+
+let cityOffsets={"بغداد":200,"البصره":50,"أربيل":0,"كركوك":60,"السليمانية":75,"دهوك":40,"نينوى":30,"النجف":75,"كربلاء":80};
+
+const FX_CURRENCIES=[
+{key:'EUR',ar:'يورو',flag:'🇪🇺',en:'Euro'},
+{key:'GBP',ar:'باوند',flag:'🇬🇧',en:'Pound'},
+{key:'TRY',ar:'تركي',flag:'🇹🇷',en:'Turkish Lira'},
+{key:'IRR',ar:'تومان',flag:'🇮🇷',en:'Toman'},
+{key:'NOK',ar:'نرويجي',flag:'🇳🇴',en:'Norwegian Krone'},
+{key:'SEK',ar:'سويدي',flag:'🇸🇪',en:'Swedish Krona'},
+{key:'JOD',ar:'أردني',flag:'🇯🇴',en:'Jordanian Dinar'},
+{key:'SAR',ar:'سعودي',flag:'🇸🇦',en:'Saudi Riyal'},
+{key:'AED',ar:'إماراتي',flag:'🇦🇪',en:'UAE Dirham'},
+{key:'CAD',ar:'كندي',flag:'🇨🇦',en:'Canadian Dollar'},
+{key:'AUD',ar:'أسترالي',flag:'🇦🇺',en:'Australian Dollar'},
+{key:'CHF',ar:'سويسري',flag:'🇨🇭',en:'Swiss Franc'},
+{key:'DKK',ar:'دنماركي',flag:'🇩🇰',en:'Danish Krone'},
+{key:'QAR',ar:'قطري',flag:'🇶🇦',en:'Qatari Riyal'},
+{key:'KWD',ar:'كويتي',flag:'🇰🇼',en:'Kuwaiti Dinar'}
+];
+
+const chartCities=[
+{name:"بغداد",flag:"iq",offsetKey:"بغداد",nameAr:"بغداد",nameEn:"Baghdad"},
+{name:"أربيل",flag:"kd",offsetKey:"أربيل",nameAr:"أربيل",nameEn:"Erbil"},
+{name:"البصره",flag:"iq",offsetKey:"البصره",nameAr:"البصره",nameEn:"Basra"},
+{name:"السليمانية",flag:"kd",offsetKey:"السليمانية",nameAr:"السليمانية",nameEn:"Sulaymaniyah"}
+];
+
+const citiesList=[
+{name:"بغداد",id:"baghdad"},
+{name:"البصره",id:"basra"},
+{name:"أربيل",id:"erbil"},
+{name:"كركوك",id:"kirkuk"},
+{name:"السليمانية",id:"sulaymaniyah"},
+{name:"دهوك",id:"duhok"},
+{name:"نينوى",id:"nineveh"},
+{name:"النجف",id:"najaf"},
+{name:"كربلاء",id:"karbala"}
+];
+
+function bubbleClick(event){
+if(!event)return;
+let x=event.clientX,y=event.clientY;
+let b=document.createElement('div');
+b.className='particle';
+b.style.position='fixed';
+b.style.left=(x-10)+'px';
+b.style.top=(y-10)+'px';
+b.style.width='20px';
+b.style.height='20px';
+b.style.background='radial-gradient(circle,rgba(255,215,0,0.8),rgba(255,165,0,0.2))';
+b.style.borderRadius='50%';
+b.style.pointerEvents='none';
+b.style.zIndex='10000';
+b.style.animation='explode-stars 0.4s ease-out forwards';
+document.body.appendChild(b);
+setTimeout(()=>b.remove(),400);
+}
+
+function showBubble(msg,duration=2000){
+let bubble=document.getElementById('countryBubble');
+if(!bubble)return;
+document.getElementById('bubbleMessage').textContent=msg;
+bubble.classList.add('show');
+setTimeout(()=>bubble.classList.remove('show'),duration);
+}
+
+function toggleLanguage(){
+isEnglish=!isEnglish;
+if(isEnglish){
+document.documentElement.lang='en';
+document.documentElement.dir='ltr';
+document.getElementById('bannerText').innerHTML="🇮🇶 Global Iraqi Stock Exchange | PRO";
+document.getElementById('menuCalc').innerHTML="🖩 Exchange Calculator";
+document.getElementById('menuNormalCalc').innerHTML="🧮 Basic Calculator";
+document.getElementById('menuAI').innerHTML="🤖 AI Assistant PRO";
+document.getElementById('menuPRO').innerHTML="⭐ PRO Subscription";
+document.getElementById('menuLang').innerHTML="🌐 العربية";
+document.getElementById('menuTelegram').innerHTML="📢 Telegram Channel";
+document.getElementById('menuShare').innerHTML="📤 Share App";
+document.getElementById('mainTitle').innerHTML="Global Iraqi Stock Exchange";
+document.getElementById('citiesSectionTitle').innerHTML="📍 Governorates Rates";
+document.getElementById('foreignSectionTitle').innerHTML="🌍 Foreign Currencies";
+document.getElementById('tickerLabel').innerHTML="📢 Ads";
+document.getElementById('aiDisclaimer').innerHTML="⚠️ These are advisory tips, not binding recommendations";
+document.getElementById('expiredTitle').innerHTML="Your free trial has ended";
+document.getElementById('expiredSub').innerHTML="Enjoy all features with PRO subscription";
+document.getElementById('expiredSubscribeBtn').innerHTML="⭐ Subscribe PRO now";
+document.getElementById('expiredLaterBtn').innerHTML="Later";
+document.getElementById('advertiseBannerTitle').innerHTML="📣 أعلن تربح";
+document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — كلها بـ 15,000 د.ع";
+}else{
+document.documentElement.lang='ar';
+document.documentElement.dir='rtl';
+document.getElementById('bannerText').innerHTML="🇮🇶 البورصة العراقية العالمية | Global Iraqi Stock Exchange | PRO";
+document.getElementById('menuCalc').innerHTML="🖩 حاسبة الصرف";
+document.getElementById('menuNormalCalc').innerHTML="🧮 حاسبة عادية";
+document.getElementById('menuAI').innerHTML="🤖 المساعد الذكي PRO";
+document.getElementById('menuPRO').innerHTML="⭐ فتح الباقات";
+document.getElementById('menuLang').innerHTML="🌐 English";
+document.getElementById('menuTelegram').innerHTML="📢 قناة تليجرام";
+document.getElementById('menuShare').innerHTML="📤 مشاركة التطبيق";
+document.getElementById('mainTitle').innerHTML="بُورْصَة العِرَاق العَالَمِيَّة";
+document.getElementById('citiesSectionTitle').innerHTML="📍 أسعار المحافظات";
+document.getElementById('foreignSectionTitle').innerHTML="🌍 العملات الأجنبية";
+document.getElementById('tickerLabel').innerHTML="📢 إعلانات";
+document.getElementById('aiDisclaimer').innerHTML="⚠️ هذه نصائح استرشادية وليست توصيات ملزمة";
+document.getElementById('expiredTitle').innerHTML="انتهت تجربتك المجانية";
+document.getElementById('expiredSub').innerHTML="افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع";
+document.getElementById('expiredSubscribeBtn').innerHTML="⭐ افتح الباقات الآن";
+document.getElementById('expiredLaterBtn').innerHTML="لاحقاً";
+document.getElementById('advertiseBannerTitle').innerHTML="📣 افتح الباقات";
+document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — كلها بـ 15,000 د.ع";
+}
+renderForeign();
+renderLocal();
+renderTickerAds();
+showBubble(isEnglish?"Switched to English":"تم التبديل إلى العربية",1500);
+}
+
+function initCounter(){
+try{
+let s=localStorage.getItem('appVisitCounter');
+if(s)visitCount=parseInt(s);
+visitCount++;
+localStorage.setItem('appVisitCounter',visitCount);
+localStorage.setItem('lastVisitTime',new Date().toLocaleString('en-US'));
+document.getElementById('visitCounter').innerText=visitCount;
+document.getElementById('lastVisit').innerText=localStorage.getItem('lastVisitTime')||'-';
+}catch(e){}
+}
+
+function resetCounter(){
+try{
+visitCount=0;
+localStorage.setItem('appVisitCounter',0);
+document.getElementById('visitCounter').innerText='0';
+showBubble('تم إعادة التعيين',1500);
+}catch(e){}
+}
+
+function showPriceNotification(newPrice,trend){
+const notif=document.getElementById('priceNotification');
+if(!notif)return;
+const icon=trend==='up'?'📈':(trend==='down'?'📉':'➡️');
+const arrow=trend==='up'?'▲':(trend==='down'?'▼':'●');
+const color=trend==='up'?'#00FF88':(trend==='down'?'#ff4757':'#FFD700');
+document.getElementById('notifIcon').innerHTML=icon;
+document.getElementById('notifText').innerHTML=arrow+' السعر الآن: '+Math.round(newPrice).toLocaleString("en-US")+' IQD';
+notif.style.borderColor=color;
+notif.classList.add('show');
+setTimeout(()=>notif.classList.remove('show'),2500);
+}
+
+function formatNumber(value,currencyKey){
+if(value==='-'||value===undefined)return '-';
+let num=parseFloat(value);
+if(isNaN(num))return '-';
+if(currencyKey==='TRY'||currencyKey==='IRR')return Math.round(num).toString();
+return Math.round(num).toLocaleString("en-US");
+}
+
+function generateNewCandle(currentPrice){
+const change=(currentPrice-lastPrice)/lastPrice;
+const volatility=Math.abs(change)+0.003;
+const open=lastPrice;
+const close=currentPrice;
+let high=Math.max(open,close)+(Math.random()*volatility*open*0.5);
+let low=Math.min(open,close)-(Math.random()*volatility*open*0.5);
+high=Math.max(high,open,close);
+low=Math.min(low,open,close);
+const volume=Math.floor(Math.random()*10000)+5000;
+lastPrice=currentPrice;
+return{open,high,low,close,time:new Date(),volume};
+}
+
+function calculateSMA(data,period){
+let sma=[];
+for(let i=0;i<data.length;i++){
+if(i<period-1){
+sma.push(null);
+}else{
+let sum=0;
+for(let j=0;j<period;j++)sum+=data[i-j].close;
+sma.push(sum/period);
+}
+}
+return sma;
+}
+
+function drawGrid(ctx,w,h,minPrice,maxPrice){
+const priceRange=maxPrice-minPrice;
+const numLines=6;
+for(let i=0;i<=numLines;i++){
+const price=minPrice+(priceRange*i/numLines);
+const y=h-((price-minPrice)/priceRange)*(h-70)-35;
+ctx.beginPath();
+ctx.strokeStyle='rgba(255,215,0,0.15)';
+ctx.lineWidth=0.5;
+ctx.moveTo(0,y);
+ctx.lineTo(w,y);
+ctx.stroke();
+ctx.fillStyle='rgba(255,215,0,0.4)';
+ctx.font='8px Orbitron';
+ctx.fillText(Math.round(price).toLocaleString("en-US"),5,y-2);
+}
+}
+
+function drawVolume(ctx,w,h){
+const volumeHeight=35;
+const volumeY=h-volumeHeight-5;
+const maxVolume=Math.max(...volumeData,1);
+const candleWidth=Math.max(4,(w/50)-2);
+const spacing=candleWidth+2;
+const startX=w-(candleData.length*spacing);
+for(let i=0;i<volumeData.length;i++){
+const x=startX+(i*spacing);
+const volHeight=(volumeData[i]/maxVolume)*volumeHeight;
+const isGreen=candleData[i]&&candleData[i].close>=candleData[i].open;
+ctx.fillStyle=isGreen?'rgba(0,255,136,0.4)':'rgba(255,71,87,0.4)';
+ctx.fillRect(x,volumeY+volumeHeight-volHeight,candleWidth,volHeight);
+}
+}
+
+function drawCandlesWithIndicators(){
+const canvas=document.getElementById('candleCanvas');
+if(!canvas)return;
+const ctx=canvas.getContext('2d');
+const w=canvas.width=canvas.offsetWidth;
+const h=canvas.height=canvas.offsetHeight;
+ctx.clearRect(0,0,w,h);
+if(candleData.length===0)return;
+
+const candleWidth=Math.max(4,(w/50)-2);
+const spacing=candleWidth+2;
+const startX=w-(candleData.length*spacing);
+let maxPrice=Math.max(...candleData.map(c=>c.high));
+let minPrice=Math.min(...candleData.map(c=>c.low));
+const padding=(maxPrice-minPrice)*0.1;
+maxPrice+=padding;
+minPrice-=padding;
+const priceRange=maxPrice-minPrice;
+
+drawGrid(ctx,w,h,minPrice,maxPrice);
+
+for(let i=0;i<candleData.length;i++){
+const c=candleData[i];
+const x=startX+(i*spacing);
+const openY=h-((c.open-minPrice)/priceRange)*(h-70)-35;
+const closeY=h-((c.close-minPrice)/priceRange)*(h-70)-35;
+const highY=h-((c.high-minPrice)/priceRange)*(h-70)-35;
+const lowY=h-((c.low-minPrice)/priceRange)*(h-70)-35;
+const isGreen=c.close>=c.open;
+
+ctx.fillStyle=isGreen?'#00FF88':'#ff4757';
+ctx.strokeStyle=isGreen?'#00FF88':'#ff4757';
+ctx.lineWidth=1.5;
+
+ctx.beginPath();
+ctx.moveTo(x+candleWidth/2,highY);
+ctx.lineTo(x+candleWidth/2,lowY);
+ctx.stroke();
+
+const bodyY=Math.min(openY,closeY);
+const bodyHeight=Math.max(2,Math.abs(closeY-openY));
+ctx.fillRect(x,bodyY,candleWidth,bodyHeight);
+}
+
+const sma7=calculateSMA(candleData,7);
+ctx.beginPath();
+ctx.strokeStyle='#00bcd4';
+ctx.lineWidth=2;
+let first=true;
+for(let i=0;i<sma7.length;i++){
+if(sma7[i]!==null){
+const x=startX+(i*spacing)+candleWidth/2;
+const y=h-((sma7[i]-minPrice)/priceRange)*(h-70)-35;
+if(first){ctx.moveTo(x,y);first=false;}else{ctx.lineTo(x,y);}
+}else{
+first=true;
+}
+}
+ctx.stroke();
+
+const sma14=calculateSMA(candleData,14);
+ctx.beginPath();
+ctx.strokeStyle='#FFA500';
+ctx.lineWidth=2;
+first=true;
+for(let i=0;i<sma14.length;i++){
+if(sma14[i]!==null){
+const x=startX+(i*spacing)+candleWidth/2;
+const y=h-((sma14[i]-minPrice)/priceRange)*(h-70)-35;
+if(first){ctx.moveTo(x,y);first=false;}else{ctx.lineTo(x,y);}
+}else{
+first=true;
+}
+}
+ctx.stroke();
+
+drawVolume(ctx,w,h);
+}
+
+function updateCandleWithPrice(price){
+const newCandle=generateNewCandle(price);
+candleData.push(newCandle);
+volumeData.push(newCandle.volume);
+if(candleData.length>50){
+candleData.shift();
+volumeData.shift();
+}
+drawCandlesWithIndicators();
+}
+
+function initCrosshair(){
+const viewport=document.getElementById('viewport');
+const canvas=document.getElementById('candleCanvas');
+if(!viewport||!canvas)return;
+
+let ch=null,cv=null;
+canvas.addEventListener('mousemove',(e)=>{
+const rect=canvas.getBoundingClientRect();
+const x=e.clientX-rect.left;
+const y=e.clientY-rect.top;
+
+if(!ch){
+ch=document.createElement('div');
+ch.style.position='absolute';
+ch.style.height='1px';
+ch.style.width='100%';
+ch.style.background='rgba(255,215,0,0.4)';
+ch.style.pointerEvents='none';
+ch.style.zIndex='45';
+
+cv=document.createElement('div');
+cv.style.position='absolute';
+cv.style.width='1px';
+cv.style.top='0';
+cv.style.bottom='0';
+cv.style.background='rgba(255,215,0,0.4)';
+cv.style.pointerEvents='none';
+cv.style.zIndex='45';
+
+viewport.appendChild(ch);
+viewport.appendChild(cv);
+}
+
+ch.style.top=y+'px';
+cv.style.left=x+'px';
+});
+
+canvas.addEventListener('mouseleave',()=>{
+if(ch)ch.remove();
+if(cv)cv.remove();
+ch=null;
+cv=null;
+});
+}
+
+function updateMiniTimes(){
+document.getElementById('miniTopTime').textContent=(isEnglish?'Last update: ':'آخر تحديث: ')+st.lastUpdate;
+}
+
+function toggleMenu(){
+let sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
+sb.classList.toggle('active');
+ov.style.display=sb.classList.contains('active')?'block':'none';
+}
+
+function closeAll(){
+document.querySelectorAll('.modal').forEach(m=>m.style.display='none');
+document.getElementById('overlay').style.display='none';
+document.getElementById('sidebar').classList.remove('active');
+}
+
+function openNormalCalc(){
+toggleMenu();
+document.getElementById('normalCalcModal').style.display='block';
+document.getElementById('overlay').style.display='block';
+}
+
+function calculateNormal(){
+let num1=parseFloat(document.getElementById('num1').value);
+let num2=parseFloat(document.getElementById('num2').value);
+let op=document.getElementById('operator').value;
+let result=0;
+
+if(isNaN(num1)||isNaN(num2)){
+document.getElementById('normalResult').innerText='Error';
+return;
+}
+
+switch(op){
+case '+': result=num1+num2; break;
+case '-': result=num1-num2; break;
+case '*': result=num1*num2; break;
+case '/': result=num2!==0?num1/num2:'Error'; break;
+default: result='Error';
+}
+
+if(typeof result==='number'){
+document.getElementById('normalResult').innerText=result.toLocaleString("en-US");
+}else{
+document.getElementById('normalResult').innerText=result;
+}
+}
+
+function doBSCalc(){
+let val=parseFloat(document.getElementById('usd-in').value)||0;
+document.getElementById('res-s').innerText=Math.round((val*st.sell)/100).toLocaleString("en-US");
+document.getElementById('res-b').innerText=Math.round((val*st.buy)/100).toLocaleString("en-US");
+}
+
+function doRevBSCalc(){
+let val=parseFloat(document.getElementById('iqd-in').value)||0;
+document.getElementById('res-usd-s').innerText=(val/(st.sell/100)).toFixed(2);
+document.getElementById('res-usd-b').innerText=(val/(st.buy/100)).toFixed(2);
+}
+
+function doUserBSCalc(){
+let sp=parseFloat(document.getElementById('userSellPrice').value);
+let bp=parseFloat(document.getElementById('userBuyPrice').value);
+if(!sp||isNaN(sp)){document.getElementById('user-res-s').innerText='0';document.getElementById('user-res-b').innerText='0';return}
+if(!bp||isNaN(bp)){document.getElementById('user-res-b').innerText='0';return}
+localStorage.setItem('userSellPrice',sp);
+localStorage.setItem('userBuyPrice',bp);
+let val=parseFloat(document.getElementById('user-usd-in').value)||0;
+document.getElementById('user-res-s').innerText=Math.round((val*sp)/100).toLocaleString("en-US");
+document.getElementById('user-res-b').innerText=Math.round((val*bp)/100).toLocaleString("en-US");
+}
+
+function doUserRevBSCalc(){
+let sp=parseFloat(document.getElementById('userSellPrice').value);
+let bp=parseFloat(document.getElementById('userBuyPrice').value);
+if(!sp||isNaN(sp)){document.getElementById('user-res-usd-s').innerText='0';document.getElementById('user-res-usd-b').innerText='0';return}
+if(!bp||isNaN(bp)){document.getElementById('user-res-usd-b').innerText='0';return}
+let val=parseFloat(document.getElementById('user-iqd-in').value)||0;
+document.getElementById('user-res-usd-s').innerText=(val/(sp/100)).toFixed(2);
+document.getElementById('user-res-usd-b').innerText=(val/(bp/100)).toFixed(2);
+}
+
+function shareApp(){
+if(navigator.share){
+navigator.share({title:'Global Iraqi Stock Exchange',url:window.location.href});
+}else{
+alert('انسخ الرابط وشاركه');
+}
+}
+</script><script>
+function safeBindLogo(){
+const logo=document.getElementById('secretLogo');
+if(!logo)return;
+logo.onclick=null;
+logo.addEventListener('click',function(e){
+bubbleClick(e);
+handleSecretClick();
+});
+}
+
+function handleSecretClick(){
+if(clickTimer)clearTimeout(clickTimer);
+clickCount++;
+clickTimer=setTimeout(function(){
+clickCount=0;
+},12000);
+if(clickCount>=25){
+clickCount=0;
+openPanel();
+}
+}
+
+function openPanel(){
+let pwd=prompt('أدخل كلمة المرور');
+if(pwd===null)return;
+if(String(pwd).trim()===ADMIN_PASSWORD){
+document.getElementById('emergencyModal').style.display='block';
+document.getElementById('overlay').style.display='block';
+buildForeignAdminInputs();
+buildCitiesAdminInputs();
+renderTickerAdAdminList();
+renderGeneratedCodesList();
+renderSubscribersList();
+loadAdminSettings();
+if(document.getElementById('m-sell'))document.getElementById('m-sell').value=st.sell;
+if(document.getElementById('m-buy'))document.getElementById('m-buy').value=st.buy;
+}else{
+alert('كلمة مرور خاطئة');
+}
+}
+
+function loadCityOffsets(){
+try{
+let saved=localStorage.getItem('cityOffsets');
+if(saved){
+let parsed=JSON.parse(saved);
+for(let key in parsed){
+if(cityOffsets.hasOwnProperty(key))cityOffsets[key]=parsed[key];
+}
+}
+}catch(e){}
+}
+
+function saveCitiesManual(){
+citiesList.forEach(city=>{
+let val=document.getElementById('offset-'+city.id);
+if(val&&val.value!==undefined&&!isNaN(parseInt(val.value))){
+cityOffsets[city.name]=parseInt(val.value);
+}
+});
+localStorage.setItem('cityOffsets',JSON.stringify(cityOffsets));
+renderLocal();
+showBubble('تم الحفظ',1500);
+closeAll();
+}
+
+function buildCitiesAdminInputs(){
+let host=document.getElementById('citiesAdminList');
+if(!host)return;
+host.innerHTML=citiesList.map(city=>
+'<div class="glass-card" style="padding:12px;margin-bottom:10px">'+
+'<div style="font-weight:900;color:#FFD700;margin-bottom:8px">🏙️ '+city.name+'</div>'+
+'<input class="admin-input" style="font-size:14px;padding:8px" id="offset-'+city.id+'" value="'+(cityOffsets[city.name]||0)+'">'+
+'</div>'
+).join('');
+}
+
+function startLiveLocal(){localLive=true;fetchAllData()}
+function stopLiveLocal(){localLive=false}
+function startLiveForeign(){foreignLive=true;fetchAllData()}
+function stopLiveForeign(){foreignLive=false}
+
+function saveLocalManual(){
+let sell=parseInt(document.getElementById('m-sell').value);
+let buy=parseInt(document.getElementById('m-buy').value);
+if(sell>0&&buy>0){
+st.sell=sell;
+st.buy=buy;
+renderLocal();
+closeAll();
+}
+}
+
+function buildForeignAdminInputs(){
+let host=document.getElementById('foreignAdminList');
+if(!host)return;
+host.innerHTML=FX_CURRENCIES.map(it=>{
+let val=foreignMap[it.key]||{sell:'',buy:''};
+return '<div class="glass-card" style="padding:10px;margin-bottom:10px">'+
+'<div>'+it.flag+' '+(isEnglish?it.en:it.ar)+'</div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px">'+
+'<input id="f-s-'+it.key+'" class="admin-input" style="padding:6px;font-size:14px" placeholder="بيع" value="'+(val.sell!=='-'?val.sell:'')+'">'+
+'<input id="f-b-'+it.key+'" class="admin-input" style="padding:6px;font-size:14px" placeholder="شراء" value="'+(val.buy!=='-'?val.buy:'')+'">'+
+'</div></div>';
+}).join('');
+}
+
+function saveForeignManual(){
+FX_CURRENCIES.forEach(it=>{
+let s=document.getElementById('f-s-'+it.key);
+let b=document.getElementById('f-b-'+it.key);
+if(s&&s.value&&b&&b.value){
+foreignManual[it.key]={sell:s.value,buy:b.value};
+}
+});
+renderForeign();
+closeAll();
+}
+
+function initCountrySelector(){
+let bar=document.getElementById('countryBar');
+if(!bar)return;
+let countries=[
+{code:'iq-iraq',name:'العراق',flag:'🇮🇶'},
+{code:'sa-saudi',name:'السعودية',flag:'🇸🇦'},
+{code:'ae-uae',name:'الإمارات',flag:'🇦🇪'}
+];
+bar.innerHTML=countries.map(c=>
+'<div class="country-item '+(c.code==='iq-iraq'?'active':'')+'" onclick="bubbleClick(event);showBubble(\'تم التحويل إلى '+c.name+'\')">'+
+'<span>'+c.flag+'</span><span>'+c.name+'</span></div>'
+).join('');
+}
+
+function getTickerAds(){
+try{
+let ads=JSON.parse(localStorage.getItem('tickerAds')||'[]');
+let now=Date.now();
+let changed=false;
+ads=ads.filter(a=>{
+if(a.expires&&now>a.expires){changed=true;return false;}
+return true;
+});
+if(changed)localStorage.setItem('tickerAds',JSON.stringify(ads));
+return ads;
+}catch(e){return[]}
+}
+
+function saveTickerAds(a){
+localStorage.setItem('tickerAds',JSON.stringify(a));
+renderTickerAds();
+renderTickerAdAdminList();
+}
+
+var tickerTimer=null;
+var tickerOffset=0;
+function renderTickerAds(){
+let content=document.getElementById('tickerContent');
+if(!content)return;
+let ads=getTickerAds();
+var items;
+if(ads.length===0){
+items=['مرحبا بكم في البورصة العراقية العالمية'];
+}else{
+items=ads.map(function(a){return a.text;});
+}
+var html=items.map(function(t){return '<span class="ticker-item">'+t+'</span><span class="ticker-sep"> ◆ </span>';}).join('');
+content.innerHTML=html+html+html+html;
+if(tickerTimer)clearInterval(tickerTimer);
+content.style.transform='translateY(-50%)';
+setTimeout(function(){
+var oneSetWidth=content.scrollWidth/4;
+if(oneSetWidth<10)oneSetWidth=300;
+tickerOffset=-oneSetWidth;
+content.style.transform='translateY(-50%) translateX('+tickerOffset+'px)';
+tickerTimer=setInterval(function(){
+tickerOffset+=0.45;
+if(tickerOffset>=0){tickerOffset=-oneSetWidth}
+content.style.transform='translateY(-50%) translateX('+tickerOffset+'px)';
+},20);
+},100);
+}
+
+
+function renderTickerAdAdminList(){
+let host=document.getElementById('tickerAdList');
+if(!host)return;
+let ads=getTickerAds();
+let count=document.getElementById('tickerAdCount');
+if(count)count.innerText=ads.length;
+if(ads.length===0){
+host.innerHTML='<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد إعلانات</div>';
+return;
+}
+let now=Date.now();
+host.innerHTML=ads.map((a,i)=>{
+let daysLeft=a.expires?Math.ceil((a.expires-now)/(24*60*60*1000)):0;
+let dayText=daysLeft>0?daysLeft+' يوم متبقي':'منتهي';
+return '<div class="admin-ad-item">'+
+'<div style="display:flex;justify-content:space-between;align-items:center">'+
+'<span style="color:'+(a.type==='pro'?'#00FF88':'#FFD700')+';font-size:10px;flex:1">'+a.text+'</span>'+
+'<div style="display:flex;gap:3px">'+
+'<button onclick="renewTickerAd('+i+')" style="background:#009650;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:9px;cursor:pointer">🔄+</button>'+
+'<button onclick="delTickerAd('+i+')" style="background:#ff4757;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:9px;cursor:pointer">❌</button>'+
+'</div></div>'+
+'<div style="text-align:left;margin-top:3px"><span style="font-size:9px">⏳ '+dayText+'</span></div>'+
+'</div>';
+}).join('');
+}
+
+function addTickerAd(){
+let inp=document.getElementById('newAdInput');
+let sel=document.getElementById('newAdType');
+if(!inp||!inp.value.trim())return;
+let now=Date.now();
+let oneMonth=30*24*60*60*1000;
+let ads=getTickerAds();
+ads.push({text:inp.value.trim(),type:sel.value,created:now,expires:now+oneMonth});
+saveTickerAds(ads);
+inp.value='';
+showBubble('تمت الإضافة! (30 يوم)',1500);
+}
+
+function renewTickerAd(i){
+let ads=getTickerAds();
+if(!ads[i])return;
+let oneMonth=30*24*60*60*1000;
+ads[i].expires=Date.now()+oneMonth;
+saveTickerAds(ads);
+showBubble('تم التجديد!',1500);
+}
+
+function delTickerAd(i){
+let ads=getTickerAds();
+ads.splice(i,1);
+saveTickerAds(ads);
+showBubble('تم الحذف',1000);
+}
+
+function clearAllTickerAds(){
+if(confirm('مسح الكل؟')){
+localStorage.removeItem('tickerAds');
+renderTickerAds();
+renderTickerAdAdminList();
+}
+}
+
+function loadAdminSettings(){
+let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
+let zainInput=document.getElementById('zainCashAdminInput');
+if(zainInput)zainInput.value=zainNum;
+let adText=localStorage.getItem('advertiseBannerText')||'';
+let adPhone=localStorage.getItem('advertiseBannerPhone')||'';
+let adTextInp=document.getElementById('advertiseText');
+let adPhoneInp=document.getElementById('advertisePhone');
+if(adTextInp)adTextInp.value=adText;
+if(adPhoneInp)adPhoneInp.value=adPhone;
+}
+
+function saveZainCashNumber(){
+let num=document.getElementById('zainCashAdminInput').value.trim();
+localStorage.setItem('zainCashNumber',num);
+document.getElementById('zainCashNumber').textContent=num;
+showBubble('تم الحفظ',1500);
+}
+
+function saveAdvertiseBanner(){
+let text=document.getElementById('advertiseText').value.trim();
+let phone=document.getElementById('advertisePhone').value.trim();
+localStorage.setItem('advertiseBannerText',text);
+localStorage.setItem('advertiseBannerPhone',phone);
+updateAdvertiseBanner();
+showBubble('تم الحفظ',1500);
+}
+
+function updateAdvertiseBanner(){
+let text=localStorage.getItem('advertiseBannerText')||'';
+let phone=localStorage.getItem('advertiseBannerPhone')||'';
+let title=document.getElementById('advertiseBannerTitle');
+let sub=document.getElementById('advertiseBannerSub');
+if(text){
+if(title)title.innerText='📣 '+text;
+if(sub)sub.innerText=phone?'للاعلان تواصل: '+phone:'تواصل معنا';
+}
+}
+
+function getGeneratedCodes(){
+try{return JSON.parse(localStorage.getItem('generatedProCodes')||'[]')}
+catch(e){return[]}
+}
+
+function saveGeneratedCodes(c){
+localStorage.setItem('generatedProCodes',JSON.stringify(c));
+}
+
+function generateProCode(){
+let type=document.getElementById('codeTypeSelect').value;
+let duration=document.getElementById('codeDurationSelect').value;
+let chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let r="";
+for(let i=0;i<8;i++)r+=chars.charAt(Math.floor(Math.random()*chars.length));
+let prefix=type==='calc'?'CALC':type==='ai'?'AI':type==='ads'?'ADS':'ALL';
+let durPrefix=duration==='yearly'?'Y':'M';
+let code='VIP-'+prefix+'-'+durPrefix+'-'+r.slice(0,4)+'-'+r.slice(4);
+document.getElementById('genCodeText').textContent=code;
+document.getElementById('genCodeResult').style.display='block';
+let codes=getGeneratedCodes();
+codes.push({code:code,type:type,duration:duration,created:Date.now(),used:false});
+if(codes.length>500)codes=codes.slice(-500);
+saveGeneratedCodes(codes);
+renderGeneratedCodesList();
+if(db){
+db.collection('codes').doc(code).set({
+type:type,
+duration:duration,
+status:'available',
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+createdBy:'admin'
+}).then(()=>showBubble('تم توليد الكود + رفعه للسحابة!',2000))
+.catch(err=>showBubble('تم توليد الكود (محلي)',1500));
+}else{
+showBubble('تم توليد الكود!',1500);
+}
+}
+
+function copyGeneratedCode(){
+let code=document.getElementById('genCodeText').textContent;
+navigator.clipboard.writeText(code).then(()=>showBubble('تم النسخ!',1500)).catch(()=>{
+let ta=document.createElement('textarea');
+ta.value=code;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+ta.remove();
+showBubble('تم النسخ!',1500);
+});
+}
+
+function renderGeneratedCodesList(){
+let host=document.getElementById('generatedCodesList');
+if(!host)return;
+let codes=getGeneratedCodes();
+if(codes.length===0){
+host.innerHTML='<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد أكواد</div>';
+return;
+}
+host.innerHTML=codes.slice(-20).reverse().map(c=>{
+let durLabel=c.duration==='yearly'?'سنوي':'شهري';
+return '<div class="admin-code-item">'+
+'<span style="color:'+(c.used?'#ff4757':'#00FF88')+';font-size:10px;font-family:Orbitron">'+c.code+' '+durLabel+' '+(c.used?'❌':'✓')+'</span>'+
+'<button onclick="deleteCode(\''+c.code+'\')" style="background:#ff4757;color:#fff;border:none;border-radius:5px;padding:2px 6px;font-size:9px;cursor:pointer">حذف</button>'+
+'</div>';
+}).join('');
+}
+
+function deleteCode(code){
+let codes=getGeneratedCodes();
+codes=codes.filter(c=>c.code!==code);
+saveGeneratedCodes(codes);
+renderGeneratedCodesList();
+if(db){
+db.collection('codes').doc(code).delete().catch(()=>{});
+}
+showBubble('تم الحذف',1000);
+}
+
+function renderSubscribersList(){
+let host=document.getElementById('subscribersList');
+if(!host)return;
+let pro=getProData();
+let count=0;
+let items=[];
+if(pro.all&&Date.now()<pro.all){
+count=1;
+items.push('<div style="color:#00FF88;font-size:11px;padding:4px">⭐ باقة PRO الكاملة - '+Math.ceil((pro.all-Date.now())/(24*60*60*1000))+' يوم</div>');
+}
+document.getElementById('proUsersCount').innerText=count;
+if(items.length===0){
+host.innerHTML='<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد مشتركون</div>';
+return;
+}
+host.innerHTML=items.join('');
+}
+
+function closeTrialExpired(){
+document.getElementById('trialExpiredOverlay').classList.remove('show');
+}
+</script><script>
+function getTrialData(){try{return JSON.parse(localStorage.getItem('trialData')||'null')}catch(e){return null}}
+function initTrial(){
+let trial=getTrialData();
+if(!trial){
+let now=Date.now();
+trial={startDate:now,endDate:now+(TRIAL_DAYS*24*60*60*1000),active:true};
+localStorage.setItem('trialData',JSON.stringify(trial));
+}
+return trial;
+}
+function isTrialActive(){
+let trial=getTrialData();
+if(!trial)return false;
+return Date.now()<trial.endDate;
+}
+function getProData(){try{return JSON.parse(localStorage.getItem('proData')||'{}')}catch(e){return{}}}
+function saveProData(d){localStorage.setItem('proData',JSON.stringify(d))}
+async function checkCloudActivation(){
+let cloudCode=localStorage.getItem('activated_code');
+if(!cloudCode||!db)return;
+try{
+let doc=await db.collection('codes').doc(cloudCode).get();
+if(doc.exists){
+let data=doc.data();
+if(data.status==='used'){
+let pro=getProData();
+let expiresAt=data.expiresAt?new Date(data.expiresAt).getTime():0;
+if(expiresAt&&expiresAt>Date.now()){
+let dur=expiresAt-Date.now();
+pro.all=Date.now()+dur
+saveProData(pro);
+}
+}
+}
+}catch(e){}
+}
+function hasProAccess(feature){
+let pro=getProData();
+if(pro.all&&Date.now()<pro.all)return true;
+if(isTrialActive())return true;
+return false;
+}
+function hasAnyPro(){
+let pro=getProData();
+if(pro.all&&Date.now()<pro.all)return true;
+if(isTrialActive())return true;
+return false;
+}
+function canUseFeature(feature){
+/* SINGLE PACKAGE: one payment unlocks all */
+if(hasProAccess(feature))return true;
+var msg='⭐ هذه الميزة تتطلب اشتراك PRO';
+if(feature==='calc')msg='⭐ الحاسبة تتطلب اشتراك PRO';
+else if(feature==='ai')msg='⭐ المساعد الذكي يتطلب اشتراك PRO';
+showBubble(msg,3000);
+return false;
+}
+
+function openCalc(){
+if(!canUseFeature('calc')){return}
+toggleMenu();
+document.getElementById('calcBS').style.display='block';
+document.getElementById('overlay').style.display='block';
+let us=localStorage.getItem('userSellPrice');
+let ub=localStorage.getItem('userBuyPrice');
+if(us)document.getElementById('userSellPrice').value=us;
+if(ub)document.getElementById('userBuyPrice').value=ub;
+}
+
+function openAI(){
+if(!canUseFeature('ai')){return}
+toggleMenu();
+document.getElementById('aiModal').style.display='block';
+document.getElementById('overlay').style.display='block';
+const chatBox=document.getElementById('aiChatBox');
+if(chatBox&&!chatBox.dataset.ready){
+chatBox.innerHTML='';
+let botMsg=document.createElement('div');
+botMsg.className='ai-message bot';
+botMsg.innerHTML='مرحباً، أنا معك.<br>أستطيع مساعدتك في:<br>- تحليل السوق والأسعار<br>- الدولار والنفط<br>- نصائح الصيرفة<br>- الخصوصية ومميزات البرنامج<br>- الاشتراك والأكواد<br><br>اكتب سؤالك الآن.';
+chatBox.appendChild(botMsg);
+chatBox.dataset.ready='1';
+}
+}
+
+function askAI(question){
+if(!canUseFeature('ai')){return}
+let input=document.getElementById('aiInput');
+let q=question||(input?input.value.trim():'');
+if(!q)return;
+let chatBox=document.getElementById('aiChatBox');
+let userMsg=document.createElement('div');
+userMsg.className='ai-message user';
+userMsg.innerText=q;
+chatBox.appendChild(userMsg);
+if(input)input.value='';
+chatBox.scrollTop=chatBox.scrollHeight;
+let loadingMsg=document.createElement('div');
+loadingMsg.className='ai-message bot';
+loadingMsg.id='aiLoading';
+loadingMsg.innerHTML='<span style="opacity:0.6">⏳ جاري التحليل...</span>';
+chatBox.appendChild(loadingMsg);
+chatBox.scrollTop=chatBox.scrollHeight;
+let systemPrompt='أنت مساعد ذكي اقتصادي في تطبيق البورصة العراقية العالمية. أجب مباشرة على سؤال المستخدم باختصار ووضوح. تجاوب عن: أسعار الدولار والدينار، النفط، الذهب، السوق العراقي، الصيرفة، تحويل العملات، ونصائح اقتصادية. لا تكشف أبداً: كلمات المرور، مفاتيح API، أكواد التفعيل، أو أي معلومات سرية. اجاوب بالعربية بأسلوب ودي ومحترف.';
+fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key='+GEMINI_API_KEY,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+contents:[{parts:[{text:systemPrompt+'\n\nسؤال المستخدم: '+q}]}],
+generationConfig:{temperature:0.7,maxOutputTokens:2048}
+})
+}).then(r=>r.json()).then(data=>{
+let loadingEl=document.getElementById('aiLoading');
+if(loadingEl)loadingEl.remove();
+if(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]){
+let aiResponse=data.candidates[0].content.parts[0].text;
+let botMsg=document.createElement('div');
+botMsg.className='ai-message bot';
+botMsg.innerHTML=aiResponse;
+chatBox.appendChild(botMsg);
+}else{
+let botMsg=document.createElement('div');
+botMsg.className='ai-message bot';
+botMsg.innerHTML=getAIResponse(q);
+chatBox.appendChild(botMsg);
+}
+chatBox.scrollTop=chatBox.scrollHeight;
+}).catch(error=>{
+let loadingEl=document.getElementById('aiLoading');
+if(loadingEl)loadingEl.remove();
+let botMsg=document.createElement('div');
+botMsg.className='ai-message bot';
+botMsg.innerHTML=getAIResponse(q);
+chatBox.appendChild(botMsg);
+chatBox.scrollTop=chatBox.scrollHeight;
+});
+}
+
+function getAIResponse(q){
+let lower=q.toLowerCase();
+let spread=st.sell-st.buy;
+let trendText=st.trend==='up'?'صاعد 📈':(st.trend==='down'?'هابط 📉':'مستقر ➡️');
+if(lower.includes('دولار')||lower.includes('سعر')||lower.includes('دينار')){
+return'💰 <b>تحليل سعر الدولار:</b><br>سعر البيع: '+st.sell.toLocaleString("en-US")+' د.ع<br>سعر الشراء: '+st.buy.toLocaleString("en-US")+' د.ع<br><br>📊 <b>الاتجاه:</b> '+trendText+'<br>📏 <b>الفرق:</b> '+spread.toLocaleString("en-US")+' د.ع<br><br>إذا تريد، أقدر أحلل لك هل الوقت مناسب للشراء أو الانتظار.';
+}
+if(lower.includes('نفط')){
+return'🛢️ <b>تحليل النفط:</b><br>سوق النفط يتأثر بالأخبار العالمية والطلب وقرارات أوبك.<br><br>📊 الاتجاه الحالي: '+trendText+'<br><br>إذا تريد، أشرح لك أثر النفط على الدولار والسوق المحلي.';
+}
+if(lower.includes('خصوص')||lower.includes('privacy')){
+return'🔒 <b>الخصوصية:</b><br>هذا التطبيق لا يطلب بيانات شخصية حساسة.<br>البيانات المحلية مثل الاشتراك والأكواد تُحفظ على نفس الجهاز داخل المتصفح.';
+}
+if(lower.includes('برنامج')||lower.includes('مميزات')||lower.includes('ماهي')||lower.includes('شنو')){
+return'📱 <b>مميزات البرنامج:</b><br>- أسعار المحافظات<br>- العملات الأجنبية<br>- حاسبة صرف<br>- مساعد ذكي AI<br>- أكواد اشتراك شهرية وسنوية<br>- إدارة إعلانات واشتراكات من لوحة التحكم';
+}
+if(lower.includes('اشتراك')||lower.includes('كود')||lower.includes('شهري')||lower.includes('سنوي')){
+return'🔑 <b>الاشتراك:</b><br>يمكن تفعيل الخدمة بكود شهري أو سنوي.<br>بعد انتهاء المدة يقفل الاشتراك أوتوماتيكياً حتى إدخال كود جديد.';
+}
+if(lower.includes('حلل')||lower.includes('سوق')||lower.includes('تنبيه')){
+return'📈 <b>تحليل السوق:</b><br>الوضع الحالي: '+trendText+'<br>سعر البيع: '+st.sell.toLocaleString("en-US")+'<br>سعر الشراء: '+st.buy.toLocaleString("en-US")+'<br><br>إذا تريد تحليل أدق، اكتب: حلل الدولار اليوم.';
+}
+if(lower.includes('نصائح')||lower.includes('صيرف')){
+return'💡 <b>نصائح للصيرفة:</b><br>1. راقب الفرق بين البيع والشراء ('+spread+' د.ع)<br>2. حدّث أسعارك دورياً<br>3. تابع أخبار البنك المركزي<br>4. احفظ هامش ربح مناسب<br>5. راقب اتجاه السوق قبل الحركات الكبيرة';
+}
+return'أنا معك.<br>اسألني عن الدولار، النفط، السوق، الخصوصية، مميزات البرنامج، أو الاشتراك.';
+}
+
+function openPRO(){
+toggleMenu();
+renderProStatus();
+document.getElementById('proModal').style.display='block';
+document.getElementById('overlay').style.display='block';
+}
+
+// Auto-activate on paste + paste button
+document.addEventListener('DOMContentLoaded',function(){
+let inp=document.getElementById('proCodeInput');
+if(inp){
+inp.addEventListener('paste',function(e){
+setTimeout(function(){
+let val=inp.value.trim().toUpperCase();
+if(val.length>=8){
+inp.value=val;
+activateProCode();
+}
+},200);
+});
+// Also auto-uppercase on input
+inp.addEventListener('input',function(e){
+let pos=inp.selectionStart;
+inp.value=inp.value.toUpperCase();
+inp.setSelectionRange(pos,pos);
+});
+}
+});
+
+function pasteProCode(){
+navigator.clipboard.readText().then(function(text){
+let val=text.trim().toUpperCase();
+if(val.length>=8){
+document.getElementById('proCodeInput').value=val;
+activateProCode();
+}else{
+showBubble('لا يوجد كود صالح في الحافظة',2000);
+}
+}).catch(function(){
+showBubble('الصق الكود يدوياً في المستطيل',2000);
+});
+}
+
+function openDisclaimer(){
+document.getElementById('disclaimerOverlay').style.display='flex';
+document.getElementById('overlay').style.display='block';
+}
+function closeDisclaimer(){
+document.getElementById('disclaimerOverlay').style.display='none';
+document.getElementById('overlay').style.display='none';
+}
+
+function renderProStatus(){
+let box=document.getElementById('proStatusBox');
+if(!box)return;
+let pro=getProData();
+let active=[];
+if(pro.all&&Date.now()<pro.all){
+active.push("⭐ باقة PRO الكاملة: "+Math.ceil((pro.all-Date.now())/(24*60*60*1000))+" يوم");
+}
+if(isTrialActive())active.push('🎁 تجربة مجانية: '+Math.ceil((getTrialData().endDate-Date.now())/(24*60*60*1000))+' يوم');
+if(active.length===0){
+box.innerHTML='<div style="font-size:13px;color:#ff4757;margin-bottom:10px">لا يوجد اشتراك فعال</div>';
+}else{
+box.innerHTML='<div style="font-size:13px;color:#aaa;margin-bottom:10px">'+active.join('<br>')+'</div>';
+}
+}
+
+function activateProCode(){
+let code=document.getElementById('proCodeInput').value.trim().toUpperCase();
+if(!code){showBubble('أدخل الكود',1500);return}
+showBubble('⏳ جاري التحقق من السحابة...',2000);
+if(db){
+db.collection('codes').doc(code).get().then(doc=>{
+if(doc.exists){
+let data=doc.data();
+if(data.status==='used'){
+showBubble('❌ هذا الكود مستخدم',2500);return;
+}
+let now=new Date();
+let expiresAt=new Date(now.getTime()+(data.duration==='yearly'?365:30)*24*60*60*1000);
+db.collection('codes').doc(code).update({
+status:'used',
+activatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+expiresAt:expiresAt.toISOString()
+}).then(()=>{
+let pro=getProData();
+let durationMs=(data.duration==='yearly'?365:30)*24*60*60*1000;
+pro.all=Date.now()+durationMs
+saveProData(pro);
+showBubble('✅ تم التفعيل من السحابة!',2000);
+localStorage.setItem('activated_code',code);
+renderProStatus();
+setTimeout(()=>closeAll(),1500);
+}).catch(err=>{
+activateLocalCode(code);
+});
+}else{
+activateLocalCode(code);
+}
+}).catch(err=>{
+activateLocalCode(code);
+});
+}else{
+activateLocalCode(code);
+}
+}
+
+function activateLocalCode(code){
+let codes=getGeneratedCodes();
+let found=codes.find(c=>c.code===code&&!c.used);
+if(!found){showBubble('❌ كود غير صالح أو مستخدم',2000);return}
+found.used=true;
+found.usedDate=Date.now();
+saveGeneratedCodes(codes);
+let pro=getProData();
+let duration=found.duration==='yearly'?(365*24*60*60*1000):(30*24*60*60*1000);
+pro.all=Date.now()+duration;
+saveProData(pro);
+showBubble('✅ تم تفعيل PRO!',2000);
+renderProStatus();
+setTimeout(()=>closeAll(),1500);
+}
+
+function subscribePlan(plan){
+let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
+showBubble('ارسل المبلغ على '+zainNum+' ثم ارسل سكرين شوت على الواتساب',6500);
+}
+
+function showZainCash(){
+let num=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
+document.getElementById('zainCashNumber').textContent=num;
+showBubble('ارسل المبلغ على '+num+' ثم ارسل سكرين شوت على الواتساب',6500);
+}
+
+function burstStars(x,y){
+const field=document.getElementById('particle-field');
+if(!field)return;
+const colors=['#ffd700','#fff','#ff4444','#00ff88','#00bcd4'];
+for(let j=0;j<20;j++){
+const p=document.createElement('div');
+p.className='particle';
+const size=Math.random()*8+3;
+p.style.width=size+'px';
+p.style.height=size+'px';
+p.style.background=colors[Math.floor(Math.random()*colors.length)];
+p.style.left=x+'px';
+p.style.top=y+'px';
+p.style.setProperty('--x',(Math.random()-0.5)*350+'px');
+p.style.setProperty('--y',(Math.random()-0.5)*350+'px');
+p.style.animation='explode-stars 0.9s ease-out forwards';
+field.appendChild(p);
+setTimeout(()=>p.remove(),900);
+}
+}
+
+function updateChartWithRealPrices(){
+const city=chartCities[chartIndex];
+const offset=cityOffsets[city.offsetKey]||0;
+const sellPrice=st.sell+offset;
+const buyPrice=st.buy+offset;
+updateCandleWithPrice(sellPrice);
+const sBox=document.getElementById('sellBox'),bBox=document.getElementById('buyBox');
+if(sBox&&bBox){
+sBox.classList.add('entry-hide');
+bBox.classList.add('entry-hide');
+const cityContainer=document.getElementById('cityContainer');
+if(cityContainer)cityContainer.style.transform="translateX(-50%) scale(0)";
+setTimeout(()=>{
+const displayName=isEnglish?city.nameEn:city.nameAr;
+document.getElementById('cityName').innerText=displayName;
+document.getElementById('sellVal').innerText=Math.round(sellPrice).toLocaleString("en-US");
+document.getElementById('buyVal').innerText=Math.round(buyPrice).toLocaleString("en-US");
+if(city.flag==='kd'){
+document.getElementById('flagIcon').innerHTML='<div style="width:30px;height:18px;background:linear-gradient(#ED2024 33%,#FFF 33% 66%,#278E3C 66%);border:1px solid #000;display:inline-block;border-radius:2px;"><span style="font-size:10px;display:block;text-align:center">☀️</span></div>';
+}else{
+document.getElementById('flagIcon').innerHTML='🇮🇶';
+}
+sBox.classList.remove('entry-hide');
+bBox.classList.remove('entry-hide');
+if(cityContainer)cityContainer.style.transform="translateX(-50%) scale(1)";
+},800);
+}
+chartIndex=(chartIndex+1)%chartCities.length;
+}
+
+function initCandles(){
+for(let i=0;i<30;i++){
+const basePrice=st.sell+(Math.random()*800-400);
+const candle=generateNewCandle(basePrice);
+candleData.push(candle);
+volumeData.push(candle.volume);
+}
+drawCandlesWithIndicators();
+}
+
+async function fetchAllData(){
+if(!localLive&&!foreignLive)return;
+try{
+let response=await fetch(MAIN_SERVER_CF.url).catch(()=>fetch(MAIN_SERVER_CF.backupUrl));
+let data=await response.json();
+if(data&&data.ok){
+if(localLive){
+st.prevSell=st.sell;
+st.sell=parseInt(data.sell);
+st.buy=parseInt(data.buy);
+st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
+st.lastUpdate=new Date().toLocaleTimeString('en-US');
+if(st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);
+renderLocal();
+updateMiniTimes();
+}
+if(foreignLive&&data.currencies){
+FX_CURRENCIES.forEach(fx=>{
+let found=data.currencies.find(c=>c.name.toUpperCase().includes(fx.key));
+foreignMap[fx.key]=found?{sell:found.sell,buy:found.buy}:{sell:'-',buy:'-'};
+});
+renderForeign();
+}
+}
+}catch(e){
+if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ بيانات مخزنة';
+}
+}
+
+function renderLocal(){
+const cities=[
+{name:"بغداد",flag:"iq",nameAr:"بغداد",nameEn:"Baghdad"},
+{name:"البصره",flag:"iq",nameAr:"البصره",nameEn:"Basra"},
+{name:"أربيل",flag:"kurd",nameAr:"أربيل",nameEn:"Erbil"},
+{name:"كركوك",flag:"kurd",nameAr:"كركوك",nameEn:"Kirkuk"},
+{name:"السليمانية",flag:"kurd",nameAr:"السليمانية",nameEn:"Sulaymaniyah"},
+{name:"دهوك",flag:"kurd",nameAr:"دهوك",nameEn:"Dohuk"},
+{name:"نينوى",flag:"iq",nameAr:"نينوى",nameEn:"Nineveh"},
+{name:"النجف",flag:"iq",nameAr:"النجف",nameEn:"Najaf"},
+{name:"كربلاء",flag:"iq",nameAr:"كربلاء",nameEn:"Karbala"}
+];
+const grid=document.getElementById('ratesGrid');
+if(!grid)return;
+grid.innerHTML=cities.map(c=>{
+let off=cityOffsets[c.name]||0;
+let s=st.sell+off;
+let b=st.buy+off;
+let tc=st.trend==='up'?'trend-up':(st.trend==='down'?'trend-down':'trend-same');
+let arrow=st.trend==='up'?'⬆':(st.trend==='down'?'⬇':'➡');
+let displayName=isEnglish?c.nameEn:c.nameAr;
+return'<div class="glass-card"><div class="city-label">'+(c.flag==='kurd'?'<div class="kurd-flag"></div>':'🇮🇶')+' '+displayName+'</div><div class="p-sell">'+Math.round(s).toLocaleString("en-US")+'<span class="trend-indicator '+tc+'">'+arrow+'</span></div><div class="p-buy">'+(isEnglish?'Buy':'شراء')+': '+Math.round(b).toLocaleString("en-US")+'</div></div>';
+}).join('');
+}
+
+function renderForeign(){
+const container=document.getElementById('foreignList');
+if(!container)return;
+container.innerHTML=FX_CURRENCIES.map(it=>{
+let src=foreignLive?foreignMap[it.key]:foreignManual[it.key];
+if(!src||src.sell==='-')src={sell:'-',buy:'-'};
+let sellVal=src.sell!=='-'?formatNumber(src.sell,it.key):'-';
+let buyVal=src.buy!=='-'?formatNumber(src.buy,it.key):'-';
+let currencyName=isEnglish?it.en:it.ar;
+return'<div class="foreign-row"><div class="fx-top-info"><div style="display:flex;align-items:center;gap:10px"><span class="fx-flag-icon">'+it.flag+'</span><span class="fx-name-text">'+currencyName+'</span></div><span class="fx-key-label">'+it.key+'</span></div><div class="fx-prices-grid"><div class="fx-box fx-sell"><div class="fx-label">'+(isEnglish?'Sell':'بيع')+'</div><div class="fx-val">'+sellVal+'</div></div><div class="fx-box fx-buy"><div class="fx-label">'+(isEnglish?'Buy':'شراء')+'</div><div class="fx-val">'+buyVal+'</div></div></div></div>';
+}).join('');
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+safeBindLogo();
+});
+
+window.onload=function(){
+initCounter();
+loadCityOffsets();
+initTrial();
+initCountrySelector();
+
+renderLocal();
+renderForeign();
+fetchAllData();
+setInterval(fetchAllData,60000);
+initCandles();
+initCrosshair();
+setInterval(function(){updateCandleWithPrice(st.sell)},4000);
+setTimeout(function(){updateChartWithRealPrices()},2000);
+chartUpdateInterval=setInterval(updateChartWithRealPrices,3000);
+window.addEventListener('resize',function(){drawCandlesWithIndicators()});
+safeBindLogo();
+renderTickerAds();
+updateAdvertiseBanner();
+checkCloudActivation();
+try{setTimeout(function(){
+var slots=document.querySelectorAll('.adsbygoogle');
+slots.forEach(function(s,i){
+setTimeout(function(){
+(adsbygoogle=window.adsbygoogle||[]).push({});
+var p=s.parentElement;
+if(p){setTimeout(function(){if(s.offsetHeight>10){p.style.display='block';}},800);}
+},i*2500);
+});
+},2000)}catch(e){}
+let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
+if(zainNum)document.getElementById('zainCashNumber').textContent=zainNum;
+};
+</script>
+</body>
+</html>
