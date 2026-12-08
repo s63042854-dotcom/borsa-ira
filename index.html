@@ -212,17 +212,32 @@ body:lang(en) .section-title{border-right:none;border-left:5px solid #00FF88;pad
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);activateProCode()">تفعيل</button>
 </div>
 </div>
-<div class="pro-plan-card featured" id="planAll">
-<div style="font-size:18px;font-weight:900;color:#FFD700;font-family:'Orbitron'">&#11088; فتح الباقات: الإعلان + الذكاء + الحاسبة</div>
-<div style="font-size:30px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:8px 0">15,000 <span style="font-size:14px;color:#aaa">د.ع/شهر</span></div>
-<div style="font-size:12px;color:#aaa;text-align:right;padding:10px 0"><div>&#10003; فتح بانر الباقات</div><div>&#10003; فتح إدارة الإعلانات المتحركة</div><div>&#10003; فتح المساعد الذكي AI</div><div>&#10003; فتح حاسبة الصيرفة</div><div>&#10003; التفعيل الأوتوماتيكي لإظهار السعر</div><div style="color:#00FF88;font-weight:900">&#10003; باقة واحدة شاملة بدون تقسيم</div></div>
-<button class="btn btn-green" onclick="bubbleClick(event);subscribePlan('all')">اشترك الآن</button>
+<div style="display:flex;gap:10px;margin:10px 0">
+<div class="pro-plan-card" style="flex:1;margin:0;padding:14px 10px">
+<div style="font-size:14px;font-weight:900;color:#FFD700">شهري</div>
+<div style="font-size:24px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:6px 0">15,000</div>
+<div style="font-size:12px;color:#aaa">د.ع / شهر</div>
+<div style="font-size:11px;color:#777;margin-top:4px">&#8776; 10 دولار</div>
+<button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);subscribePlan('monthly')">اشترك شهرياً</button>
+</div>
+<div class="pro-plan-card featured" id="planAll" style="flex:1;margin:0;padding:14px 10px">
+<div style="display:inline-block;background:#00FF88;color:#000;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:900">شهرين مجاناً</div>
+<div style="font-size:14px;font-weight:900;color:#FFD700;margin-top:6px">سنوي</div>
+<div style="font-size:24px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:6px 0">150,000</div>
+<div style="font-size:12px;color:#aaa">د.ع / سنة</div>
+<div style="font-size:11px;color:#777;margin-top:4px">&#8776; 100 دولار</div>
+<button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);subscribePlan('all')">اشترك سنوياً</button>
+</div>
+</div>
+<div class="pro-plan-card" style="margin-top:0">
+<div style="font-size:14px;font-weight:900;color:#FFD700;text-align:right;margin-bottom:6px">&#11088; يشمل الاشتراك</div>
+<div style="font-size:12px;color:#aaa;text-align:right"><div>&#10003; فتح بانر الباقات</div><div>&#10003; فتح إدارة الإعلانات المتحركة</div><div>&#10003; فتح المساعد الذكي AI</div><div>&#10003; فتح حاسبة الصيرفة</div><div>&#10003; التفعيل الأوتوماتيكي لإظهار السعر</div><div style="color:#00FF88;font-weight:900">&#10003; باقة واحدة شاملة بدون تقسيم</div></div>
 </div>
 <div class="zain-cash-box">
 <div style="color:#009650;font-weight:900;font-size:14px;margin-bottom:8px">&#128179; الدفع عبر زين كاش</div>
 <div class="zain-cash-number" id="zainCashNumber">+9647501700795</div>
 <button class="zain-cash-btn" onclick="bubbleClick(event);showZainCash()">ادفع بزين كاش</button>
-<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">الباقات الكاملة 15,000 د.ع — ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
+<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">شهري 15,000 د.ع — سنوي 150,000 د.ع<br>ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
 </div>
 <button class="btn btn-red" onclick="bubbleClick(event);closeAll()" style="margin-top:10px">إغلاق</button>
 </div>
