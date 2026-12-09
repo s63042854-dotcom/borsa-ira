@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنزيل ملف التحديث</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#0B0E11;color:#EAECEF;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+  .card{max-width:420px;width:100%;text-align:center}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#9AA4B2;font-size:14px;line-height:1.7;margin:0 0 22px}
+  button{width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;
+         background:#F0B90B;color:#0B0E11}
+  button:disabled{opacity:.6}
+  .ok{display:none;margin-top:18px;padding:14px;border-radius:12px;background:#16202A;color:#2EBD85;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>ملف تحديث التطبيق</h1>
+  <p>الملف: borsa-v2.aab<br>الحجم: 543 كيلوبايت</p>
+  <button id="btn">تنزيل الملف</button>
+  <div class="ok" id="ok">تم التنزيل. ابحث عنه في مجلد «التنزيلات» باسم borsa-v2.aab</div>
+</div>
+<script>
+document.getElementById('btn').addEventListener('click', async function () {
+  const btn = this;
+  btn.disabled = true;
+  btn.textContent = 'جارٍ التحضير…';
+  try {
+    const res = await fetch('borsa-v2.aab', { cache: 'no-store' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'borsa-v2.aab';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    document.getElementById('ok').style.display = 'block';
+    btn.textContent = 'تنزيل مرة أخرى';
+    btn.disabled = false;
+  } catch (e) {
+    btn.textContent = 'فشل — اضغط للمحاولة';
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
