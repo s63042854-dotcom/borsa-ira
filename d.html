@@ -19,9 +19,9 @@
 <body>
 <div class="card">
   <h1>ملف تحديث التطبيق</h1>
-  <p>الملف: borsa-final-v2.aab<br>الحجم: 543 كيلوبايت</p>
+  <p>الملف: borsa-final-v3.aab<br>الحجم: 543 كيلوبايت</p>
   <button id="btn">تنزيل الملف</button>
-  <div class="ok" id="ok">تم التنزيل. ابحث عنه في مجلد «التنزيلات» باسم borsa-final-v2.aab</div>
+  <div class="ok" id="ok">تم التنزيل. ابحث عنه في مجلد «التنزيلات» باسم borsa-final-v3.aab</div>
 </div>
 <script>
 document.getElementById('btn').addEventListener('click', async function () {
@@ -29,13 +29,13 @@ document.getElementById('btn').addEventListener('click', async function () {
   btn.disabled = true;
   btn.textContent = 'جارٍ التحضير…';
   try {
-    const res = await fetch('borsa-final-v2.aab', { cache: 'no-store' });
+    const res = await fetch('borsa-final-v3.aab', { cache: 'no-store' });
     if (!res.ok) throw new Error('http ' + res.status);
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'borsa-final-v2.aab';
+    a.download = 'borsa-final-v3.aab';
     document.body.appendChild(a);
     a.click();
     a.remove();
