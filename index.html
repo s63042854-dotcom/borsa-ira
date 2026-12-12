@@ -239,6 +239,13 @@ body:lang(en) .section-title{border-right:none;border-left:5px solid #00FF88;pad
 <button class="zain-cash-btn" onclick="bubbleClick(event);showZainCash()">ادفع بزين كاش</button>
 <div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">شهري 15,000 د.ع — سنوي 150,000 د.ع<br>ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
 </div>
+<div class="zain-cash-box" style="margin-top:12px;border-color:rgba(0,120,255,0.35)">
+<div style="color:#2196F3;font-weight:900;font-size:14px;margin-bottom:8px">&#127974; التحويل عبر FIB</div>
+<div class="zain-cash-number" id="fibAccountNumber">لم يُضف بعد</div>
+<button class="zain-cash-btn" style="background:linear-gradient(135deg,#2196F3,#0d47a1)" onclick="bubbleClick(event);copyFib()">انسخ رقم الحساب</button>
+<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">حوّل المبلغ على حساب FIB ثم ارسل صورة الإشعار على الواتساب مع اسمك</div>
+</div>
+<button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);sendPaymentProof()">&#128172; أرسل إثبات الدفع على الواتساب</button>
 <button class="btn btn-red" onclick="bubbleClick(event);closeAll()" style="margin-top:10px">إغلاق</button>
 </div>
 <div class="modal" id="emergencyModal">
@@ -314,6 +321,11 @@ body:lang(en) .section-title{border-right:none;border-left:5px solid #00FF88;pad
 <div style="color:#009650;margin-bottom:10px;font-weight:900">&#128179; رقم زين كاش للدفع</div>
 <input id="zainCashAdminInput" class="admin-input" placeholder="رقم زين كاش..." style="padding:8px;font-size:14px" value="+9647501700795">
 <button class="btn btn-green" onclick="bubbleClick(event);saveZainCashNumber()" style="padding:10px;font-size:13px">حفظ الرقم</button>
+</div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(0,120,255,0.3)">
+<div style="color:#2196F3;margin-bottom:10px;font-weight:900">&#127974; حساب FIB للتحويل</div>
+<input id="fibAdminInput" class="admin-input" placeholder="رقم الحساب أو IBAN..." style="padding:8px;font-size:14px">
+<button class="btn btn-green" onclick="bubbleClick(event);saveFibAccount()" style="padding:10px;font-size:13px">حفظ الحساب</button>
 </div>
 <button class="btn btn-red" id="emergencyCloseBtn" onclick="bubbleClick(event);closeAll()">إغلاق</button>
 </div>
@@ -1106,6 +1118,10 @@ function loadAdminSettings(){
 let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
 let zainInput=document.getElementById('zainCashAdminInput');
 if(zainInput)zainInput.value=zainNum;
+let fibAcc=localStorage.getItem('fibAccount')||'';
+let fibInput=document.getElementById('fibAdminInput');
+if(fibInput)fibInput.value=fibAcc;
+renderFibAccount();
 let adText=localStorage.getItem('advertiseBannerText')||'';
 let adPhone=localStorage.getItem('advertiseBannerPhone')||'';
 let adTextInp=document.getElementById('advertiseText');
@@ -1412,6 +1428,7 @@ return'أنا معك.<br>اسألني عن الدولار، النفط، الس�
 function openPRO(){
 toggleMenu();
 renderProStatus();
+renderFibAccount();
 document.getElementById('proModal').style.display='block';
 document.getElementById('overlay').style.display='block';
 }
@@ -1542,6 +1559,39 @@ function showZainCash(){
 let num=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
 document.getElementById('zainCashNumber').textContent=num;
 showBubble('ارسل المبلغ على '+num+' ثم ارسل سكرين شوت على الواتساب',6500);
+}
+
+const FIB_DEFAULT='';
+function getFibAccount(){return (localStorage.getItem('fibAccount')||FIB_DEFAULT||'').trim();}
+function renderFibAccount(){
+const el=document.getElementById('fibAccountNumber');
+if(!el)return;
+const acc=getFibAccount();
+el.textContent=acc?acc:'لم يُضف بعد';
+}
+function copyFib(){
+const acc=getFibAccount();
+if(!acc){showBubble('لم يُضف حساب FIB بعد. أضفه من لوحة التحكم',3500);return;}
+try{
+navigator.clipboard.writeText(acc);
+showBubble('تم نسخ رقم حساب FIB',2000);
+}catch(e){
+showBubble('رقم الحساب: '+acc,6000);
+}
+}
+function sendPaymentProof(){
+const num=(localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT).replace(/[^0-9]/g,'');
+const msg=encodeURIComponent('مرحبا، أرسلت مبلغ الاشتراك في تطبيق البورصة العراقية. الاسم: ');
+const wa=num?('https://wa.me/'+num+'?text='+msg):'';
+if(wa){window.open(wa,'_blank');}
+else{showBubble('أرسل صورة الإشعار على واتساب رقم الدفع',4000);}
+}
+function saveFibAccount(){
+const inp=document.getElementById('fibAdminInput');
+if(!inp)return;
+localStorage.setItem('fibAccount',inp.value.trim());
+renderFibAccount();
+showBubble('تم حفظ حساب FIB',1800);
 }
 
 function burstStars(x,y){
