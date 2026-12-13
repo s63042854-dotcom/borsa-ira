@@ -248,7 +248,7 @@ body:lang(en) .section-title{border-right:none;border-left:5px solid #00FF88;pad
 <div style="font-size:12px;color:#2196F3;font-weight:900;margin-bottom:6px">أو امسح الباركود بالدفع عبر تطبيق FIB</div>
 <img src="fib-qr.png" alt="FIB" loading="lazy" style="width:150px;height:150px;border-radius:10px;background:#fff;padding:6px;display:inline-block">
 </div>
-<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">حوّل المبلغ على حساب FIB ثم ارسل صورة الإشعار على الواتساب مع اسمك</div>
+<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">حوّل المبلغ على حساب FIB ثم ارسل صورة الإشعار على الواتساب مع اسمك<br><span style="color:#00FF88">يصلك كود التفعيل على واتساب بعد التحقق</span></div>
 </div>
 <button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);sendPaymentProof()">&#128172; أرسل إثبات الدفع على الواتساب</button>
 <button class="btn btn-red" onclick="bubbleClick(event);closeAll()" style="margin-top:10px">إغلاق</button>
@@ -1486,13 +1486,20 @@ document.getElementById('disclaimerOverlay').style.display='none';
 document.getElementById('overlay').style.display='none';
 }
 
+function formatDay(iso){
+try{let d=new Date(iso);if(isNaN(d))return iso;
+let dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0');
+return dd+'/'+mm+'/'+d.getFullYear();}catch(e){return iso}
+}
 function renderProStatus(){
 let box=document.getElementById('proStatusBox');
 if(!box)return;
 let pro=getProData();
 let active=[];
 if(pro.all&&Date.now()<pro.all){
-active.push("⭐ باقة PRO الكاملة: "+Math.ceil((pro.all-Date.now())/(24*60*60*1000))+" يوم");
+let planName=pro.plan==='yearly'?'السنوية':'الشهرية';
+active.push("⭐ الباقة "+planName+": "+Math.ceil((pro.all-Date.now())/(24*60*60*1000))+" يوم");
+if(pro.expiresAt)active.push("تنتهي في "+formatDay(pro.expiresAt));
 }
 if(isTrialActive())active.push('🎁 تجربة مجانية: '+Math.ceil((getTrialData().endDate-Date.now())/(24*60*60*1000))+' يوم');
 if(active.length===0){
@@ -1523,8 +1530,10 @@ expiresAt:expiresAt.toISOString()
 let pro=getProData();
 let durationMs=(data.duration==='yearly'?365:30)*24*60*60*1000;
 pro.all=Date.now()+durationMs
+pro.plan=data.duration==='yearly'?'yearly':'monthly';
+pro.expiresAt=expiresAt.toISOString();
 saveProData(pro);
-showBubble('✅ تم التفعيل من السحابة!',2000);
+showBubble('✅ تم تفعيل الباقة '+(pro.plan==='yearly'?'السنوية':'الشهرية')+' حتى '+formatDay(pro.expiresAt),3500);
 localStorage.setItem('activated_code',code);
 renderProStatus();
 setTimeout(()=>closeAll(),1500);
@@ -1552,6 +1561,8 @@ saveGeneratedCodes(codes);
 let pro=getProData();
 let duration=found.duration==='yearly'?(365*24*60*60*1000):(30*24*60*60*1000);
 pro.all=Date.now()+duration;
+pro.plan=found.duration==='yearly'?'yearly':'monthly';
+pro.expiresAt=new Date(pro.all).toISOString();
 saveProData(pro);
 showBubble('✅ تم تفعيل PRO!',2000);
 renderProStatus();
