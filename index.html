@@ -422,7 +422,7 @@ let st={buy:153000,sell:153000,prevSell:153000,trend:'same',lastUpdate:'-'};
 
 const ZAIN_DEFAULT='+9647501700795';
 const ADMIN_PASSWORD='@10079';
-const TRIAL_DAYS=7;
+const TRIAL_DAYS=30;
 const _0x5f2=[
 "aHR0cHM6Ly93aWxkLWdyYXNzLWUyNzBib3JzYS1pcmFxLXByb3h5LWJhY2t1cC5zNjMwNDI4NTQud29ya2Vycy5kZXYvcmF0ZXM=",
 "aHR0cHM6Ly9yZXN0bGVzcy1tZWFkb3ctM2VkZGJvcnNhLWlyYXEtcHJveHktbWFpbjIuczYzMDQyODU0LndvcmtlcnMuZGV2L3JhdGVz"
@@ -1276,6 +1276,10 @@ let trial=getTrialData();
 if(!trial){
 let now=Date.now();
 trial={startDate:now,endDate:now+(TRIAL_DAYS*24*60*60*1000),active:true};
+localStorage.setItem('trialData',JSON.stringify(trial));
+}else if(trial.startDate&&trial.endDate&&trial.endDate>Date.now()&&(trial.endDate-trial.startDate)<(TRIAL_DAYS*24*60*60*1000)){
+/* still-active trials created under the old shorter rule get the full length; expired trials are never revived */
+trial.endDate=trial.startDate+(TRIAL_DAYS*24*60*60*1000);
 localStorage.setItem('trialData',JSON.stringify(trial));
 }
 return trial;
