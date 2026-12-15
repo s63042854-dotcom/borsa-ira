@@ -1291,6 +1291,109 @@ return Date.now()<trial.endDate;
 }
 function getProData(){try{return JSON.parse(localStorage.getItem('proData')||'{}')}catch(e){return{}}}
 function saveProData(d){localStorage.setItem('proData',JSON.stringify(d))}
+/* ===== DEVICE IDENTITY: trial cannot be renewed by clearing app data ===== */
+var _devCache=null;
+function nativeDeviceId(){
+try{
+var v=window.__ANDROID_ID;
+if(v&&String(v).length>=8)return 'a'+String(v).toLowerCase();
+}catch(e){}
+return '';
+}
+function isNativeApp(){
+try{return /BorsaApp\//.test(navigator.userAgent||'')}catch(e){return false}
+}
+function webDeviceId(){
+var w=localStorage.getItem('webDeviceId');
+if(!w){
+w='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+localStorage.setItem('webDeviceId',w);
+}
+return w;
+}
+function deviceKey(){
+if(_devCache)return _devCache;
+var n=nativeDeviceId();
+_devCache=n&&n.length?n:webDeviceId();
+return _devCache;
+}
+function deviceKeyAsync(){
+return new Promise(function(res){
+var n=nativeDeviceId();
+if(n||!isNativeApp()){res(deviceKey());return}
+var t=0;
+var iv=setInterval(function(){
+var x=nativeDeviceId();
+if(x){clearInterval(iv);_devCache=x;res(x)}
+else if(++t>15){clearInterval(iv);res(deviceKey())}
+},100);
+});
+}
+function appVersionTag(){
+try{var m=/BorsaApp\/([0-9.]+)/.exec(navigator.userAgent||'');if(m)return m[1]}catch(e){}
+return 'web';
+}
+function grantLocalPro(expMs,plan,code){
+var pro=getProData();
+pro.all=expMs;
+pro.plan=(plan==='yearly')?'yearly':'monthly';
+pro.expiresAt=new Date(expMs).toISOString();
+saveProData(pro);
+if(code)localStorage.setItem('activated_code',code);
+renderProStatus();
+}
+function pushDevicePlan(code){
+if(!db)return;
+try{
+var p=getProData();
+db.collection('devices').doc(deviceKey()).set({
+proExpiresAt:p.expiresAt||null,
+plan:p.plan||'monthly',
+code:code||localStorage.getItem('activated_code')||null,
+platform:isNativeApp()?'android':'web',
+appVersion:appVersionTag(),
+lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+},{merge:true}).catch(function(){});
+}catch(e){}
+}
+async function syncDeviceState(){
+if(!db)return;
+var key;
+try{key=await deviceKeyAsync()}catch(e){return}
+if(!key)return;
+try{
+var ref=db.collection('devices').doc(key);
+var snap=await ref.get();
+if(snap.exists){
+var d=snap.data()||{};
+var cs=d.trialStart?new Date(d.trialStart).getTime():0;
+if(cs>0){
+var trial=getTrialData();
+if(!trial||!trial.startDate||cs<trial.startDate){
+localStorage.setItem('trialData',JSON.stringify({startDate:cs,endDate:cs+(TRIAL_DAYS*24*60*60*1000),active:true,fromCloud:true}));
+}
+}
+var pe=d.proExpiresAt?new Date(d.proExpiresAt).getTime():0;
+if(pe>Date.now()){
+var pro=getProData();
+if(!pro.all||pro.all<pe){grantLocalPro(pe,d.plan,d.code||null)}
+else if(d.code&&!localStorage.getItem('activated_code')){localStorage.setItem('activated_code',d.code)}
+}
+ref.set({lastSeen:firebase.firestore.FieldValue.serverTimestamp(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag()},{merge:true}).catch(function(){});
+}else{
+var t=initTrial();
+var payload={trialStart:new Date(t.startDate).toISOString(),trialEnd:new Date(t.endDate).toISOString(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),lastSeen:firebase.firestore.FieldValue.serverTimestamp()};
+var pp=getProData();
+if(pp.all&&pp.all>Date.now()&&pp.expiresAt){
+payload.proExpiresAt=pp.expiresAt;
+payload.plan=pp.plan||'monthly';
+payload.code=localStorage.getItem('activated_code')||null;
+}
+ref.set(payload,{merge:true}).catch(function(){});
+}
+renderProStatus();
+}catch(e){}
+}
 async function checkCloudActivation(){
 let cloudCode=localStorage.getItem('activated_code');
 if(!cloudCode||!db)return;
@@ -1299,12 +1402,14 @@ let doc=await db.collection('codes').doc(cloudCode).get();
 if(doc.exists){
 let data=doc.data();
 if(data.status==='used'){
-let pro=getProData();
+let dev=deviceKey();
+if(data.deviceId&&data.deviceId!==dev){localStorage.removeItem('activated_code');return}
 let expiresAt=data.expiresAt?new Date(data.expiresAt).getTime():0;
 if(expiresAt&&expiresAt>Date.now()){
-let dur=expiresAt-Date.now();
-pro.all=Date.now()+dur
-saveProData(pro);
+let pro=getProData();
+if(!pro.all||pro.all<expiresAt){
+grantLocalPro(expiresAt,data.duration,cloudCode);
+}
 }
 }
 }
@@ -1524,24 +1629,35 @@ if(db){
 db.collection('codes').doc(code).get().then(doc=>{
 if(doc.exists){
 let data=doc.data();
+let dev=deviceKey();
+if(data.deviceId&&data.deviceId!==dev){
+showBubble('❌ هذا الكود مفعّل على جهاز آخر',2800);return;
+}
 if(data.status==='used'){
-showBubble('❌ هذا الكود مستخدم',2500);return;
+/* same device, same code: restore the remaining time, never add new time */
+let prev=data.expiresAt?new Date(data.expiresAt).getTime():0;
+if(prev>Date.now()){
+grantLocalPro(prev,data.duration,code);
+showBubble('✅ الكود مفعّل على هذا الجهاز حتى '+formatDay(new Date(prev).toISOString()),3500);
+pushDevicePlan(code);
+setTimeout(()=>closeAll(),1500);
+}else{
+showBubble('❌ انتهت مدة هذا الكود',2500);
+}
+return;
 }
 let now=new Date();
-let expiresAt=new Date(now.getTime()+(data.duration==='yearly'?365:30)*24*60*60*1000);
+let durationMs=(data.duration==='yearly'?365:30)*24*60*60*1000;
+let expiresAt=new Date(now.getTime()+durationMs);
 db.collection('codes').doc(code).update({
 status:'used',
+deviceId:dev,
 activatedAt:firebase.firestore.FieldValue.serverTimestamp(),
 expiresAt:expiresAt.toISOString()
 }).then(()=>{
-let pro=getProData();
-let durationMs=(data.duration==='yearly'?365:30)*24*60*60*1000;
-pro.all=Date.now()+durationMs
-pro.plan=data.duration==='yearly'?'yearly':'monthly';
-pro.expiresAt=expiresAt.toISOString();
-saveProData(pro);
-showBubble('✅ تم تفعيل الباقة '+(pro.plan==='yearly'?'السنوية':'الشهرية')+' حتى '+formatDay(pro.expiresAt),3500);
-localStorage.setItem('activated_code',code);
+grantLocalPro(expiresAt.getTime(),data.duration,code);
+showBubble('✅ تم تفعيل الباقة '+(getProData().plan==='yearly'?'السنوية':'الشهرية')+' حتى '+formatDay(expiresAt.toISOString()),3500);
+pushDevicePlan(code);
 renderProStatus();
 setTimeout(()=>closeAll(),1500);
 }).catch(err=>{
@@ -1778,6 +1894,7 @@ safeBindLogo();
 renderTickerAds();
 updateAdvertiseBanner();
 checkCloudActivation();
+syncDeviceState();
 try{setTimeout(function(){
 var slots=document.querySelectorAll('.adsbygoogle');
 slots.forEach(function(s,i){
