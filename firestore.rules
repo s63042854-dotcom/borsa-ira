@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// ============================================================
+//  تطبيق البورصة العراقية العالمية — قواعد Firestore
+//  انشرها من: Firebase Console > Firestore Database > Rules
+//  لا تعمل حماية التجربة إلا بعد نشر هذه القواعد.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // السري المشترك مع التطبيق. يمنع أي شخص من إنشاء سجل جهاز من عنده.
+    function deviceSecretOk() {
+      return request.resource.data.appKey is string
+             && request.resource.data.appKey == 'tajone_db2943d55314c7186478117f6c0ca83387c0';
+    }
+
+    // سري لوحة الإدارة، يُكتب على وثيقة الكود عند توليدها.
+    function adminSecretOk() {
+      return request.resource.data.adminKey is string
+             && request.resource.data.adminKey == 'tajone_db2943d55314c7186478117f6c0ca83387c0';
+    }
+
+    // سجل الجهاز: التجربة والاشتراك مربوطان بالجهاز نفسه.
+    // مسح بيانات التطبيق لا يمحو هذا السجل.
+    match /devices/{deviceId} {
+      allow get: if true;                        // يُقرأ بالمعرّف الدقيق فقط
+      allow create, update: if deviceSecretOk();
+      allow list, delete: if false;
+    }
+
+    // أكواد التفعيل.
+    match /codes/{codeId} {
+
+      // قراءة كود واحد بمعرّفه فقط — لا سرد ولا بحث.
+      allow get: if true;
+      allow list: if false;
+
+      // توليد كود من لوحة الإدارة (تحمل الوثيقة المفتاح السري).
+      allow create: if adminSecretOk()
+                    && request.resource.data.status == 'available';
+
+      // التفعيل: كود متاح يتحول إلى مستخدم ويرتبط بجهاز واحد،
+      // وأي تعديل آخر على الوثيقة مرفوض.
+      allow update: if resource.data.status == 'available'
+                    && request.resource.data.status == 'used'
+                    && request.resource.data.deviceId is string
+                    && request.resource.data.deviceId.size() >= 8
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly(['status', 'deviceId', 'activatedAt', 'expiresAt']);
+
+      allow delete: if resource.data.adminKey is string
+                    && resource.data.adminKey == 'tajone_db2943d55314c7186478117f6c0ca83387c0';
+    }
+
+    // كل ما تبقّى مغلق.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

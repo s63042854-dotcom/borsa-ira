@@ -1199,7 +1199,8 @@ type:type,
 duration:duration,
 status:'available',
 createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-createdBy:'admin'
+createdBy:'admin',
+adminKey:APP_SECRET
 }).then(()=>showBubble('تم توليد الكود + رفعه للسحابة!',2000))
 .catch(err=>showBubble('تم توليد الكود (محلي)',1500));
 }else{
@@ -1292,7 +1293,17 @@ return Date.now()<trial.endDate;
 function getProData(){try{return JSON.parse(localStorage.getItem('proData')||'{}')}catch(e){return{}}}
 function saveProData(d){localStorage.setItem('proData',JSON.stringify(d))}
 /* ===== DEVICE IDENTITY: trial cannot be renewed by clearing app data ===== */
+/* shared with the Firestore rules; without it a device record cannot be written */
+var APP_SECRET=atob("dGFqb25lX2RiMjk0M2Q1NTMxNGM3MTg2NDc4MTE3ZjZjMGNhODMzODdjMA==");
 var _devCache=null;
+function deviceWrite(payload){
+if(!db)return;
+try{
+payload.appKey=APP_SECRET;
+payload.lastSeen=firebase.firestore.FieldValue.serverTimestamp();
+db.collection('devices').doc(deviceKey()).set(payload,{merge:true}).catch(function(){});
+}catch(e){}
+}
 function nativeDeviceId(){
 try{
 var v=window.__ANDROID_ID;
@@ -1343,18 +1354,14 @@ if(code)localStorage.setItem('activated_code',code);
 renderProStatus();
 }
 function pushDevicePlan(code){
-if(!db)return;
-try{
 var p=getProData();
-db.collection('devices').doc(deviceKey()).set({
+deviceWrite({
 proExpiresAt:p.expiresAt||null,
 plan:p.plan||'monthly',
 code:code||localStorage.getItem('activated_code')||null,
 platform:isNativeApp()?'android':'web',
-appVersion:appVersionTag(),
-lastSeen:firebase.firestore.FieldValue.serverTimestamp()
-},{merge:true}).catch(function(){});
-}catch(e){}
+appVersion:appVersionTag()
+});
 }
 async function syncDeviceState(){
 if(!db)return;
@@ -1379,17 +1386,17 @@ var pro=getProData();
 if(!pro.all||pro.all<pe){grantLocalPro(pe,d.plan,d.code||null)}
 else if(d.code&&!localStorage.getItem('activated_code')){localStorage.setItem('activated_code',d.code)}
 }
-ref.set({lastSeen:firebase.firestore.FieldValue.serverTimestamp(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag()},{merge:true}).catch(function(){});
+deviceWrite({platform:isNativeApp()?'android':'web',appVersion:appVersionTag()});
 }else{
 var t=initTrial();
-var payload={trialStart:new Date(t.startDate).toISOString(),trialEnd:new Date(t.endDate).toISOString(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),lastSeen:firebase.firestore.FieldValue.serverTimestamp()};
+var payload={trialStart:new Date(t.startDate).toISOString(),trialEnd:new Date(t.endDate).toISOString(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag(),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
 var pp=getProData();
 if(pp.all&&pp.all>Date.now()&&pp.expiresAt){
 payload.proExpiresAt=pp.expiresAt;
 payload.plan=pp.plan||'monthly';
 payload.code=localStorage.getItem('activated_code')||null;
 }
-ref.set(payload,{merge:true}).catch(function(){});
+deviceWrite(payload);
 }
 renderProStatus();
 }catch(e){}
