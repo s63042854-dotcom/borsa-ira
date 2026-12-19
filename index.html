@@ -127,7 +127,6 @@ img,canvas,video{max-width:100%}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7915631449697284" crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="menu-btn" onclick="bubbleClick(event);toggleMenu()">&#9776;</div>
@@ -347,7 +346,6 @@ img,canvas,video{max-width:100%}
 <button class="btn btn-green" style="max-width:280px" onclick="bubbleClick(event);openPRO()" id="expiredSubscribeBtn">&#11088; افتح الباقات الآن</button>
 </div>
 <div class="wrapper">
-<div class="admob-banner-top" style="margin:0;text-align:center;display:none"><ins class="adsbygoogle" style="display:inline-block;width:100%;max-height:70px" data-ad-client="ca-pub-7915631449697284" data-ad-slot="8806179716" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
 <div style="text-align:center;margin-bottom:2px"><div class="ticker-label" id="tickerLabel">&#128226; إعلانات</div></div>
 <div class="ticker-container">
 <div class="ticker-track"><div class="ticker-content" id="tickerContent"></div></div>
@@ -376,7 +374,6 @@ img,canvas,video{max-width:100%}
 <div class="live-rates" id="ratesGrid"></div>
 <div class="section-title" id="foreignSectionTitle">&#127759; العملات الأجنبية</div>
 <div id="foreignList"></div>
-<div class="admob-banner-bottom" style="margin:0;text-align:center;display:none"><ins class="adsbygoogle" style="display:inline-block;width:100%;max-height:70px" data-ad-client="ca-pub-7915631449697284" data-ad-slot="7213662332" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
 </div><script>
 Number.prototype._orig=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(){return this._orig.call(this,"en-US")};
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1893,16 +1890,6 @@ renderTickerAds();
 updateAdvertiseBanner();
 checkCloudActivation();
 syncDeviceState();
-try{setTimeout(function(){
-var slots=document.querySelectorAll('.adsbygoogle');
-slots.forEach(function(s,i){
-setTimeout(function(){
-(adsbygoogle=window.adsbygoogle||[]).push({});
-var p=s.parentElement;
-if(p){setTimeout(function(){if(s.offsetHeight>10){p.style.display='block';}},800);}
-},i*2500);
-});
-},2000)}catch(e){}
 let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
 if(zainNum)document.getElementById('zainCashNumber').textContent=zainNum;
 };
