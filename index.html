@@ -579,18 +579,38 @@ if(currencyKey==='TRY'||currencyKey==='IRR')return Math.round(num).toString();
 return Math.round(num).toLocaleString("en-US");
 }
 
-function generateNewCandle(currentPrice){
-const change=(currentPrice-lastPrice)/lastPrice;
-const volatility=Math.abs(change)+0.003;
-const open=lastPrice;
-const close=currentPrice;
-let high=Math.max(open,close)+(Math.random()*volatility*open*0.5);
-let low=Math.min(open,close)-(Math.random()*volatility*open*0.5);
-high=Math.max(high,open,close);
-low=Math.min(low,open,close);
-const volume=Math.floor(Math.random()*10000)+5000;
-lastPrice=currentPrice;
-return{open,high,low,close,time:new Date(),volume};
+function getRealBuckets(){
+try{
+var a=JSON.parse(localStorage.getItem('realCandleBuckets')||'[]');
+if(!Array.isArray(a))return[];
+return a.filter(function(x){return Array.isArray(x)&&x.length>=5&&isFinite(x[1])});
+}catch(e){return[]}
+}
+function saveRealBuckets(a){
+try{localStorage.setItem('realCandleBuckets',JSON.stringify(a.slice(-150)))}catch(e){}
+}
+/* كل شمعة = 10 دقائق حقيقية: open أول سعر، high أعلى، low أدنى، close آخر سعر */
+function recordRealPrice(price){
+price=Number(price);
+if(!isFinite(price)||price<=0)return false;
+var t=Math.floor(Date.now()/(10*60*1000))*(10*60*1000);
+var a=getRealBuckets();
+var last=a[a.length-1];
+if(last&&last[0]===t){
+if(price>last[2])last[2]=price;
+if(price<last[3])last[3]=price;
+last[4]=price;
+}else{
+a.push([t,price,price,price,price]);
+}
+saveRealBuckets(a);
+return true;
+}
+function buildCityCandles(offset){
+offset=Number(offset)||0;
+return getRealBuckets().map(function(x){
+return {open:x[1]+offset,high:x[2]+offset,low:x[3]+offset,close:x[4]+offset,time:new Date(x[0])};
+});
 }
 
 function calculateSMA(data,period){
@@ -648,7 +668,17 @@ const ctx=canvas.getContext('2d');
 const w=canvas.width=canvas.offsetWidth;
 const h=canvas.height=canvas.offsetHeight;
 ctx.clearRect(0,0,w,h);
-if(candleData.length===0)return;
+if(candleData.length===0){
+ctx.fillStyle='rgba(255,215,0,0.85)';
+ctx.font='13px Kufam, Arial';
+ctx.textAlign='center';
+ctx.fillText(isEnglish?'📈 Real chart — built from live rates':'📈 الرسم الحقيقي — يُبنى من الأسعار الحية',w/2,h/2-8);
+ctx.fillStyle='rgba(255,255,255,0.45)';
+ctx.font='11px Kufam, Arial';
+ctx.fillText(isEnglish?'Each candle = 10 minutes of actual feed':'كل شمعة = 10 دقائق من السعر الفعلي',w/2,h/2+14);
+ctx.textAlign='start';
+return;
+}
 
 const candleWidth=Math.max(4,(w/50)-2);
 const spacing=candleWidth+2;
@@ -717,17 +747,12 @@ first=true;
 }
 ctx.stroke();
 
-drawVolume(ctx,w,h);
 }
 
-function updateCandleWithPrice(price){
-const newCandle=generateNewCandle(price);
-candleData.push(newCandle);
-volumeData.push(newCandle.volume);
-if(candleData.length>50){
-candleData.shift();
-volumeData.shift();
-}
+function refreshChartFromReal(offset){
+candleData=buildCityCandles(offset);
+if(candleData.length>40)candleData=candleData.slice(-40);
+volumeData=[];
 drawCandlesWithIndicators();
 }
 
@@ -1840,7 +1865,7 @@ const city=chartCities[chartIndex];
 const offset=cityOffsets[city.offsetKey]||0;
 const sellPrice=st.sell+offset;
 const buyPrice=st.buy+offset;
-updateCandleWithPrice(sellPrice);
+refreshChartFromReal(offset);
 const sBox=document.getElementById('sellBox'),bBox=document.getElementById('buyBox');
 if(sBox&&bBox){
 sBox.classList.add('entry-hide');
@@ -1866,13 +1891,7 @@ chartIndex=(chartIndex+1)%chartCities.length;
 }
 
 function initCandles(){
-for(let i=0;i<30;i++){
-const basePrice=st.sell+(Math.random()*800-400);
-const candle=generateNewCandle(basePrice);
-candleData.push(candle);
-volumeData.push(candle.volume);
-}
-drawCandlesWithIndicators();
+refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);
 }
 
 async function fetchAllData(){
@@ -1887,6 +1906,8 @@ st.sell=parseInt(data.sell);
 st.buy=parseInt(data.buy);
 st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
 st.lastUpdate=new Date().toLocaleTimeString('en-US');
+recordRealPrice(st.sell);
+refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);
 if(st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);
 renderLocal();
 updateMiniTimes();
@@ -1958,7 +1979,6 @@ fetchAllData();
 setInterval(fetchAllData,60000);
 initCandles();
 initCrosshair();
-setInterval(function(){updateCandleWithPrice(st.sell)},4000);
 setTimeout(function(){updateChartWithRealPrices()},2000);
 chartUpdateInterval=setInterval(updateChartWithRealPrices,3000);
 window.addEventListener('resize',function(){drawCandlesWithIndicators()});
