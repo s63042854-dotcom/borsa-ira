@@ -27,6 +27,7 @@
     var map = {}, order = [];
     function put(o) {
       if (!o || !o.id) return;
+      if (/^SP-DEMO-/.test(o.code || "") || /^o[123]$/.test(o.id)) return;
       if (!(o.id in map)) { map[o.id] = o; order.push(o.id); return; }
       var cur = map[o.id];
       var ta = Math.max(Number(o.updatedAt) || 0, Number(o._sync) || 0), tb = Math.max(Number(cur.updatedAt) || 0, Number(cur._sync) || 0);

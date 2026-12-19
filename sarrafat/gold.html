@@ -65,10 +65,13 @@
   .disc { font-size:10px; color:#8d846c; line-height:1.8; text-align:center; margin:12px 0 0; }
   .errbox { border:1px dashed rgba(212,175,55,.4); border-radius:14px; padding:12px; font-size:12px; color:#d9cfb2; text-align:center; margin-bottom:12px; }
   .errbox button { margin-top:8px; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; border-radius:10px; padding:8px 14px; font-weight:800; font-family:inherit; cursor:pointer; }
+
+  .hometop{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(180deg,#17140b,#0d0d0d);color:#f3d67a;font-size:12px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="hometop" href="../index.html" id="homeTop">← البورصة</a>
   <nav class="navtabs">
     <a href="index.html" id="navEx"></a>
     <a href="mohawwil.html" id="navConv"></a>
@@ -205,6 +208,7 @@
   function renderShell() {
     var d = t();
     document.documentElement.lang = state.lang;
+    var _ht=document.getElementById("homeTop"); if(_ht) _ht.textContent = state.lang==="en"?"← Exchange":(state.lang==="ku"?"← بۆرسە":"← البورصة");
     document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
     document.getElementById("navEx").textContent = d.navEx;
     document.getElementById("navConv").textContent = d.navConv;

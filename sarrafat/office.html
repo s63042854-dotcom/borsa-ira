@@ -49,10 +49,13 @@
   .steps .on span { background: var(--green); color:#fff; }
   .steps .on { color:var(--text); font-weight:700; }
   .demo { text-align:center; font-size:10px; color:#98a5a0; margin-top:14px; }
+
+  .hometop{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(180deg,#17140b,#0d0d0d);color:#f3d67a;font-size:12px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="hometop" href="../index.html" id="homeTop">← البورصة</a>
   <div class="top">
     <h1 id="title"></h1>
     <div class="langs" id="langs"></div>
@@ -74,18 +77,8 @@
   };
   var OLD_MS = 3 * 24 * 60 * 60 * 1000;
 
-  var DEMO = [
-    { id: "o1", verified: true, code: "SP-DEMO-0001", active: true,
-      name: { ar: "صرافة النموذج", ku: "سەرافەی نموونە", en: "Al-Namudhaj Exchange" },
-      area: { ar: "روناكي", ku: "ڕۆناکی", en: "Ronaki" },
-      updatedAt: Date.now() - 3 * 60 * 1000, expiresAt: Date.now() + 365 * 864e5,
-      entries: [{ d: "100", buy: 167750, sell: 168750 }], hawala: [], log: [] },
-    { id: "o2", verified: true, code: "SP-DEMO-0002", active: true,
-      name: { ar: "صرافة التجربة", ku: "سەرافەی تاقیکردنەوە", en: "Al-Tajriba Exchange" },
-      area: { ar: "شارع ١٠٠ متر", ku: "شەقامی ١٠٠ مەتر", en: "100 Meter Street" },
-      updatedAt: Date.now() - 12 * 60 * 1000, expiresAt: Date.now() + 365 * 864e5,
-      entries: [{ d: "50", buy: 167500, sell: 168600 }, { d: "10k", buy: 6.95, sell: 7.1 }], hawala: [], log: [] }
-  ];
+  var DEMO = [];
+  function isDemoRec(o) { return !o || /^SP-DEMO-/.test(o.code || "") || /^o[123]$/.test(o.id || ""); }
 
   var T = {
     ar: {
@@ -203,7 +196,7 @@
     return v;
   }
   function merged() {
-    var saved = loadSaved();
+    var saved = loadSaved().filter(function (x) { return !isDemoRec(x); });
     var out = DEMO.map(function (d) { var s = saved.filter(function (x) { return x.id === d.id; })[0]; return s || d; });
     saved.forEach(function (s) { if (!DEMO.some(function (d) { return d.id === s.id; })) out.push(s); });
     return out;
@@ -235,6 +228,7 @@
   /* ---------- screens ---------- */
   function render() {
     document.documentElement.lang = state.lang;
+    var _ht=document.getElementById("homeTop"); if(_ht) _ht.textContent = state.lang==="en"?"← Exchange":(state.lang==="ku"?"← بۆرسە":"← البورصة");
     document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
     var d = t();
     document.title = d.title;

@@ -96,10 +96,13 @@
   .spark .shead i { font-style:normal; font-size:11px; font-weight:800; direction:ltr; }
   .spark .shead b { font-size:17px; font-weight:900; color:var(--gold2); direction:ltr; }
   #spark { display:block; width:100%; height:auto; }
+
+  .hometop{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(180deg,#17140b,#0d0d0d);color:#f3d67a;font-size:12px;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="hometop" href="../index.html" id="homeTop">← البورصة</a>
   <div class="navtabs" id="navtabs">
     <a class="on" href="index.html" id="navEx"></a>
     <a href="mohawwil.html" id="navConv"></a>
@@ -171,6 +174,7 @@
       buys: "يشتري منك", sells: "يبيع لك", verified: "✓ موثّق",
       last: "آخر تحديث:", wa: "واتساب المكتب",
       empty: "لا يوجد مكتب عنده هذه الفئة بهذا البحث.",
+      emptyAll: "لسه ما وصلت صيرفات — أول صيرفة حقيقية تظهر هنا.",
       staleBadge: "قديم", report: "بلّغ عن سعر", reported: "وصلنا البلاغ — شكراً",
       officeLink: "دخول المكتب", navAbout: "عن التطبيق",
       aboutTitle: "لماذا تطبيقنا متميز؟",
@@ -228,6 +232,7 @@
       buys: "لە تۆ دەکڕێت", sells: "بە تۆ دەفرۆشێت", verified: "✓ پشتڕاستکراوە",
       last: "دوایین نوێکردنەوە:", wa: "واتساپی ئۆفیس",
       empty: "هیچ ئۆفیسێک ئەم پلەیەی نییە.",
+      emptyAll: "هێشتا سەرافە نەگەیشتوون — یەکەم سەرافەی ڕاستەقینە لێرە دەردەکەوێت.",
       staleBadge: "کۆن", report: "نرخەکە ڕاپۆرت بکە", reported: "ڕاپۆرت گەیشت — سوپاس",
       officeLink: "چوونە ژوورەوەی ئۆفیس", navAbout: "دەربارەی ئەپ",
       aboutTitle: "بۆچی ئەپەکەمان جیاوازە؟",
@@ -285,6 +290,7 @@
       buys: "Buys from you", sells: "Sells to you", verified: "✓ Verified",
       last: "Last update:", wa: "WhatsApp the office",
       empty: "No office has this note in this search.",
+      emptyAll: "No exchange offices yet — the first real office will appear here.",
       staleBadge: "Stale", report: "Report price", reported: "Report received — thanks",
       officeLink: "Office login", navAbout: "About the app",
       aboutTitle: "Why is our app different?",
@@ -336,23 +342,8 @@
 
   var DENOM_IDS = ["100", "50", "25", "10k", "5k", "25k"];
 
-  var DEMO = [
-    { id: "o1", verified: true, code: "SP-DEMO-0001", active: true,
-      updatedAt: Date.now() - 3 * 60000,
-      name: { ar: "صرافة النموذج", ku: "سەرافەی نموونە", en: "Al-Namudhaj Exchange" },
-      area: { ar: "روناكي", ku: "ڕۆناکی", en: "Ronaki" },
-      entries: [{ d: "100", buy: 167750, sell: 168750 }] },
-    { id: "o2", verified: true, code: "SP-DEMO-0002", active: true,
-      updatedAt: Date.now() - 12 * 60000,
-      name: { ar: "صرافة التجربة", ku: "سەرافەی تاقیکردنەوە", en: "Al-Tajriba Exchange" },
-      area: { ar: "شارع ١٠٠ متر", ku: "شەقامی ١٠٠ مەتر", en: "100 Meter Street" },
-      entries: [{ d: "50", buy: 167500, sell: 168600 }, { d: "10k", buy: 6.95, sell: 7.1 }] },
-    { id: "o3", verified: false, code: "SP-DEMO-0003", active: true,
-      updatedAt: Date.now() - 5 * 864e5,
-      name: { ar: "صرافة العرض", ku: "سەرافەی پیشانگا", en: "Al-Ard Exchange" },
-      area: { ar: "القرية الإنجليزية", ku: "گوندی ئینگلیزی", en: "English Village" },
-      entries: [{ d: "25", buy: 167000, sell: 168000 }, { d: "100", buy: 167600, sell: 168900 }] }
-  ];
+  var DEMO = [];
+  function isDemoRec(o) { return !o || /^SP-DEMO-/.test(o.code || "") || /^o[123]$/.test(o.id || ""); }
 
   var RANGES = {
     "100": [100000, 300000], "50": [50000, 150000], "25": [25000, 75000],
@@ -385,6 +376,7 @@
       var raw = localStorage.getItem("sarrafat_offices_v1");
       var saved = raw ? JSON.parse(raw) : [];
       saved = Array.isArray(saved) ? saved : [];
+      saved = saved.filter(function (x) { return !isDemoRec(x); });
       var out = DEMO.map(function (d) {
         var s = saved.filter(function (x) { return x.id === d.id; })[0];
         return s || d;
@@ -659,6 +651,7 @@
   function renderShell() {
     var d = t();
     document.documentElement.lang = state.lang;
+    var _ht=document.getElementById("homeTop"); if(_ht) _ht.textContent = state.lang==="en"?"← Exchange":(state.lang==="ku"?"← بۆرسە":"← البورصة");
     document.documentElement.dir = state.lang === "ar" || state.lang === "ku" ? "rtl" : "ltr";
     document.getElementById("title").textContent = d.title;
     document.getElementById("city").textContent = d.city;
@@ -712,7 +705,7 @@
     var box = document.getElementById("list");
     var rows = visibleOffices();
     if (rows.length === 0) {
-      box.innerHTML = '<div class="empty">' + esc(d.empty) + "</div>";
+      box.innerHTML = '<div class="empty">' + esc(state.offices.length ? d.empty : d.emptyAll) + "</div>";
       return;
     }
     box.innerHTML = rows.map(function (x) {
