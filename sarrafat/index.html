@@ -61,6 +61,7 @@
   .payRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:#e9e0c8; padding:5px 0; border-bottom:1px dashed rgba(212,175,55,.18); }
   .payRow b { color:var(--gold2); font-size:13px; font-variant-numeric:tabular-nums; }
   .paySub { font-size:11px; color:var(--muted); padding-top:5px; }
+  .payWarn { font-size:11px; font-weight:800; color:#ffd76a; padding-top:5px; text-align:center; }
   .payQr { text-align:center; margin-top:8px; }
   .payQr img { width:132px; height:132px; border-radius:10px; background:#fff; padding:5px; display:inline-block; }
   .payQr div { font-size:11px; color:var(--muted); margin-top:4px; }
@@ -223,6 +224,7 @@
       payQr: "أو امسح باركود FIB للتحويل السريع",
       payWaBtn: "أرسل إثبات الدفع على واتساب",
       payNote: "الاشتراك السنوي 100 دولار — حوّل المبلغ ثم أرسل صورة الإشعار على واتساب ليصلك كود التفعيل.",
+      payWarn: "⚠️ تأكد أن الاسم على الحساب مطابق قبل التحويل",
       phSample: "هكذا تظهر صيرفتك هنا", phName: "اسم الصيرفة", phArea: "العنوان / المنطقة", phWa: "رقم الواتساب",
       codeLabel: "كود التفعيل", codePh: "SP-XXXX-XXXX",
       waLabel: "رقم واتساب المكتب", waPh: "07XX XXX XXXX",
@@ -287,6 +289,7 @@
       payQr: "یان بارکۆدی FIB سکان بکە بۆ گواستنەوەی خێرا",
       payWaBtn: "بەڵگەی پارەدان بۆ واتساپ بنێرە",
       payNote: "بەشداربوونی ساڵانە 100 دۆلار — پارەکە بگوازەوە و وێنەی وەرگرتنەکە بۆ واتساپ بنێرە بۆ وەرگرتنی کۆدی چالاککردن.",
+      payWarn: "⚠️ دڵنیابە کە ناوی سەر حسابی وەرگر پێش گواستنەوە وەک یەکە",
       phSample: "سەرافەکەت بەم شێوەیە لێرە دەردەکەوێت", phName: "ناوی سەرافە", phArea: "ناونیشان / ناوچە", phWa: "ژمارەی واتساپ",
       codeLabel: "کۆدی چالاککردن", codePh: "SP-XXXX-XXXX",
       waLabel: "ژمارەی واتساپی ئۆفیس", waPh: "07XX XXX XXXX",
@@ -351,6 +354,7 @@
       payQr: "Or scan the FIB QR code to transfer",
       payWaBtn: "Send payment proof on WhatsApp",
       payNote: "Annual subscription is $100 — transfer the amount and send the receipt screenshot on WhatsApp to receive your activation code.",
+      payWarn: "⚠️ Make sure the account holder name matches before transferring",
       phSample: "This is how your exchange appears here", phName: "Exchange name", phArea: "Address / area", phWa: "WhatsApp number",
       codeLabel: "Activation code", codePh: "SP-XXXX-XXXX",
       waLabel: "Office WhatsApp number", waPh: "07XX XXX XXXX",
@@ -875,6 +879,7 @@
         '<div class="payRow"><span>' + esc(d.payZain) + '</span><b dir="ltr">' + PAY_ZAIN + "</b></div>" +
         '<div class="payRow"><span>' + esc(d.payFib) + '</span><b dir="ltr">' + PAY_FIB + "</b></div>" +
         '<div class="paySub">' + esc(d.payFibName) + "</div>" +
+        '<div class="payWarn">' + esc(d.payWarn) + "</div>" +
         '<div class="payQr"><img src="../fib-qr.png" alt="FIB QR" loading="lazy"><div>' + esc(d.payQr) + "</div></div>" +
         '<p class="note">' + esc(d.payNote) + "</p>" +
         '<a class="payWa" href="https://wa.me/' + PAY_WA_NUM + "?text=" + encodeURIComponent(d.payWaBtn) + '" target="_blank" rel="noopener">' + esc(d.payWaBtn) + "</a></div>";
