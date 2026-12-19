@@ -1593,10 +1593,32 @@ return'💡 <b>نصائح للصيرفة:</b><br>1. راقب الفرق بين �
 return'أنا معك.<br>اسألني عن الدولار، النفط، السوق، الخصوصية، مميزات البرنامج، أو الاشتراك.';
 }
 
+function applyNativeProMode(){
+/* داخل تطبيق Google Play: لا زر شراء ولا أرقام دفع — فقط كود التفعيل */
+if(!isNativeApp())return;
+try{
+var m=document.getElementById('proModal');
+if(!m)return;
+var plan=m.querySelector('#planAll');
+if(plan){var b=plan.querySelector('button');if(b)b.style.display='none';}
+var boxes=m.querySelectorAll('.zain-cash-box');
+for(var i=0;i<boxes.length;i++)boxes[i].style.display='none';
+var wb=m.querySelector('button[onclick*="sendPaymentProof"]');
+if(wb)wb.style.display='none';
+if(plan&&!document.getElementById('nativeSubscribeHint')){
+var h=document.createElement('div');
+h.id='nativeSubscribeHint';
+h.style.cssText='margin:2px 0 12px;padding:12px;border-radius:16px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);color:#ddd;font-size:13px;text-align:center;line-height:1.8';
+h.innerHTML='للاشتراك: من <b style="color:#00FF88">الموقع الرسمي</b>، ويصلك كود التفعيل على الواتساب —<br>اكتب الكود بالأعلى واضغط «تفعيل».';
+plan.insertAdjacentElement('afterend',h);
+}
+}catch(e){}
+}
 function openPRO(){
 toggleMenu();
 renderProStatus();
 renderFibAccount();
+applyNativeProMode();
 document.getElementById('proModal').style.display='block';
 document.getElementById('overlay').style.display='block';
 }
