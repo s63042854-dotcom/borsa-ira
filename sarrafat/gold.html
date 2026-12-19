@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الذهب — أربيل</title>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<style>
+  :root { --gold:#d4af37; --gold2:#f3d67a; --gold3:#9a7418; --bg:#050505; --card:#0c0c0c; --line:rgba(212,175,55,.28); --text:#f4efe2; --muted:#a39a82; --up:#2ee6a6; --down:#ff5566; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(900px 420px at 50% -90px, rgba(212,175,55,.22), transparent 60%),
+      radial-gradient(520px 320px at 100% 100%, rgba(212,175,55,.08), transparent 70%),
+      var(--bg);
+    min-height:100vh; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(212,175,55,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,.05) 1px, transparent 1px);
+    background-size:28px 28px; }
+  .wrap { position:relative; max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  .navtabs { display:flex; gap:6px; margin-bottom:14px; }
+  .navtabs a { flex:1; text-align:center; font-size:12px; font-weight:800; padding:9px 6px; border-radius:10px; text-decoration:none; background:#131313; color:#b8ad92; border:1px solid rgba(212,175,55,.18); }
+  .navtabs a.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border-color:var(--gold2); box-shadow:0 0 18px rgba(212,175,55,.35); }
+  .hd { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  h1 { font-size:26px; margin:0; font-weight:900; letter-spacing:.5px;
+    background:linear-gradient(180deg,#fff3c4,var(--gold2) 50%,var(--gold3));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .langs { display:flex; gap:4px; }
+  .langs button { border:1px solid rgba(212,175,55,.25); background:#121212; color:#c9bd9c; font-size:11px; font-weight:700; padding:5px 8px; border-radius:8px; cursor:pointer; font-family:inherit; }
+  .langs button.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border-color:var(--gold2); }
+  .sub { font-size:12px; color:var(--muted); margin:8px 0 14px; line-height:1.7; }
+  .hero { position:relative; border:1px solid var(--line); border-radius:22px; padding:18px 16px 16px; text-align:center; margin-bottom:14px;
+    background:radial-gradient(circle at 50% 0%, rgba(212,175,55,.2), rgba(10,10,10,.92) 72%);
+    box-shadow:0 0 46px rgba(212,175,55,.12), inset 0 0 34px rgba(212,175,55,.05); overflow:hidden; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 30%,rgba(255,235,170,.10) 48%,transparent 62%); pointer-events:none; }
+  .heroLbl { font-size:12px; color:#cbbf9a; font-weight:700; letter-spacing:.3px; }
+  .heroVal { font-size:42px; font-weight:900; margin:6px 0 2px; letter-spacing:.5px; direction:ltr;
+    background:linear-gradient(180deg,#fff7d6,var(--gold2) 55%,#b98c20);
+    -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 14px rgba(212,175,55,.35)); }
+  .heroUsd { display:inline-block; margin-top:6px; font-size:12px; color:#1a1405; font-weight:800; padding:5px 12px; border-radius:999px;
+    background:linear-gradient(180deg,var(--gold2),#c69d2e); }
+  .heroUpd { font-size:10px; color:#8d846c; margin-top:8px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .gcard { border:1px solid rgba(212,175,55,.22); border-radius:18px; padding:14px 10px; text-align:center; background:linear-gradient(180deg,#101010,#0a0a0a); box-shadow:inset 0 0 22px rgba(212,175,55,.05); }
+  .gcard .klbl { font-size:12px; color:#cbbf9a; font-weight:800; margin-bottom:6px; }
+  .gcard .kval { font-size:21px; font-weight:900; direction:ltr; white-space:nowrap;
+    background:linear-gradient(180deg,#fff3c4,var(--gold2) 60%,#c09025);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .gcard .kunit { font-size:10px; color:#8d846c; margin-top:5px; }
+  .panel { border:1px solid var(--line); border-radius:18px; padding:12px; background:#090909; margin-bottom:14px; box-shadow:0 0 26px rgba(212,175,55,.06); }
+  .ph { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .ph span.t { font-size:13px; font-weight:800; color:var(--gold2); }
+  .chips { display:flex; gap:6px; }
+  .chips button { border:1px solid rgba(212,175,55,.28); background:#121212; color:#c9bd9c; font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer; font-family:inherit; }
+  .chips button.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border-color:var(--gold2); }
+  #tvchart { width:100%; height:330px; border-radius:12px; overflow:hidden; background:#000; }
+  #chart { display:block; width:100%; height:330px; }
+  .cnote { font-size:10px; color:#8d846c; margin-top:6px; line-height:1.7; }
+  .calc label { display:block; font-size:11px; font-weight:700; color:#cbbf9a; margin:8px 0 4px; }
+  .calc input, .calc select { width:100%; background:#131313; border:1px solid rgba(212,175,55,.3); color:#f4efe2; border-radius:12px; padding:11px 12px; font-size:15px; font-family:inherit; outline:none; }
+  .calc input:focus, .calc select:focus { border-color:var(--gold2); }
+  .calc .out { margin-top:10px; font-size:22px; font-weight:900; text-align:center; direction:ltr;
+    background:linear-gradient(180deg,#fff3c4,var(--gold2) 60%,#c09025);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .disc { font-size:10px; color:#8d846c; line-height:1.8; text-align:center; margin:12px 0 0; }
+  .errbox { border:1px dashed rgba(212,175,55,.4); border-radius:14px; padding:12px; font-size:12px; color:#d9cfb2; text-align:center; margin-bottom:12px; }
+  .errbox button { margin-top:8px; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; border-radius:10px; padding:8px 14px; font-weight:800; font-family:inherit; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="navtabs">
+    <a href="index.html" id="navEx"></a>
+    <a href="mohawwil.html" id="navConv"></a>
+    <a class="on" href="gold.html" id="navGold"></a>
+    <a href="index.html#about" id="navAbout"></a>
+  </nav>
+
+  <header class="hd">
+    <h1 id="title"></h1>
+    <div class="langs" id="langs"></div>
+  </header>
+  <p class="sub" id="sub"></p>
+
+  <div id="errBox"></div>
+
+  <section class="hero">
+    <div class="heroLbl" id="ounceLbl"></div>
+    <div class="heroVal" id="ounceVal">--</div>
+    <div class="heroUsd" id="usdPill"></div>
+    <div class="heroUpd" id="upd"></div>
+  </section>
+
+  <section class="grid">
+    <article class="gcard"><div class="klbl" id="k24lbl"></div><div class="kval" id="k24val">--</div><div class="kunit" id="kunit"></div></article>
+    <article class="gcard"><div class="klbl" id="k21lbl"></div><div class="kval" id="k21val">--</div><div class="kunit" id="kunit2"></div></article>
+    <article class="gcard"><div class="klbl" id="k18lbl"></div><div class="kval" id="k18val">--</div><div class="kunit" id="kunit3"></div></article>
+    <article class="gcard"><div class="klbl" id="coinlbl"></div><div class="kval" id="coinval">--</div><div class="kunit" id="kunit4"></div></article>
+  </section>
+
+  <section class="panel">
+    <div id="tvchart" dir="ltr"></div>
+    <canvas id="chart" style="display:none"></canvas>
+  </section>
+
+  <section class="panel calc">
+    <div class="ph"><span class="t" id="calcTitle"></span></div>
+    <div class="grid" style="margin-bottom:0">
+      <div>
+        <label id="calcGramsL" for="gIn"></label>
+        <input id="gIn" type="text" inputmode="decimal" autocomplete="off" placeholder="10">
+      </div>
+      <div>
+        <label id="calcKaratL" for="kSel"></label>
+        <select id="kSel">
+          <option value="24">24</option>
+          <option value="21" selected>21</option>
+          <option value="18">18</option>
+        </select>
+      </div>
+    </div>
+    <div class="out" id="calcOut">--</div>
+  </section>
+
+  <p class="disc" id="disc"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var T = {
+    ar: {
+      navEx: "الصيرفات", navConv: "المحوّل", navGold: "الذهب", navAbout: "عن التطبيق", title: "الذهب",
+      sub: "أسعار الذهب اليوم في أربيل وعالميًا — لحظية ومباشرة.",
+      ounceLbl: "أونصة الذهب عالميًا", usdLbl: "دولار السوق:", upd: "آخر تحديث:",
+      k24: "مثقال عيار ٢٤", k21: "مثقال عيار ٢١", k18: "مثقال عيار ١٨", coin: "الليرة الذهبية",
+      unit: "المثقال = ٥ غرام", unitCoin: "≈ ٨٫١ غرام عيار ٢١",
+      chartEmpty: "ما وصلت الشموع بعد…", chartErr: "ما وصلت شموع الذهب — تحقق من الاتصال.",
+      calcTitle: "حاسبة الذهب", calcGrams: "الوزن (غرام)", calcKarat: "العيار",
+      loadErr: "ما وصلت الأسعار — تحقق من الاتصال.", retry: "إعادة المحاولة",
+      disc: "الأسعار استرشادية — أكّد السعر عند الصائغ قبل الشراء أو البيع.",
+      now: "الآن"
+    },
+    ku: {
+      navEx: "سەرافەکان", navConv: "گۆڕینەوە", navGold: "زێڕ", navAbout: "دەربارەی ئەپ", title: "زێڕ",
+      sub: "نرخی زێڕی ئەمڕۆ لە هەولێر و جیهان — زیندوو و ڕاستەوخۆ.",
+      ounceLbl: "ئۆنسی زێڕ لە جیهان", usdLbl: "دۆلاری بازاڕ:", upd: "دوایین نوێکردنەوە:",
+      k24: "مثقالی عەیار ٢٤", k21: "مثقالی عەیار ٢١", k18: "مثقالی عەیار ١٨", coin: "لیرەی زێڕ",
+      unit: "مثقال = ٥ گرام", unitCoin: "≈ ٨٫١ گرام عەیار ٢١",
+      chartEmpty: "هێشتا مۆمەکان نەگەیشتوون…", chartErr: "مۆمی زێڕ نەگەیشت — پەیوەندی بپشکنە.",
+      calcTitle: "حاسبەی زێڕ", calcGrams: "کێش (گرام)", calcKarat: "عەیار",
+      loadErr: "نرخەکان نەگەیشتن — پەیوەندی بپشکنە.", retry: "دووبارە هەوڵبدە",
+      disc: "نرخەکان ڕێنمایین — پێش کڕین یان فرۆشتن لای زێڕفرۆش دڵنیابەرەوە.",
+      now: "ئێستا"
+    },
+    en: {
+      navEx: "Exchanges", navConv: "Converter", navGold: "Gold", navAbout: "About", title: "Gold",
+      sub: "Today's gold prices in Erbil and worldwide — live and direct.",
+      ounceLbl: "Gold ounce worldwide", usdLbl: "Market dollar:", upd: "Last update:",
+      k24: "Mithqal 24K", k21: "Mithqal 21K", k18: "Mithqal 18K", coin: "Gold lira",
+      unit: "1 mithqal = 5 grams", unitCoin: "≈ 8.1 g of 21K",
+      chartEmpty: "Candles not loaded yet…", chartErr: "Gold candles unavailable — check your connection.",
+      calcTitle: "Gold calculator", calcGrams: "Weight (grams)", calcKarat: "Karat",
+      loadErr: "Could not load prices — check your connection.", retry: "Retry",
+      disc: "Indicative prices — confirm with the goldsmith before buying or selling.",
+      now: "just now"
+    }
+  };
+
+  var tvReady = (typeof TradingView !== "undefined");
+  var BINANCE = "https://api.binance.com/api/v3/";
+  var WORKER = [
+    "https://restless-meadow-3eddborsa-iraq-proxy-main2.s63042854.workers.dev/rates",
+    "https://wild-grass-e270borsa-iraq-proxy-backup.s63042854.workers.dev/rates"
+  ];
+  var USD_FALLBACK = 1683.5;
+
+  var state = {
+    lang: "ar", ounce: null, usd: USD_FALLBACK, usdLive: false,
+    candles: [], interval: "1d", chartErr: false, error: false, updated: null
+  };
+
+  function t() { return T[state.lang]; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtInt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function jget(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    });
+  }
+
+  function prices() {
+    if (!state.ounce) return null;
+    var gram24 = state.ounce / 31.1034;
+    var v24 = gram24 * state.usd * 5;
+    return { v24: v24, v21: v24 * 0.875, v18: v24 * 0.75, coin: v24 * 0.875 * 1.62 };
+  }
+
+  function renderShell() {
+    var d = t();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
+    document.getElementById("navEx").textContent = d.navEx;
+    document.getElementById("navConv").textContent = d.navConv;
+    document.getElementById("navGold").textContent = d.navGold;
+    document.getElementById("navAbout").textContent = d.navAbout;
+    document.getElementById("title").textContent = d.title;
+    document.getElementById("sub").textContent = d.sub;
+    document.getElementById("ounceLbl").textContent = d.ounceLbl;
+    document.getElementById("k24lbl").textContent = d.k24;
+    document.getElementById("k21lbl").textContent = d.k21;
+    document.getElementById("k18lbl").textContent = d.k18;
+    document.getElementById("coinlbl").textContent = d.coin;
+    ["kunit", "kunit2", "kunit3"].forEach(function (id) { document.getElementById(id).textContent = d.unit; });
+    document.getElementById("kunit4").textContent = d.unitCoin;
+    document.getElementById("calcTitle").textContent = d.calcTitle;
+    document.getElementById("calcGramsL").textContent = d.calcGrams;
+    document.getElementById("calcKaratL").textContent = d.calcKarat;
+    document.getElementById("disc").textContent = d.disc;
+
+    var box = document.getElementById("errBox");
+    box.innerHTML = state.error
+      ? '<div class="errbox">' + esc(d.loadErr) + '<br><button type="button" id="retryBtn">' + esc(d.retry) + "</button></div>"
+      : "";
+    var rb = document.getElementById("retryBtn");
+    if (rb) rb.addEventListener("click", function () { loadAll(); });
+
+    var langs = document.getElementById("langs");
+    langs.innerHTML = "";
+    [["ar", "العربية"], ["ku", "کوردی"], ["en", "English"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = pair[1];
+      if (state.lang === pair[0]) b.className = "on";
+      b.addEventListener("click", function () { state.lang = pair[0]; renderAll(); if (tvReady) mountTV(); });
+      langs.appendChild(b);
+    });
+  }
+
+  function renderPrices() {
+    var d = t();
+    document.getElementById("ounceVal").textContent = state.ounce ? "$" + state.ounce.toFixed(2) : "--";
+    document.getElementById("usdPill").textContent = d.usdLbl + " " + fmtInt(state.usd) + " " + (state.lang === "en" ? "IQD/$" : "د.ع/$");
+    document.getElementById("upd").textContent = d.upd + " " + (state.updated ? new Date(state.updated).toLocaleTimeString("en-GB") : d.now);
+
+    var p = prices();
+    var ids = ["k24val", "k21val", "k18val", "coinval"];
+    var vals = p ? [p.v24, p.v21, p.v18, p.coin] : null;
+    ids.forEach(function (id, i) {
+      document.getElementById(id).textContent = vals ? fmtInt(vals[i]) + (state.lang === "en" ? " IQD" : " د.ع") : "--";
+    });
+    renderCalc();
+  }
+
+  function renderCalc() {
+    var p = prices();
+    var g = parseFloat(String(document.getElementById("gIn").value || "").replace(/[^\d.]/g, ""));
+    var k = document.getElementById("kSel").value;
+    var out = document.getElementById("calcOut");
+    if (!p || !isFinite(g) || g <= 0) { out.textContent = "--"; return; }
+    var perGram = p["v" + k] / 5;
+    out.textContent = fmtInt(g * perGram) + (state.lang === "en" ? " IQD" : " د.ع");
+  }
+
+  function drawChart() {
+    var cv = document.getElementById("chart");
+    var w = cv.clientWidth || 320;
+    var h = 330;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var d = t();
+    var c = state.candles;
+    if (!c || !c.length) {
+      ctx.fillStyle = "rgba(212,175,55,.55)";
+      ctx.font = "12px Segoe UI, Tahoma, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(state.chartErr ? d.chartErr : d.chartEmpty, w / 2, h / 2);
+      return;
+    }
+
+    var padL = 8, padR = 62, padT = 14, padB = 20;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+    var min = Infinity, max = -Infinity;
+    c.forEach(function (k) {
+      var hi = parseFloat(k[2]), lo = parseFloat(k[3]);
+      if (hi > max) max = hi;
+      if (lo < min) min = lo;
+    });
+    var span = (max - min) || 1;
+    max += span * 0.06; min -= span * 0.06;
+    span = max - min;
+
+    function y(v) { return padT + (max - v) / span * plotH; }
+
+    ctx.font = "10px Segoe UI, Tahoma, Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (var i = 0; i <= 4; i++) {
+      var v = max - span * i / 4;
+      var yy = Math.round(y(v)) + 0.5;
+      ctx.strokeStyle = "rgba(212,175,55,.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + plotW, yy); ctx.stroke();
+      ctx.fillStyle = "rgba(212,175,55,.6)";
+      ctx.fillText(Math.round(v).toLocaleString("en-US"), padL + plotW + 6, yy);
+    }
+
+    var step = plotW / c.length;
+    var bw = Math.max(2, Math.min(10, step * 0.62));
+    c.forEach(function (k, idx) {
+      var o = parseFloat(k[1]), hi = parseFloat(k[2]), lo = parseFloat(k[3]), cl = parseFloat(k[4]);
+      var x = padL + idx * step + step / 2;
+      var up = cl >= o;
+      ctx.strokeStyle = up ? "#00ff88" : "#ff4757";
+      ctx.fillStyle = up ? "#00ff88" : "#ff4757";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, y(hi)); ctx.lineTo(Math.round(x) + 0.5, y(lo)); ctx.stroke();
+      var y1 = y(Math.max(o, cl)), y2 = y(Math.min(o, cl));
+      var bh = Math.max(1.5, y2 - y1);
+      ctx.fillRect(x - bw / 2, y1, bw, bh);
+    });
+
+    var last = parseFloat(c[c.length - 1][4]);
+    var ly = Math.round(y(last)) + 0.5;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(243,214,122,.75)";
+    ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + plotW, ly); ctx.stroke();
+    ctx.setLineDash([]);
+    var lbl = Math.round(last).toLocaleString("en-US");
+    ctx.fillStyle = "#f3d67a";
+    var tw = ctx.measureText(lbl).width + 10;
+    ctx.fillRect(padL + plotW + 2, ly - 8, Math.min(tw, padR - 4), 16);
+    ctx.fillStyle = "#1a1405";
+    ctx.fillText(lbl, padL + plotW + 6, ly);
+
+    ctx.fillStyle = "rgba(212,175,55,.45)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    var n = c.length;
+    [0, Math.floor(n / 2), n - 1].forEach(function (idx) {
+      if (!c[idx]) return;
+      var dt = new Date(parseInt(c[idx][0], 10));
+      var s = state.interval === "1d"
+        ? (dt.getDate() + "/" + (dt.getMonth() + 1))
+        : (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"));
+      ctx.fillText(s, padL + idx * step + step / 2, h - 5);
+    });
+  }
+
+  function mountTV() {
+    var box = document.getElementById("tvchart");
+    var cv = document.getElementById("chart");
+    if (!tvReady) { box.style.display = "none"; cv.style.display = "block"; return; }
+    box.style.display = "block"; cv.style.display = "none";
+    box.innerHTML = "";
+    try {
+      new TradingView.widget({
+        autosize: true, symbol: "TVC:GOLD", interval: "60", timezone: "Asia/Baghdad",
+        theme: "dark", style: "1", locale: state.lang === "ar" ? "ar" : "en",
+        toolbar_bg: "#000", enable_publishing: false, allow_symbol_change: false,
+        hide_side_toolbar: true, container_id: "tvchart"
+      });
+    } catch (e) {
+      tvReady = false; box.style.display = "none"; cv.style.display = "block";
+    }
+    setTimeout(function () {
+      if (!box.querySelector || box.querySelector("iframe") || box.children.length) return;
+      tvReady = false; box.style.display = "none"; cv.style.display = "block";
+      loadKlines().then(drawChart);
+    }, 5000);
+  }
+
+  function renderAll() { renderShell(); renderPrices(); if (!tvReady) drawChart(); }
+
+  function loadPrice() {
+    return jget(BINANCE + "ticker/price?symbol=PAXGUSDT").then(function (j) {
+      var v = parseFloat(j.price);
+      if (isFinite(v) && v > 0) { state.ounce = v; state.updated = Date.now(); }
+    });
+  }
+  function loadUsd() {
+    function tryOne(u) {
+      return jget(u).then(function (j) {
+        if (j && j.ok && typeof j.sell === "number" && j.sell > 500) return j.sell;
+        return Promise.reject();
+      });
+    }
+    return tryOne(WORKER[0]).catch(function () { return tryOne(WORKER[1]); })
+      .then(function (sell) { state.usd = sell / 100; state.usdLive = true; })
+      .catch(function () { state.usd = USD_FALLBACK; state.usdLive = false; });
+  }
+  function loadKlines() {
+    return jget(BINANCE + "klines?symbol=PAXGUSDT&interval=" + state.interval + "&limit=42")
+      .then(function (j) { state.candles = Array.isArray(j) ? j : []; state.chartErr = false; })
+      .catch(function () { state.chartErr = true; });
+  }
+
+  function loadAll() {
+    state.error = false;
+    renderAll();
+    var tasks = [loadPrice(), loadUsd()];
+    if (!tvReady) tasks.push(loadKlines());
+    Promise.all(tasks).then(function () {
+      if (!state.ounce) state.error = true;
+      renderAll();
+    });
+  }
+
+  document.getElementById("gIn").addEventListener("input", renderCalc);
+  document.getElementById("kSel").addEventListener("change", renderCalc);
+  window.addEventListener("resize", drawChart);
+
+  renderAll();
+  mountTV();
+  if (!tvReady) { loadKlines().then(drawChart); }
+  loadAll();
+  setInterval(function () {
+    loadPrice().then(function () { renderPrices(); });
+    loadUsd().then(function () { renderPrices(); });
+    if (!tvReady) loadKlines().then(drawChart);
+  }, 30000);
+})();
+</script>
+</body>
+</html>

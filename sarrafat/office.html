@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الصيرفة</title>
+<style>
+  :root { --green:#0f8a5f; --green-dark:#0b6e4b; --bg:#f4f6f5; --card:#ffffff; --line:#e3e7e5; --text:#12201a; --muted:#6b7a73; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 60px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  h1 { font-size: 20px; margin:0; font-weight: 800; }
+  .langs { display:flex; gap:4px; }
+  .langs button { border:0; background:#e6ebe8; color:#44534c; font-size:11px; font-weight:700; padding:5px 8px; border-radius:7px; cursor:pointer; }
+  .langs button.on { background:#12201a; color:#fff; }
+  input { width:100%; font-family: inherit; font-size: 14px; color: var(--text); background:#f7f9f8; border:1px solid var(--line); border-radius: 12px; padding: 11px 12px; outline:none; }
+  input:focus { border-color: var(--green); background:#fff; }
+  input:disabled { opacity:.5; }
+  label { display:block; font-size:11px; font-weight:700; color:#33433c; margin:10px 0 4px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; margin-bottom:12px; }
+  .card h2 { font-size:14px; margin:0 0 4px; font-weight:800; }
+  .note { font-size:11px; color:var(--muted); line-height:1.7; margin:4px 0; }
+  .err { font-size:11px; color:#b23b3b; margin-top:6px; min-height:14px; }
+  .ok { font-size:11px; color:var(--green-dark); margin-top:6px; min-height:14px; }
+  .actions { display:flex; gap:8px; margin-top:10px; }
+  button.primary, button.ghost { border-radius:12px; padding:11px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer; flex:1; }
+  button.primary { background: var(--green); color:#fff; border:0; }
+  button.primary:disabled { background:#c9d3cf; }
+  button.ghost { background:#fff; color:#2b3a34; border:1px solid #b9c5c0; }
+  .badge { background:#dff3ea; color:#0b6e4b; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .badge.old { background:#fbe9d9; color:#8a4b12; }
+  .den { background:#f6f9f8; border-radius:12px; padding:10px; margin-bottom:8px; }
+  .den .dl { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:800; color:#2b3a34; margin-bottom:6px; }
+  .den .dl label { margin:0; font-size:11px; display:flex; align-items:center; gap:5px; color:var(--muted); font-weight:700; }
+  .den .dl input { width:auto; }
+  .den .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .den .cap { font-size:10px; color:var(--muted); margin-bottom:3px; }
+  .den .rng { font-size:10px; color:#98a5a0; margin-top:5px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .logrow { display:flex; justify-content:space-between; gap:8px; font-size:11px; padding:6px 0; border-bottom:1px dashed var(--line); color:#33433c; }
+  .logrow:last-child { border-bottom:0; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .head .nm { font-size:15px; font-weight:800; }
+  .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .steps { display:flex; gap:6px; margin:10px 0 6px; }
+  .steps div { flex:1; text-align:center; font-size:10px; color:var(--muted); }
+  .steps span { display:block; width:26px; height:26px; line-height:26px; margin:0 auto 4px; border-radius:50%; background:#eef2f0; font-weight:800; }
+  .steps .on span { background: var(--green); color:#fff; }
+  .steps .on { color:var(--text); font-weight:700; }
+  .demo { text-align:center; font-size:10px; color:#98a5a0; margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="title"></h1>
+    <div class="langs" id="langs"></div>
+  </div>
+  <div id="app"></div>
+  <div class="demo" id="demo"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "sarrafat_offices_v1";
+  var DEV_KEY = "sarrafat_device_v1";
+  var DENOMS = ["100", "50", "25", "10k", "5k", "25k"];
+  var RANGES = {
+    "100": [100000, 300000], "50": [50000, 150000], "25": [25000, 75000],
+    "10k": [5, 10], "5k": [2, 5.5], "25k": [10, 26]
+  };
+  var OLD_MS = 3 * 24 * 60 * 60 * 1000;
+
+  var DEMO = [
+    { id: "o1", verified: true, code: "SP-DEMO-0001", active: true,
+      name: { ar: "صرافة النموذج", ku: "سەرافەی نموونە", en: "Al-Namudhaj Exchange" },
+      area: { ar: "روناكي", ku: "ڕۆناکی", en: "Ronaki" },
+      updatedAt: Date.now() - 3 * 60 * 1000, expiresAt: Date.now() + 365 * 864e5,
+      entries: [{ d: "100", buy: 167750, sell: 168750 }], hawala: [], log: [] },
+    { id: "o2", verified: true, code: "SP-DEMO-0002", active: true,
+      name: { ar: "صرافة التجربة", ku: "سەرافەی تاقیکردنەوە", en: "Al-Tajriba Exchange" },
+      area: { ar: "شارع ١٠٠ متر", ku: "شەقامی ١٠٠ مەتر", en: "100 Meter Street" },
+      updatedAt: Date.now() - 12 * 60 * 1000, expiresAt: Date.now() + 365 * 864e5,
+      entries: [{ d: "50", buy: 167500, sell: 168600 }, { d: "10k", buy: 6.95, sell: 7.1 }], hawala: [], log: [] }
+  ];
+
+  var T = {
+    ar: {
+      title: "لوحة الصيرفة",
+      login: "دخول المكتب",
+      code: "كود التفعيل", wa: "رقم واتساب المكتب",
+      verify: "تحقق", back: "رجوع", logout: "خروج",
+      vTitle: "رمز التحقق", vHint: "أرسلنا ٤ أرقام على واتساب المكتب.", vDemo: "رمز التجربة: ",
+      confirm: "تأكيد",
+      errNotFound: "الكود أو رقم الواتساب غير مطابق.",
+      errDisabled: "المكتب موقوف مؤقتاً — راجع الإدارة.",
+      errBanned: "المكتب محظور.",
+      errExpired: "الاشتراك منتهي — جدّد عبر الإدارة.",
+      errDevice: "الكود مربوط بجهاز ثاني — راجع الإدارة.",
+      errV: "الرمز غير صحيح.",
+      secData: "بيانات المكتب", name: "اسم المكتب (حد ٣٠ حرف)", addr: "العنوان (سطر واحد، حد ٤٠ حرف)",
+      phone: "واتساب المكتب (مقفل — يتغير عبر الإدارة)",
+      save: "حفظ", saved: "تم الحفظ", errName: "الاسم لازم ٢ إلى ٣٠ حرفاً بلا رموز أو أرقام هواتف.",
+      errAddr: "العنوان لازم ٢ إلى ٤٠ حرفاً بلا رموز أو أرقام هواتف.",
+      secPrices: "الفئات والأسعار", have: "عندي",
+      buy: "يشتري منك", sell: "يبيع لك",
+      update: "حدّث الأسعار", updated: "تم تحديث الأسعار", errNone: "اختر فئة واحدة على الأقل.",
+      secLog: "آخر التغييرات", noLog: "لا توجد تغييرات بعد.",
+      exp: "الاشتراك حتى", oldTag: "قديم", lastUpd: "آخر تحديث", notSet: "—",
+      demo: "نسخة تجريبية — البيانات محفوظة على هذا الجهاز فقط",
+      rng: "المسموح: ",
+      denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" }
+    },
+    ku: {
+      title: "پانێڵی سەرافەی",
+      login: "چوونەژوورەوەی ئۆفیس",
+      code: "کۆدی چالاککردن", wa: "ژمارەی واتساپی ئۆفیس",
+      verify: "پشکنین", back: "گەڕانەوە", logout: "چوونەدەرەوە",
+      vTitle: "کۆدی دڵنیابوونەوە", vHint: "٤ ژمارەمان بۆ واتساپی ئۆفیس نارد.", vDemo: "کۆدی تاقیکردنەوە: ",
+      confirm: "دڵنیاکردنەوە",
+      errNotFound: "کۆد یان ژمارەی واتساپ وەک یەک نییە.",
+      errDisabled: "ئۆفیس بەردەم کاتییە — پەیوەندی بە بەڕێوەبەرایەتی بکە.",
+      errBanned: "ئۆفیس قەدەغەیە.",
+      errExpired: "بەشداری تەواو بووە — بە بەڕێوەبەرایەتی نوێی بکەرەوە.",
+      errDevice: "کۆد بە ئامێرێکی تر بەستراوە — پەیوەندی بە بەڕێوەبەرایەتی بکە.",
+      errV: "کۆدەکە ڕاست نییە.",
+      secData: "زانیاری ئۆفیس", name: "ناوی ئۆفیس (٣٠ پیت)", addr: "ناونیشان (١ دێر، ٤٠ پیت)",
+      phone: "واتساپی ئۆفیس (داخراو — لە بەڕێوەبەرایەتی)",
+      save: "پاشەکەوت", saved: "پاشەکەوت کرا", errName: "ناو دەبێت ٢ بۆ ٣٠ پیت بێت بێ هێما یان ژمارەی مۆبایل.",
+      errAddr: "ناونیشان دەبێت ٢ بۆ ٤٠ پیت بێت بێ هێما یان ژمارەی مۆبایل.",
+      secPrices: "پلەکان و نرخ", have: "هەیە",
+      buy: "لە تۆ دەکڕێت", sell: "بە تۆ دەفرۆشێت",
+      update: "نرخ نوێ بکەرەوە", updated: "نرخ نوێکرایەوە", errNone: "لانیکەم یەک پلە هەڵبژێرە.",
+      secLog: "دوایین گۆڕانکاریەکان", noLog: "هیچ گۆڕانکاریەک نییە.",
+      exp: "بەشداری تا", oldTag: "کۆن", lastUpd: "دوایین نوێکردنەوە", notSet: "—",
+      demo: "وەشانی تاقیکاری — داتا تەنها لەم ئامێرەدایە",
+      rng: "ڕێگەپێدراو: ",
+      denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" }
+    },
+    en: {
+      title: "Office dashboard",
+      login: "Office login",
+      code: "Activation code", wa: "Office WhatsApp number",
+      verify: "Verify", back: "Back", logout: "Log out",
+      vTitle: "Verification code", vHint: "We sent 4 digits to the office WhatsApp.", vDemo: "Demo code: ",
+      confirm: "Confirm",
+      errNotFound: "Code or WhatsApp number does not match.",
+      errDisabled: "Office is temporarily disabled — contact admin.",
+      errBanned: "Office is banned.",
+      errExpired: "Subscription expired — renew via admin.",
+      errDevice: "Code is bound to another device — contact admin.",
+      errV: "Wrong code.",
+      secData: "Office details", name: "Office name (max 30 chars)", addr: "Address (one line, max 40 chars)",
+      phone: "Office WhatsApp (locked — via admin)",
+      save: "Save", saved: "Saved", errName: "Name must be 2–30 chars, no symbols or phone numbers.",
+      errAddr: "Address must be 2–40 chars, no symbols or phone numbers.",
+      secPrices: "Notes and prices", have: "I have",
+      buy: "Buys from you", sell: "Sells to you",
+      update: "Update prices", updated: "Prices updated", errNone: "Pick at least one note.",
+      secLog: "Recent changes", noLog: "No changes yet.",
+      exp: "Subscription until", oldTag: "Stale", lastUpd: "Last update", notSet: "—",
+      demo: "Demo build — data stored on this device only",
+      rng: "Allowed: ",
+      denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" }
+    }
+  };
+
+  var NOW = { ar: "الآن", ku: "ئێستا", en: "just now" };
+  function ago(ts) {
+    var lang = state.lang;
+    var m = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+    if (m < 1) return NOW[lang];
+    if (lang === "en") {
+      if (m < 60) return m + " min ago";
+      var h = Math.floor(m / 60);
+      return h < 24 ? h + " h ago" : Math.floor(h / 24) + " d ago";
+    }
+    if (lang === "ku") {
+      if (m < 60) return m + " خولەک لەمەوپێش";
+      var hk = Math.floor(m / 60);
+      return hk < 24 ? hk + " کاتژمێر لەمەوپێش" : Math.floor(hk / 24) + " ڕۆژ لەمەوپێش";
+    }
+    if (m < 60) return m === 1 ? "قبل دقيقة" : m === 2 ? "قبل دقيقتين" : m <= 10 ? "قبل " + m + " دقائق" : "قبل " + m + " دقيقة";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h === 1 ? "قبل ساعة" : h === 2 ? "قبل ساعتين" : h <= 10 ? "قبل " + h + " ساعات" : "قبل " + h + " ساعة";
+    var dd = Math.floor(h / 24);
+    return dd === 1 ? "قبل يوم" : dd === 2 ? "قبل يومين" : dd <= 10 ? "قبل " + dd + " أيام" : "قبل " + dd + " يوماً";
+  }
+
+  var state = { lang: "ar", screen: "login", code: "", wa: "", vcode: "", vtry: "", err: "", office: null, msg: "" };
+  var draft = null;
+
+  function t() { return T[state.lang]; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function saveSaved(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+  function deviceId() {
+    var v = localStorage.getItem(DEV_KEY);
+    if (!v) { v = "d" + Math.random().toString(36).slice(2, 10); localStorage.setItem(DEV_KEY, v); }
+    return v;
+  }
+  function merged() {
+    var saved = loadSaved();
+    var out = DEMO.map(function (d) { var s = saved.filter(function (x) { return x.id === d.id; })[0]; return s || d; });
+    saved.forEach(function (s) { if (!DEMO.some(function (d) { return d.id === s.id; })) out.push(s); });
+    return out;
+  }
+  function persist(office) {
+    var saved = loadSaved();
+    var i = -1;
+    saved.forEach(function (s, k) { if (s.id === office.id) i = k; });
+    if (i === -1) saved.push(office); else saved[i] = office;
+    saveSaved(saved);
+  }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+
+  /* ---------- text guards ---------- */
+  var BAD = /[^A-Za-z\u0600-\u06FF\u0750-\u077F\s.\-&']/g;
+  function clean(v) {
+    v = String(v || "").replace(BAD, "");
+    if (/\d{5,}/.test(v)) v = v.replace(/\d{5,}/g, "");
+    return v;
+  }
+  function validName(v) { v = v.trim(); return v.length >= 2 && v.length <= 30 && !/\d{5,}/.test(v) && v === clean(v); }
+  function validAddr(v) { v = v.trim(); return v.length >= 2 && v.length <= 40 && !/\d{5,}/.test(v) && v === clean(v); }
+
+  function rangeText(id) {
+    var r = RANGES[id];
+    return t().rng + r[0].toLocaleString("en-US") + " – " + r[1].toLocaleString("en-US");
+  }
+
+  /* ---------- screens ---------- */
+  function render() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
+    var d = t();
+    document.title = d.title;
+    document.getElementById("title").textContent = d.title;
+    document.getElementById("demo").textContent = d.demo;
+
+    var langs = document.getElementById("langs");
+    langs.innerHTML = "";
+    [["ar", "العربية"], ["ku", "کوردی"], ["en", "English"]].forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = p[1];
+      if (state.lang === p[0]) b.className = "on";
+      b.addEventListener("click", function () { state.lang = p[0]; render(); });
+      langs.appendChild(b);
+    });
+
+    var app = document.getElementById("app");
+    if (!state.office) app.innerHTML = loginHtml(d);
+    else app.innerHTML = dashHtml(d);
+    bind(d);
+  }
+
+  function loginHtml(d) {
+    var steps = '<div class="steps">' +
+      ['1', '2'].map(function (n, i) {
+        var on = (i + 1) === state.step;
+        return '<div class="' + (on ? "on" : "") + '"><span>' + n + '</span>' + (i === 0 ? esc(d.login) : esc(d.vTitle)) + '</div>';
+      }).join("") + '</div>';
+
+    if (state.step !== 2) {
+      return '<div class="card"><h2>' + esc(d.login) + '</h2>' + steps +
+        '<label>' + esc(d.code) + '</label>' +
+        '<input id="lgCode" type="text" autocomplete="off" placeholder="SP-XXXX-XXXX" value="' + esc(state.code) + '" />' +
+        '<label>' + esc(d.wa) + '</label>' +
+        '<input id="lgWa" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" value="' + esc(state.wa) + '" />' +
+        '<div class="err" id="lgErr">' + esc(state.err) + '</div>' +
+        '<div class="actions"><button class="primary" id="lgNext">' + esc(d.verify) + '</button></div></div>';
+    }
+    return '<div class="card"><h2>' + esc(d.vTitle) + '</h2>' + steps +
+      '<p class="note">' + esc(d.vHint) + '</p>' +
+      '<label>' + esc(d.vTitle) + '</label>' +
+      '<input id="lgV" type="tel" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="0000" />' +
+      '<p class="note">' + esc(d.vDemo) + '<b>' + esc(state.vcode) + '</b></p>' +
+      '<div class="err" id="lgErr">' + esc(state.err) + '</div>' +
+      '<div class="actions"><button class="ghost" id="lgBack">' + esc(d.back) + '</button>' +
+      '<button class="primary" id="lgNext">' + esc(d.confirm) + '</button></div></div>';
+  }
+
+  function dashHtml(d) {
+    var o = state.office;
+    var stale = o.updatedAt && (Date.now() - o.updatedAt) > OLD_MS;
+    var exp = o.expiresAt ? new Date(o.expiresAt) : null;
+    var expTxt = exp ? exp.getDate() + "/" + (exp.getMonth() + 1) + "/" + exp.getFullYear() : d.notSet;
+
+    var head = '<div class="card"><div class="head"><div><div class="nm">' + esc(o.name[state.lang]) + '</div>' +
+      '<div class="sub">' + esc(d.exp) + ': ' + esc(expTxt) + '</div></div>' +
+      (stale ? '<div class="badge old">' + esc(d.oldTag) + '</div>' : "") +
+      '</div><div class="sub">' + esc(d.lastUpd) + ': ' + esc(o.updatedAt ? ago(o.updatedAt) + " (" + hm(o.updatedAt) + ")" : d.notSet) + '</div>' +
+      '<div class="actions"><button class="ghost" id="lgOut">' + esc(d.logout) + '</button></div></div>';
+
+    var data = '<div class="card"><h2>' + esc(d.secData) + '</h2>' +
+      '<label>' + esc(d.name) + '</label>' +
+      '<input id="dtName" type="text" maxlength="30" autocomplete="off" value="' + esc(draft.name) + '" />' +
+      '<label>' + esc(d.addr) + '</label>' +
+      '<input id="dtAddr" type="text" maxlength="40" autocomplete="off" value="' + esc(draft.addr) + '" />' +
+      '<label>' + esc(d.phone) + '</label>' +
+      '<input type="text" value="' + esc(o.phone ? "+" + o.phone : "—") + '" disabled />' +
+      '<div class="err" id="dtErr"></div><div class="ok" id="dtOk"></div>' +
+      '<div class="actions"><button class="primary" id="dtSave">' + esc(d.save) + '</button></div></div>';
+
+    var rows = DENOMS.map(function (id) {
+      var e = draft.entries[id];
+      var on = !!e.on;
+      return '<div class="den"><div class="dl">' + esc(d.denom[id]) +
+        '<label><input type="checkbox" data-have="' + id + '"' + (on ? " checked" : "") + ' /> ' + esc(d.have) + '</label></div>' +
+        '<div class="row2"><div><div class="cap">' + esc(d.buy) + '</div>' +
+        '<input data-b="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(e.buy) + '"' + (on ? "" : " disabled") + ' /></div>' +
+        '<div><div class="cap">' + esc(d.sell) + '</div>' +
+        '<input data-s="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(e.sell) + '"' + (on ? "" : " disabled") + ' /></div></div>' +
+        '<div class="rng">' + esc(rangeText(id)) + '</div></div>';
+    }).join("");
+
+    var prices = '<div class="card"><h2>' + esc(d.secPrices) + '</h2>' + rows +
+      '<div class="err" id="prErr"></div><div class="ok" id="prOk"></div>' +
+      '<div class="actions"><button class="primary" id="prSave">' + esc(d.update) + '</button></div></div>';
+
+    var logs = (o.log || []).slice(-10).reverse();
+    var logHtml = logs.length ? logs.map(function (l) {
+      return '<div class="logrow"><span>' + esc(d.denom[l.d]) + ': ' + l.buy + ' / ' + l.sell + '</span><span>' + esc(hm(l.at)) + '</span></div>';
+    }).join("") : '<p class="note">' + esc(d.noLog) + '</p>';
+
+    var logCard = '<div class="card"><h2>' + esc(d.secLog) + '</h2>' + logHtml + '</div>';
+
+    return head + data + prices + logCard;
+  }
+
+  function hm(ts) {
+    var x = new Date(ts);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return x.getDate() + "/" + (x.getMonth() + 1) + " " + p(x.getHours()) + ":" + p(x.getMinutes());
+  }
+  function num(v) { return parseFloat(String(v).replace(/[,\s]/g, "")) || 0; }
+
+  function resetDraft() {
+    var o = state.office;
+    draft = { name: o.name.ar || "", addr: o.area.ar || "", entries: {} };
+    DENOMS.forEach(function (id) {
+      var e = (o.entries || []).filter(function (x) { return x.d === id; })[0];
+      draft.entries[id] = { on: !!e, buy: e ? String(e.buy) : "", sell: e ? String(e.sell) : "" };
+    });
+  }
+
+  /* ---------- binding ---------- */
+  function bind(d) {
+    var g = function (id) { return document.getElementById(id); };
+
+    if (g("lgCode")) g("lgCode").addEventListener("input", function (e) { state.code = e.target.value; });
+    if (g("lgWa")) g("lgWa").addEventListener("input", function (e) { state.wa = e.target.value; });
+    if (g("lgV")) g("lgV").addEventListener("input", function (e) { state.vtry = e.target.value; });
+    if (g("lgBack")) g("lgBack").addEventListener("click", function () { state.step = 1; state.vtry = ""; state.err = ""; render(); });
+    if (g("lgNext")) g("lgNext").addEventListener("click", function () {
+      state.err = "";
+      if (state.step !== 2) return checkLogin();
+      if (digits(state.vtry) !== state.vcode) { state.err = d.errV; render(); return; }
+      var o = state.pending;
+      o.deviceId = deviceId();
+      persist(o);
+      state.office = o;
+      resetDraft();
+      state.msg = "";
+      render();
+    });
+    if (g("lgOut")) g("lgOut").addEventListener("click", function () {
+      state.office = null; state.step = 1; state.code = ""; state.wa = ""; state.vtry = ""; state.err = ""; render();
+    });
+
+    if (g("dtName")) g("dtName").addEventListener("input", function (e) { e.target.value = clean(e.target.value).slice(0, 30); draft.name = e.target.value; });
+    if (g("dtAddr")) g("dtAddr").addEventListener("input", function (e) { e.target.value = clean(e.target.value).slice(0, 40); draft.addr = e.target.value; });
+    if (g("dtSave")) g("dtSave").addEventListener("click", function () {
+      var err = g("dtErr"), ok = g("dtOk");
+      ok.textContent = "";
+      if (!validName(draft.name)) { err.textContent = d.errName; return; }
+      if (!validAddr(draft.addr)) { err.textContent = d.errAddr; return; }
+      err.textContent = "";
+      var o = state.office;
+      var nm = draft.name.trim(), ad = draft.addr.trim();
+      o.name = { ar: nm, ku: nm, en: nm };
+      o.area = { ar: ad, ku: ad, en: ad };
+      persist(o);
+      ok.textContent = d.saved;
+      state.office = o;
+      setTimeout(function () { render(); }, 500);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-have]"), function (cb) {
+      cb.addEventListener("change", function () {
+        var id = cb.getAttribute("data-have");
+        draft.entries[id].on = cb.checked;
+        render();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-b]"), function (inp) {
+      inp.addEventListener("input", function () { draft.entries[inp.getAttribute("data-b")].buy = inp.value; });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-s]"), function (inp) {
+      inp.addEventListener("input", function () { draft.entries[inp.getAttribute("data-s")].sell = inp.value; });
+    });
+
+    if (g("prSave")) g("prSave").addEventListener("click", function () {
+      var err = g("prErr"), ok = g("prOk");
+      err.textContent = ""; ok.textContent = "";
+      var chosen = DENOMS.filter(function (id) { return draft.entries[id].on; });
+      if (chosen.length === 0) { err.textContent = d.errNone; return; }
+      var entries = [], logAdd = [];
+      for (var i = 0; i < chosen.length; i++) {
+        var id = chosen[i], r = RANGES[id];
+        var b = num(draft.entries[id].buy), s = num(draft.entries[id].sell);
+        if (!isFinite(b) || !isFinite(s) || draft.entries[id].buy === "" || draft.entries[id].sell === "") {
+          err.textContent = d.denom[id] + ": " + d.rng + r[0] + " – " + r[1];
+          return;
+        }
+        if (b < r[0] || b > r[1] || s < r[0] || s > r[1]) {
+          err.textContent = d.denom[id] + ": " + d.rng + r[0] + " – " + r[1];
+          return;
+        }
+        if (s < b) {
+          err.textContent = d.denom[id] + ": " + d.sell + " < " + d.buy;
+          return;
+        }
+        entries.push({ d: id, buy: b, sell: s });
+        logAdd.push({ d: id, buy: b, sell: s, at: Date.now() });
+      }
+      var o = state.office;
+      o.entries = entries;
+      o.updatedAt = Date.now();
+      o.log = (o.log || []).concat(logAdd).slice(-50);
+      persist(o);
+      state.office = o;
+      resetDraft();
+      render();
+      document.getElementById("prOk").textContent = d.updated;
+    });
+  }
+
+  function checkLogin() {
+    var d = t();
+    var code = state.code.trim().toUpperCase();
+    var wa = digits(state.wa).replace(/^00964/, "").replace(/^0/, "");
+    var o = merged().filter(function (x) { return (x.code || "").toUpperCase() === code; })[0];
+    var isDemo = /^SP-DEMO-/.test(code);
+    if (!o || (!isDemo && digits(o.phone).slice(-9) !== wa.slice(-9))) { state.err = d.errNotFound; render(); return; }
+    if (o.banned) { state.err = d.errBanned; render(); return; }
+    if (o.active === false) { state.err = d.errDisabled; render(); return; }
+    if (o.expiresAt && o.expiresAt < Date.now()) { state.err = d.errExpired; render(); return; }
+    if (o.deviceId && o.deviceId !== deviceId()) { state.err = d.errDevice; render(); return; }
+    state.pending = o;
+    state.vcode = String(Math.floor(1000 + Math.random() * 9000));
+    state.vtry = ""; state.err = ""; state.step = 2;
+    render();
+  }
+
+  state.step = 1;
+  render();
+})();
+</script>
+</body>
+</html>

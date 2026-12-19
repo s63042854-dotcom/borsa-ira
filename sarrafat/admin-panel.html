@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإدارة</title>
+<style>
+  :root { --green:#0f8a5f; --bg:#f4f6f5; --card:#fff; --line:#e3e7e5; --text:#12201a; --muted:#6b7a73; --red:#b23b3b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 70px; }
+  h1 { font-size: 20px; margin:0 0 12px; font-weight: 800; }
+  input { width:100%; font-family: inherit; font-size: 14px; color: var(--text); background:#f7f9f8; border:1px solid var(--line); border-radius: 12px; padding: 11px 12px; outline:none; }
+  .mask { -webkit-text-security: disc; text-security: disc; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; margin-bottom:12px; }
+  .card h2 { font-size:14px; margin:0 0 6px; font-weight:800; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .sub { font-size:11px; color:var(--muted); line-height:1.8; }
+  .badge { background:#dff3ea; color:#0b6e4b; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .badge.off { background:#fbe9d9; color:#8a4b12; }
+  .badge.ban { background:#f6dcdc; color:#8f2323; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .btns button { border:1px solid #b9c5c0; background:#fff; color:#2b3a34; font-size:11px; font-weight:700; font-family:inherit; padding:7px 10px; border-radius:9px; cursor:pointer; }
+  .btns button.danger { border-color:#e0b3b3; color:var(--red); }
+  .btns button.on { background:#12201a; border-color:#12201a; color:#fff; }
+  .gate { position:fixed; inset:0; background:#f4f6f5; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; }
+  .gate .box { max-width:320px; }
+  .gate p { font-size:13px; color:#98a5a0; cursor:default; user-select:none; }
+  .err { font-size:11px; color:var(--red); margin-top:6px; min-height:14px; }
+  .ok { font-size:11px; color:#0b6e4b; margin-top:6px; }
+  .priceRow { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px; align-items:center; }
+  .priceRow span { font-size:11px; font-weight:700; }
+  .logrow { display:flex; justify-content:space-between; font-size:11px; padding:5px 0; border-bottom:1px dashed var(--line); color:#33433c; }
+  .logrow:last-child { border-bottom:0; }
+  h3 { font-size:12px; margin:14px 0 6px; color:var(--muted); font-weight:800; }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <p id="gateText"></p>
+    <div id="gatePass" style="display:none">
+      <input id="pw" class="mask" type="text" autocomplete="off" placeholder="كلمة السر" />
+      <div class="err" id="pwErr"></div>
+      <div class="btns" style="justify-content:center"><button type="button" id="pwGo" class="on">دخول</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
+  <div class="row"><h1>لوحة الإدارة</h1><button type="button" class="btns" id="lockOut" style="border:1px solid #b9c5c0;background:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700">قفل</button></div>
+  <div id="errTop" class="err"></div>
+  <div id="list"></div>
+  <div class="card"><h2>سجل عمليات الإدارة</h2><div id="adminLog"></div></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "sarrafat_offices_v1";
+  var ALOG = "sarrafat_adminlog_v1";
+  var PASS = "@10079";
+  var DENOMS = ["100", "50", "25", "10k", "5k", "25k"];
+  var DNAME = { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" };
+  var RANGES = { "100": [100000, 300000], "50": [50000, 150000], "25": [25000, 75000], "10k": [5, 10], "5k": [2, 5.5], "25k": [10, 26] };
+
+  var DEMO = [
+    { id: "o1", verified: true, code: "SP-DEMO-0001", active: true,
+      name: { ar: "صرافة النموذج" }, area: { ar: "روناكي" }, updatedAt: Date.now() - 180000, expiresAt: Date.now() + 365 * 864e5,
+      entries: [{ d: "100", buy: 167750, sell: 168750 }], log: [] },
+    { id: "o2", verified: true, code: "SP-DEMO-0002", active: true,
+      name: { ar: "صرافة التجربة" }, area: { ar: "شارع ١٠٠ متر" }, updatedAt: Date.now() - 720000, expiresAt: Date.now() + 365 * 864e5,
+      entries: [{ d: "50", buy: 167500, sell: 168600 }, { d: "10k", buy: 6.95, sell: 7.1 }], log: [] },
+    { id: "o3", verified: false, code: "SP-DEMO-0003", active: true,
+      name: { ar: "صرافة العرض" }, area: { ar: "القرية الإنجليزية" }, updatedAt: Date.now() - 864e5, expiresAt: Date.now() + 365 * 864e5,
+      entries: [{ d: "25", buy: 167000, sell: 168000 }, { d: "100", buy: 167600, sell: 168900 }], log: [] }
+  ];
+
+  var state = { clicks: 0, open: false, editing: null, msg: "" };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function saveSaved(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+  function alog() { try { return JSON.parse(localStorage.getItem(ALOG) || "[]"); } catch (e) { return []; } }
+  function alogAdd(text) {
+    var l = alog();
+    l.push({ at: Date.now(), text: text });
+    try { localStorage.setItem(ALOG, JSON.stringify(l.slice(-200))); } catch (e) {}
+  }
+  function merged() {
+    var saved = loadSaved();
+    var out = DEMO.map(function (d) { var s = saved.filter(function (x) { return x.id === d.id; })[0]; return s || d; });
+    saved.forEach(function (s) { if (!DEMO.some(function (d) { return d.id === s.id; })) out.push(s); });
+    return out;
+  }
+  function persist(o) {
+    var saved = loadSaved(), i = -1;
+    saved.forEach(function (s, k) { if (s.id === o.id) i = k; });
+    if (i === -1) saved.push(o); else saved[i] = o;
+    saveSaved(saved);
+  }
+  function hm(ts) {
+    var x = new Date(ts), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(x.getDate()) + "/" + p(x.getMonth() + 1) + " " + p(x.getHours()) + ":" + p(x.getMinutes());
+  }
+  function dt(ts) {
+    var x = new Date(ts), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return p(x.getDate()) + "/" + p(x.getMonth() + 1) + "/" + x.getFullYear();
+  }
+  function randCode() {
+    var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+    for (var i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)];
+    return "SP-" + s.slice(0, 4) + "-" + s.slice(4);
+  }
+  function num(v) { return parseFloat(String(v).replace(/[,\s]/g, "")) || 0; }
+
+  /* ---------- gate ---------- */
+  var gate = document.getElementById("gate");
+  function showPass() {
+    var gp = document.getElementById("gatePass");
+    gp.style.display = "block";
+    try { document.getElementById("pw").focus(); } catch (e) {}
+  }
+  if (String(location.hash || "").indexOf("k") !== -1) showPass();
+  document.addEventListener("click", function () {
+    if (state.open) return;
+    state.clicks++;
+    if (state.clicks >= 25) showPass();
+  });
+  document.getElementById("pwGo").addEventListener("click", tryPass);
+  document.getElementById("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") tryPass(); });
+  function tryPass() {
+    var v = document.getElementById("pw").value.trim();
+    if (v !== PASS) { document.getElementById("pwErr").textContent = "كلمة السر غير صحيحة."; return; }
+    state.open = true;
+    gate.style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    render();
+  }
+  document.getElementById("lockOut").addEventListener("click", function () {
+    state.open = false; state.clicks = 0; state.editing = null;
+    try { if (location.hash) location.hash = ""; } catch (e) {}
+    document.getElementById("pw").value = "";
+    document.getElementById("pwErr").textContent = "";
+    document.getElementById("gatePass").style.display = "none";
+    document.getElementById("panel").style.display = "none";
+    gate.style.display = "flex";
+  });
+
+  /* ---------- panel ---------- */
+  function statusOf(o) {
+    if (o.deleted) return { t: "محذوف", c: "ban" };
+    if (o.banned) return { t: "محظور", c: "ban" };
+    if (o.active === false) return { t: "موقوف مؤقتاً", c: "off" };
+    if (o.expiresAt && o.expiresAt < Date.now()) return { t: "الاشتراك منتهي", c: "off" };
+    return { t: "نشط", c: "" };
+  }
+
+  function render() {
+    var box = document.getElementById("list");
+    var offices = merged();
+    box.innerHTML = offices.map(function (o) {
+      var st = statusOf(o);
+      var name = (o.name && (o.name.ar || o.name.en || o.name.ku)) || "—";
+      var area = (o.area && (o.area.ar || o.area.en)) || "—";
+      var ent = (o.entries || []).map(function (e) { return DNAME[e.d] + ": " + e.buy + " / " + e.sell; }).join(" — ") || "لا فئات";
+      var editing = state.editing === o.id;
+      var prices = editing ? DENOMS.map(function (id) {
+        var e = (o.entries || []).filter(function (x) { return x.d === id; })[0];
+        return '<div class="priceRow"><span>' + esc(DNAME[id]) + '</span>' +
+          '<input data-pb="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="شراء" value="' + (e ? e.buy : "") + '" />' +
+          '<input data-ps="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="بيع" value="' + (e ? e.sell : "") + '" />' +
+          '</div>';
+      }).join("") + '<div class="err" id="pe_' + o.id + '"></div>' +
+        '<div class="btns"><button type="button" class="on" data-act="savePrices" data-id="' + o.id + '">حفظ الأسعار</button>' +
+        '<button type="button" data-act="cancelEdit" data-id="' + o.id + '">إلغاء</button></div>' : "";
+
+      return '<div class="card">' +
+        '<div class="row"><div><b>' + esc(name) + '</b><div class="sub">' + esc(area) + ' · +' + esc(o.phone || "—") + '</div></div>' +
+        '<div><span class="badge ' + st.c + '">' + esc(st.t) + '</span>' + (o.verified ? ' <span class="badge">✓ موثّق</span>' : '') + '</div></div>' +
+        '<div class="sub">الكود: ' + esc(o.code || "—") + '<br>آخر تحديث سعر: ' + esc(o.updatedAt ? hm(o.updatedAt) : "—") +
+        '<br>الاشتراك حتى: ' + esc(o.expiresAt ? dt(o.expiresAt) : "—") + ' · جهاز مربوط: ' + (o.deviceId ? "نعم" : "لا") + '</div>' +
+        '<div class="sub">' + esc(ent) + '</div>' +
+        '<div class="btns">' +
+        '<button type="button" data-act="toggleActive" data-id="' + o.id + '">' + (o.active === false ? "تفعيل" : "تعطيل مؤقت") + '</button>' +
+        '<button type="button" data-act="toggleBan" data-id="' + o.id + '">' + (o.banned ? "رفع الحظر" : "حظر نهائي") + '</button>' +
+        '<button type="button" data-act="toggleVerify" data-id="' + o.id + '">' + (o.verified ? "سحب التوثيق" : "منح موثّق") + '</button>' +
+        '<button type="button" data-act="extend" data-id="' + o.id + '">تمديد سنة</button>' +
+        '<button type="button" data-act="reissue" data-id="' + o.id + '">إعادة إصدار الكود</button>' +
+        '<button type="button" data-act="unbind" data-id="' + o.id + '">فكّ ربط الجهاز</button>' +
+        '<button type="button" data-act="edit" data-id="' + o.id + '">تعديل الأسعار</button>' +
+        (o.deleted
+          ? '<button type="button" data-act="restore" data-id="' + o.id + '">استعادة</button>'
+          : '<button type="button" class="danger" data-act="remove" data-id="' + o.id + '">حذف</button>') +
+        '</div>' + prices + '</div>';
+    }).join("");
+    bindList();
+
+    var log = alog().slice(-15).reverse();
+    document.getElementById("adminLog").innerHTML = log.length ? log.map(function (l) {
+      return '<div class="logrow"><span>' + esc(l.text) + '</span><span>' + esc(hm(l.at)) + '</span></div>';
+    }).join("") : '<p class="sub">لا يوجد سجل بعد.</p>';
+  }
+
+  function findOffice(id) { return merged().filter(function (o) { return o.id === id; })[0]; }
+
+  function bindList() {
+    Array.prototype.forEach.call(document.querySelectorAll("#list [data-act]"), function (b) {
+      b.addEventListener("click", function () {
+        var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+        var o = findOffice(id);
+        if (!o) return;
+        var name = (o.name && o.name.ar) || o.id;
+        if (act === "toggleActive") { o.active = o.active === false; alogAdd(name + ": " + (o.active ? "تفعيل" : "تعطيل مؤقت")); }
+        else if (act === "toggleBan") { o.banned = !o.banned; alogAdd(name + ": " + (o.banned ? "حظر نهائي" : "رفع الحظر")); }
+        else if (act === "toggleVerify") { o.verified = !o.verified; alogAdd(name + ": " + (o.verified ? "منح موثّق" : "سحب التوثيق")); }
+        else if (act === "extend") { var base = Math.max(Date.now(), o.expiresAt || Date.now()); o.expiresAt = base + 365 * 864e5; alogAdd(name + ": تمديد سنة"); }
+        else if (act === "reissue") { o.code = randCode(); o.deviceId = null; alogAdd(name + ": كود جديد " + o.code); }
+        else if (act === "unbind") { o.deviceId = null; alogAdd(name + ": فكّ ربط الجهاز"); }
+        else if (act === "remove") { o.deleted = true; alogAdd(name + ": حذف"); }
+        else if (act === "restore") { o.deleted = false; alogAdd(name + ": استعادة"); }
+        else if (act === "edit") { persist(o); state.editing = id; render(); return; }
+        else if (act === "cancelEdit") { state.editing = null; render(); return; }
+        else if (act === "savePrices") { savePrices(o, id); return; }
+        persist(o);
+        render();
+      });
+    });
+  }
+
+  function savePrices(o, id) {
+    var err = document.getElementById("pe_" + id);
+    var entries = [];
+    for (var i = 0; i < DENOMS.length; i++) {
+      var d = DENOMS[i];
+      var bi = document.querySelector('[data-pb="' + d + '"]');
+      var si = document.querySelector('[data-ps="' + d + '"]');
+      if (!bi || !si) continue;
+      var bv = bi.value.trim(), sv = si.value.trim();
+      if (bv === "" && sv === "") continue;
+      var b = num(bv), s = num(sv), r = RANGES[d];
+      if (bv === "" || sv === "" || b < r[0] || b > r[1] || s < r[0] || s > r[1]) {
+        err.textContent = DNAME[d] + ": المسموح " + r[0] + " – " + r[1];
+        return;
+      }
+      if (s < b) { err.textContent = DNAME[d] + ": البيع أقل من الشراء"; return; }
+      entries.push({ d: d, buy: b, sell: s });
+    }
+    if (entries.length === 0) { err.textContent = "أدخل سعراً واحداً على الأقل."; return; }
+    var name = (o.name && o.name.ar) || o.id;
+    o.entries = entries;
+    o.updatedAt = Date.now();
+    o.log = (o.log || []).concat(entries.map(function (e) { return { d: e.d, buy: e.buy, sell: e.sell, at: Date.now(), by: "الإدارة" }; })).slice(-50);
+    persist(o);
+    alogAdd(name + ": تعديل الأسعار من الإدارة");
+    state.editing = null;
+    render();
+  }
+
+  /* start */
+  document.getElementById("gateText").textContent = "";
+})();
+</script>
+</body>
+</html>
