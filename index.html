@@ -215,22 +215,13 @@ img,canvas,video{max-width:100%}
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);activateProCode()">تفعيل</button>
 </div>
 </div>
-<div style="display:flex;gap:10px;margin:10px 0">
-<div class="pro-plan-card" style="flex:1;margin:0;padding:14px 10px">
-<div style="font-size:14px;font-weight:900;color:#FFD700">شهري</div>
-<div style="font-size:24px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:6px 0">15,000</div>
-<div style="font-size:12px;color:#aaa">د.ع / شهر</div>
-<div style="font-size:11px;color:#777;margin-top:4px">&#8776; 10 دولار</div>
-<button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);subscribePlan('monthly')">اشترك شهرياً</button>
-</div>
-<div class="pro-plan-card featured" id="planAll" style="flex:1;margin:0;padding:14px 10px">
-<div style="display:inline-block;background:#00FF88;color:#000;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:900">شهرين مجاناً</div>
+<div class="pro-plan-card featured" id="planAll" style="margin:10px 0;padding:16px 12px">
+<div style="display:inline-block;background:#00FF88;color:#000;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:900">سنة كاملة — باقة واحدة فقط</div>
 <div style="font-size:14px;font-weight:900;color:#FFD700;margin-top:6px">سنوي</div>
-<div style="font-size:24px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:6px 0">150,000</div>
+<div style="font-size:30px;font-weight:900;color:#00FF88;font-family:'Orbitron';margin:6px 0">150,000</div>
 <div style="font-size:12px;color:#aaa">د.ع / سنة</div>
-<div style="font-size:11px;color:#777;margin-top:4px">&#8776; 100 دولار</div>
-<button class="btn btn-green" style="margin-top:10px;font-size:13px;padding:10px" onclick="bubbleClick(event);subscribePlan('all')">اشترك سنوياً</button>
-</div>
+<div style="font-size:12px;color:#777;margin-top:4px">&#8776; 100 دولار</div>
+<button class="btn btn-green" style="margin-top:10px;font-size:14px;padding:12px" onclick="bubbleClick(event);subscribePlan('all')">اشترك سنوياً — 100$</button>
 </div>
 <div class="pro-plan-card" style="margin-top:0">
 <div style="font-size:14px;font-weight:900;color:#FFD700;text-align:right;margin-bottom:6px">&#11088; يشمل الاشتراك</div>
@@ -240,7 +231,7 @@ img,canvas,video{max-width:100%}
 <div style="color:#009650;font-weight:900;font-size:14px;margin-bottom:8px">&#128179; الدفع عبر زين كاش</div>
 <div class="zain-cash-number" id="zainCashNumber">+9647501700795</div>
 <button class="zain-cash-btn" onclick="bubbleClick(event);showZainCash()">ادفع بزين كاش</button>
-<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">شهري 15,000 د.ع — سنوي 150,000 د.ع<br>ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
+<div style="font-size:12px;color:#FFD700;margin-top:8px;text-align:center;font-weight:900">سنوي 150,000 د.ع (100 دولار) — سنة كاملة<br>ارسل المبلغ على هذا الرقم ثم ارسل سكرين شوت على الواتساب لتفعيل جميع الخدمات</div>
 </div>
 <div class="zain-cash-box" style="margin-top:12px;border-color:rgba(0,120,255,0.35)">
 <div style="color:#2196F3;font-weight:900;font-size:14px;margin-bottom:8px">&#127974; التحويل عبر FIB</div>
@@ -352,7 +343,7 @@ img,canvas,video{max-width:100%}
 <div class="trial-expired-overlay" id="trialExpiredOverlay">
 <div style="font-size:48px;margin-bottom:20px">&#128546;</div>
 <h2 style="color:#FFD700;font-family:Orbitron;margin-bottom:15px" id="expiredTitle">انتهت تجربتك المجانية</h2>
-<p style="color:#aaa;font-size:14px;margin-bottom:20px;max-width:320px" id="expiredSub">افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع</p>
+<p style="color:#aaa;font-size:14px;margin-bottom:20px;max-width:320px" id="expiredSub">افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر سنوي 150,000 د.ع (100 دولار) — سنة كاملة</p>
 <button class="btn btn-green" style="max-width:280px" onclick="bubbleClick(event);openPRO()" id="expiredSubscribeBtn">&#11088; افتح الباقات الآن</button>
 </div>
 <div class="wrapper">
@@ -379,7 +370,7 @@ img,canvas,video{max-width:100%}
 <div class="bubble-popup" id="countryBubble"><span id="bubbleMessage"></span></div>
 <div class="advertise-banner" id="advertiseBanner" onclick="bubbleClick(event);openPRO()">
 <div class="advertise-banner-title" id="advertiseBannerTitle">&#128227; افتح الباقات</div>
-<div class="advertise-banner-sub" id="advertiseBannerSub">الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع</div>
+<div class="advertise-banner-sub" id="advertiseBannerSub">الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر سنوي 150,000 د.ع (100 دولار) — سنة كاملة</div>
 </div>
 <div class="section-title" id="citiesSectionTitle">&#128205; أسعار المحافظات</div>
 <div class="live-rates" id="ratesGrid"></div>
@@ -514,11 +505,11 @@ document.getElementById('foreignSectionTitle').innerHTML="🌍 Foreign Currencie
 document.getElementById('tickerLabel').innerHTML="📢 Ads";
 document.getElementById('aiDisclaimer').innerHTML="⚠️ These are advisory tips, not binding recommendations";
 document.getElementById('expiredTitle').innerHTML="Your free trial has ended";
-document.getElementById('expiredSub').innerHTML="Enjoy all features with PRO subscription";
+document.getElementById('expiredSub').innerHTML="Unlock all PRO features — 150,000 IQD/year (about $100)";
 document.getElementById('expiredSubscribeBtn').innerHTML="⭐ Subscribe PRO now";
 document.getElementById('expiredLaterBtn').innerHTML="Later";
 document.getElementById('advertiseBannerTitle').innerHTML="📣 أعلن تربح";
-document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — كلها بـ 15,000 د.ع";
+document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — سنوي 150,000 د.ع (100 دولار) — سنة كاملة";
 }else{
 document.documentElement.lang='ar';
 document.documentElement.dir='rtl';
@@ -536,11 +527,11 @@ document.getElementById('foreignSectionTitle').innerHTML="🌍 العملات ا
 document.getElementById('tickerLabel').innerHTML="📢 إعلانات";
 document.getElementById('aiDisclaimer').innerHTML="⚠️ هذه نصائح استرشادية وليست توصيات ملزمة";
 document.getElementById('expiredTitle').innerHTML="انتهت تجربتك المجانية";
-document.getElementById('expiredSub').innerHTML="افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر كلها بـ 15,000 د.ع";
+document.getElementById('expiredSub').innerHTML="افتح الباقات: الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر سنوي 150,000 د.ع (100 دولار) — سنة كاملة";
 document.getElementById('expiredSubscribeBtn').innerHTML="⭐ افتح الباقات الآن";
 document.getElementById('expiredLaterBtn').innerHTML="لاحقاً";
 document.getElementById('advertiseBannerTitle').innerHTML="📣 افتح الباقات";
-document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — كلها بـ 15,000 د.ع";
+document.getElementById('advertiseBannerSub').innerHTML="الإعلان والذكاء والحاسبة والأوتوماتيك لإظهار السعر — سنوي 150,000 د.ع (100 دولار) — سنة كاملة";
 }
 renderForeign();
 renderLocal();
@@ -1538,10 +1529,10 @@ if(lower.includes('خصوص')||lower.includes('privacy')){
 return'🔒 <b>الخصوصية:</b><br>هذا التطبيق لا يطلب بيانات شخصية حساسة.<br>البيانات المحلية مثل الاشتراك والأكواد تُحفظ على نفس الجهاز داخل المتصفح.';
 }
 if(lower.includes('برنامج')||lower.includes('مميزات')||lower.includes('ماهي')||lower.includes('شنو')){
-return'📱 <b>مميزات البرنامج:</b><br>- أسعار المحافظات<br>- العملات الأجنبية<br>- حاسبة صرف<br>- مساعد ذكي AI<br>- أكواد اشتراك شهرية وسنوية<br>- إدارة إعلانات واشتراكات من لوحة التحكم';
+return'📱 <b>مميزات البرنامج:</b><br>- أسعار المحافظات<br>- العملات الأجنبية<br>- حاسبة صرف<br>- مساعد ذكي AI<br>- كود اشتراك سنوي<br>- إدارة إعلانات واشتراكات من لوحة التحكم';
 }
 if(lower.includes('اشتراك')||lower.includes('كود')||lower.includes('شهري')||lower.includes('سنوي')){
-return'🔑 <b>الاشتراك:</b><br>يمكن تفعيل الخدمة بكود شهري أو سنوي.<br>بعد انتهاء المدة يقفل الاشتراك أوتوماتيكياً حتى إدخال كود جديد.';
+return'🔑 <b>الاشتراك:</b><br>الاشتراك سنوي — كود واحد يفتح كل المميزات سنة كاملة (150,000 د.ع ≈ 100 دولار).<br>بعد انتهاء المدة يقفل الاشتراك أوتوماتيكياً حتى إدخال كود جديد.';
 }
 if(lower.includes('حلل')||lower.includes('سوق')||lower.includes('تنبيه')){
 return'📈 <b>تحليل السوق:</b><br>الوضع الحالي: '+trendText+'<br>سعر البيع: '+st.sell.toLocaleString("en-US")+'<br>سعر الشراء: '+st.buy.toLocaleString("en-US")+'<br><br>إذا تريد تحليل أدق، اكتب: حلل الدولار اليوم.';
