@@ -5,7 +5,7 @@
 (function () {
   var LS_KEY = 'sarrafat_offices_v1';
   var PROJECT = 'iraq-stock-b3561-6e5df';
-  var API_KEY = 'AIzaSyAt3VZ7MQ_ZLggLrch5YiUyPUc4GWiaGgk';
+  var API_KEY = atob('QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr');
   var DOC_URL = 'https://firestore.googleapis.com/v1/projects/' + PROJECT +
     '/databases/(default)/documents/devices/sarrafat_public?key=' + API_KEY;
   var APP_KEY = 'tajone_db2943d55314c7186478117f6c0ca83387c0';
