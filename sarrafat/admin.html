@@ -224,6 +224,7 @@
         else if (act === "edit") { persist(o); state.editing = id; render(); return; }
         else if (act === "cancelEdit") { state.editing = null; render(); return; }
         else if (act === "savePrices") { savePrices(o, id); return; }
+        o._sync = Date.now();
         persist(o);
         render();
       });
@@ -263,5 +264,6 @@
   document.getElementById("gateText").textContent = "";
 })();
 </script>
+<script src="store.js"></script>
 </body>
 </html>
