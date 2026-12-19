@@ -998,6 +998,55 @@ bar.innerHTML=countries.map(c=>
 ).join('');
 }
 
+
+/* ===== إعدادات مشتركة لكل المستخدمين (متجر Firestore: devices/app_public_settings) =====
+   البانر وشريط الإعلانات وأرقام الدفع كانت تُحفظ في ذاكرة الجهاز فقط،
+   لذلك كان المدير يراها وهو فقط. الآن تُكتب في السحابة وتُقرأ عند كل فتح. */
+var SHARED_SETTINGS_DOC='app_public_settings';
+
+function applySharedSettings(s){
+if(!s)return;
+try{
+if(('advertiseText' in s)||('advertisePhone' in s)){
+localStorage.setItem('advertiseBannerText',s.advertiseText||'');
+localStorage.setItem('advertiseBannerPhone',s.advertisePhone||'');
+}
+if(Array.isArray(s.tickerAds)){
+localStorage.setItem('tickerAds',JSON.stringify(s.tickerAds));
+}
+if(typeof s.zainCashNumber==='string'&&s.zainCashNumber.trim()!==''){
+localStorage.setItem('zainCashNumber',s.zainCashNumber.trim());
+}
+if(typeof s.fibAccount==='string'&&s.fibAccount.trim()!=='')localStorage.setItem('fibAccount',s.fibAccount.trim());
+if(typeof s.fibName==='string'&&s.fibName.trim()!=='')localStorage.setItem('fibName',s.fibName.trim());
+}catch(e){}
+}
+
+function refreshSharedUI(){
+try{updateAdvertiseBanner();}catch(e){}
+try{renderTickerAds();renderTickerAdAdminList();}catch(e){}
+try{var z=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;var ze=document.getElementById('zainCashNumber');if(ze)ze.textContent=z;}catch(e){}
+try{renderFibAccount();}catch(e){}
+try{loadAdminSettings();}catch(e){}
+}
+
+function loadSharedSettings(){
+try{
+if(!window.db)return;
+db.collection('devices').doc(SHARED_SETTINGS_DOC).get().then(function(doc){
+if(doc.exists){applySharedSettings(doc.data()||{});refreshSharedUI();}
+}).catch(function(){});
+}catch(e){}
+}
+
+function saveSharedSetting(fields){
+try{
+if(!window.db)return;
+fields.appKey=APP_SECRET;
+db.collection('devices').doc(SHARED_SETTINGS_DOC).set(fields,{merge:true}).catch(function(){});
+}catch(e){}
+}
+
 function getTickerAds(){
 try{
 let ads=JSON.parse(localStorage.getItem('tickerAds')||'[]');
@@ -1016,6 +1065,7 @@ function saveTickerAds(a){
 localStorage.setItem('tickerAds',JSON.stringify(a));
 renderTickerAds();
 renderTickerAdAdminList();
+saveSharedSetting({tickerAds:a});
 }
 
 var tickerTimer=null;
@@ -1108,6 +1158,7 @@ if(confirm('مسح الكل؟')){
 localStorage.removeItem('tickerAds');
 renderTickerAds();
 renderTickerAdAdminList();
+saveSharedSetting({tickerAds:[]});
 }
 }
 
@@ -1133,6 +1184,7 @@ function saveZainCashNumber(){
 let num=document.getElementById('zainCashAdminInput').value.trim();
 localStorage.setItem('zainCashNumber',num);
 document.getElementById('zainCashNumber').textContent=num;
+saveSharedSetting({zainCashNumber:num});
 showBubble('تم الحفظ',1500);
 }
 
@@ -1142,6 +1194,7 @@ let phone=document.getElementById('advertisePhone').value.trim();
 localStorage.setItem('advertiseBannerText',text);
 localStorage.setItem('advertiseBannerPhone',phone);
 updateAdvertiseBanner();
+saveSharedSetting({advertiseText:text,advertisePhone:phone});
 showBubble('تم الحفظ',1500);
 }
 
@@ -1733,6 +1786,7 @@ if(!inp)return;
 localStorage.setItem('fibAccount',inp.value.trim());
 const ninp=document.getElementById('fibNameAdminInput');
 if(ninp)localStorage.setItem('fibName',ninp.value.trim());
+saveSharedSetting({fibAccount:inp.value.trim(),fibName:(ninp?ninp.value.trim():'')});
 renderFibAccount();
 showBubble('تم حفظ حساب FIB',1800);
 }
@@ -1888,6 +1942,7 @@ window.addEventListener('resize',function(){drawCandlesWithIndicators()});
 safeBindLogo();
 renderTickerAds();
 updateAdvertiseBanner();
+loadSharedSettings();
 checkCloudActivation();
 syncDeviceState();
 let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
