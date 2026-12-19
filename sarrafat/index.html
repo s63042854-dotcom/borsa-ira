@@ -55,6 +55,7 @@
   .upd { font-size:10px; color:#7d745f; }
   .wa { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; text-decoration:none; }
   .empty { border:1px dashed rgba(212,175,55,.3); border-radius:16px; padding:22px; text-align:center; font-size:12px; color:var(--muted); }
+  .joinNote { border:1px dashed rgba(212,175,55,.45); border-radius:16px; padding:16px 14px; margin:12px 0; text-align:center; font-size:13px; line-height:1.9; color:#f3d67a; background:rgba(212,175,55,.07); }
   .cta { position:fixed; bottom:0; left:0; right:0; background:rgba(8,8,8,.92); border-top:1px solid rgba(212,175,55,.25); padding:10px 14px; display:flex; justify-content:center; }
   .cta button { max-width:520px; width:100%; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; border-radius:12px; padding:13px; font-size:14px; font-weight:900; font-family:inherit; cursor:pointer; box-shadow:0 0 24px rgba(212,175,55,.25); }
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:flex-end; justify-content:center; z-index:10; }
@@ -139,6 +140,7 @@
     <button id="sortNew"></button>
   </div>
   <div id="list"></div>
+  <div class="joinNote" id="joinNote"></div>
 
   <section class="card about" id="about">
     <h2 id="aboutTitle"></h2>
@@ -704,8 +706,10 @@
     var d = t();
     var box = document.getElementById("list");
     var rows = visibleOffices();
+    var jn = document.getElementById("joinNote");
+    if (jn) jn.textContent = d.emptyAll;
     if (rows.length === 0) {
-      box.innerHTML = '<div class="empty">' + esc(state.offices.length ? d.empty : d.emptyAll) + "</div>";
+      box.innerHTML = state.offices.length ? '<div class="empty">' + esc(d.empty) + "</div>" : "";
       return;
     }
     box.innerHTML = rows.map(function (x) {
