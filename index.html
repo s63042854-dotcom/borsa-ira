@@ -261,6 +261,7 @@ img,canvas,video{max-width:100%}
 <div style="color:#FFD700;margin-bottom:10px" id="statsTitle">&#128202; إحصائيات التطبيق</div>
 <div style="display:flex;justify-content:space-between;align-items:center"><span id="statsOpenCount" style="color:#aaa">عدد مرات الفتح:</span><span id="visitCounter" style="color:#00FF88;font-family:Orbitron;font-size:22px;font-weight:900">0</span></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="statsLastOpen" style="color:#aaa">آخر فتح:</span><span id="lastVisit" style="color:#FFD700;font-size:12px">-</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span id="statsInstalls" style="color:#aaa">مرات تنزيل التطبيق:</span><span id="installCounter" style="color:#00FF88;font-family:Orbitron;font-size:18px;font-weight:900">0</span></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:#aaa" id="statsProUsers">مشتركين PRO:</span><span id="proUsersCount" style="color:#00FF88;font-family:Orbitron;font-size:18px;font-weight:900">0</span></div>
 <button class="btn btn-update" id="resetStatsBtn" style="margin-top:10px;padding:8px" onclick="bubbleClick(event);resetCounter()">إعادة تعيين</button>
 </div>
@@ -965,6 +966,7 @@ renderTickerAdAdminList();
 renderGeneratedCodesList();
 renderSubscribersList();
 loadAdminSettings();
+loadInstallCounter();
 if(document.getElementById('m-sell'))document.getElementById('m-sell').value=st.sell;
 if(document.getElementById('m-buy'))document.getElementById('m-buy').value=st.buy;
 }else{
@@ -1447,6 +1449,28 @@ else if(++t>15){clearInterval(iv);res(deviceKey())}
 },100);
 });
 }
+/* ===== عدّاد تنزيلات التطبيق: يُزاد مرة واحدة لكل جهاز أندرويد يفتح التطبيق أول مرة ===== */
+var INSTALL_STATS_DOC='app_install_stats';
+function bumpInstallCounter(){
+if(!db||!isNativeApp())return;
+try{
+db.collection('devices').doc(INSTALL_STATS_DOC).set({
+installs: firebase.firestore.FieldValue.increment(1),
+appKey: APP_SECRET,
+updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+},{merge:true}).catch(function(){});
+}catch(e){}
+}
+function loadInstallCounter(){
+try{
+if(!db)return;
+db.collection('devices').doc(INSTALL_STATS_DOC).get().then(function(doc){
+var n=doc.exists?(doc.data().installs||0):0;
+var el=document.getElementById('installCounter');
+if(el)el.innerText=n;
+}).catch(function(){});
+}catch(e){}
+}
 function appVersionTag(){
 try{var m=/BorsaApp\/([0-9.]+)/.exec(navigator.userAgent||'');if(m)return m[1]}catch(e){}
 return 'web';
@@ -1504,6 +1528,7 @@ payload.plan=pp.plan||'monthly';
 payload.code=localStorage.getItem('activated_code')||null;
 }
 deviceWrite(payload);
+bumpInstallCounter();
 }
 renderProStatus();
 }catch(e){}
