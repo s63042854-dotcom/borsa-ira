@@ -56,6 +56,20 @@
   .wa { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; text-decoration:none; }
   .empty { border:1px dashed rgba(212,175,55,.3); border-radius:16px; padding:22px; text-align:center; font-size:12px; color:var(--muted); }
   .joinNote { border:1px dashed rgba(212,175,55,.45); border-radius:16px; padding:16px 14px; margin:12px 0; text-align:center; font-size:13px; line-height:1.9; color:#f3d67a; background:rgba(212,175,55,.07); }
+  .payBox { border:1px solid rgba(212,175,55,.35); border-radius:14px; background:rgba(212,175,55,.05); padding:12px; margin:10px 0 14px; }
+  .payTitle { font-size:12px; font-weight:900; color:var(--gold2); margin-bottom:8px; }
+  .payRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:#e9e0c8; padding:5px 0; border-bottom:1px dashed rgba(212,175,55,.18); }
+  .payRow b { color:var(--gold2); font-size:13px; font-variant-numeric:tabular-nums; }
+  .paySub { font-size:11px; color:var(--muted); padding-top:5px; }
+  .payQr { text-align:center; margin-top:8px; }
+  .payQr img { width:132px; height:132px; border-radius:10px; background:#fff; padding:5px; display:inline-block; }
+  .payQr div { font-size:11px; color:var(--muted); margin-top:4px; }
+  .payWa { display:block; text-align:center; margin-top:8px; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; font-size:12px; font-weight:900; padding:9px 12px; border-radius:10px; text-decoration:none; }
+  .demoCard { border:1px dashed rgba(212,175,55,.5); border-radius:18px; padding:12px; margin-bottom:12px; background:rgba(212,175,55,.04); }
+  .demoTag { display:inline-block; font-size:10px; font-weight:900; color:#1a1405; background:linear-gradient(180deg,var(--gold2),#c69d2e); padding:3px 9px; border-radius:999px; margin-bottom:8px; }
+  .demoCard .dname { font-size:14px; font-weight:800; color:#f6efdc; }
+  .demoCard .darea { font-size:11px; color:var(--muted); margin:3px 0 10px; }
+  .demoCard .dwa { display:inline-block; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.3); color:var(--gold2); }
   .cta { position:fixed; bottom:0; left:0; right:0; background:rgba(8,8,8,.92); border-top:1px solid rgba(212,175,55,.25); padding:10px 14px; display:flex; justify-content:center; }
   .cta button { max-width:520px; width:100%; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; border-radius:12px; padding:13px; font-size:14px; font-weight:900; font-family:inherit; cursor:pointer; box-shadow:0 0 24px rgba(212,175,55,.25); }
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:flex-end; justify-content:center; z-index:10; }
@@ -126,8 +140,8 @@
 
   <section class="card gap" id="gapCard">
     <h3 id="gapTitle"></h3>
-    <div class="gaprow"><span id="gapOffLbl"></span><b id="gapOff"></b></div>
     <div class="gaprow"><span id="gapMktLbl"></span><b id="gapMkt"></b></div>
+    <div class="gaprow"><span id="gapOffLbl"></span><b id="gapOff"></b></div>
     <div class="gaprow diff"><span id="gapDiffLbl"></span><b id="gapDiff"></b></div>
     <p class="note" id="gapNote"></p>
   </section>
@@ -204,6 +218,12 @@
       stepLabels: ["الكود", "بيانات المكتب", "الفئات والأسعار", "جاهز"],
       step1Title: "عندك كود منّا؟",
       step1Hint: "الكود يوصلك على واتساب بعد تأكيد الدفع (FIB أو زين كاش). يفعّل سنة وينربط برقم واتساب المكتب.",
+      payTitle: "الدفع والاشتراك",
+      payZain: "زين كاش", payFib: "FIB", payFibName: "صلاح الدين صالح حسين",
+      payQr: "أو امسح باركود FIB للتحويل السريع",
+      payWaBtn: "أرسل إثبات الدفع على واتساب",
+      payNote: "الاشتراك السنوي 100 دولار — حوّل المبلغ ثم أرسل صورة الإشعار على واتساب ليصلك كود التفعيل.",
+      phSample: "هكذا تظهر صيرفتك هنا", phName: "اسم الصيرفة", phArea: "العنوان / المنطقة", phWa: "رقم الواتساب",
       codeLabel: "كود التفعيل", codePh: "SP-XXXX-XXXX",
       waLabel: "رقم واتساب المكتب", waPh: "07XX XXX XXXX",
       codeHint: "نرسل رمز تحقق قصير على نفس الرقم قبل التفعيل.",
@@ -262,6 +282,12 @@
       stepLabels: ["کۆد", "زانیاری ئۆفیس", "پلەکان و نرخ", "تەواو"],
       step1Title: "کۆدت هەیە؟",
       step1Hint: "کۆد بۆ واتساپت دێت دوای دڵنیابوونەوە لە پارەدان (FIB یان زێن کاش). ساڵێک چالاک دەبێت و بە ژمارەی واتساپی ئۆفیسەکە دەبەسترێت.",
+      payTitle: "پارەدان و بەشداربوون",
+      payZain: "زێن کاش", payFib: "FIB", payFibName: "صلاح الدین صالح حسین",
+      payQr: "یان بارکۆدی FIB سکان بکە بۆ گواستنەوەی خێرا",
+      payWaBtn: "بەڵگەی پارەدان بۆ واتساپ بنێرە",
+      payNote: "بەشداربوونی ساڵانە 100 دۆلار — پارەکە بگوازەوە و وێنەی وەرگرتنەکە بۆ واتساپ بنێرە بۆ وەرگرتنی کۆدی چالاککردن.",
+      phSample: "سەرافەکەت بەم شێوەیە لێرە دەردەکەوێت", phName: "ناوی سەرافە", phArea: "ناونیشان / ناوچە", phWa: "ژمارەی واتساپ",
       codeLabel: "کۆدی چالاککردن", codePh: "SP-XXXX-XXXX",
       waLabel: "ژمارەی واتساپی ئۆفیس", waPh: "07XX XXX XXXX",
       codeHint: "کۆدێکی کورت بۆ دڵنیابوونەوە بۆ هەمان ژمارە دەنێرین.",
@@ -320,6 +346,12 @@
       stepLabels: ["Code", "Office details", "Denominations", "Done"],
       step1Title: "Have a code?",
       step1Hint: "The code arrives on WhatsApp after payment is confirmed (FIB or ZainCash). It activates for one year and binds to the office WhatsApp number.",
+      payTitle: "Payment & subscription",
+      payZain: "ZainCash", payFib: "FIB", payFibName: "Salahuddin Salih Hussein",
+      payQr: "Or scan the FIB QR code to transfer",
+      payWaBtn: "Send payment proof on WhatsApp",
+      payNote: "Annual subscription is $100 — transfer the amount and send the receipt screenshot on WhatsApp to receive your activation code.",
+      phSample: "This is how your exchange appears here", phName: "Exchange name", phArea: "Address / area", phWa: "WhatsApp number",
       codeLabel: "Activation code", codePh: "SP-XXXX-XXXX",
       waLabel: "Office WhatsApp number", waPh: "07XX XXX XXXX",
       codeHint: "We send a short verification code to the same number before activation.",
@@ -707,11 +739,22 @@
     var box = document.getElementById("list");
     var rows = visibleOffices();
     var jn = document.getElementById("joinNote");
-    if (jn) jn.textContent = d.emptyAll;
     if (rows.length === 0) {
-      box.innerHTML = state.offices.length ? '<div class="empty">' + esc(d.empty) + "</div>" : "";
+      if (state.offices.length) {
+        box.innerHTML = '<div class="empty">' + esc(d.empty) + "</div>";
+        jn.style.display = "";
+        jn.textContent = d.emptyAll;
+      } else {
+        box.innerHTML = '<div class="demoCard"><div class="demoTag">' + esc(d.phSample) + '</div>' +
+          '<div class="dname">' + esc(d.phName) + '</div><div class="darea">' + esc(d.phArea) + '</div>' +
+          '<div class="dwa">' + esc(d.phWa) + '</div>' +
+          '<div class="joinNote" style="margin:12px 0 0">' + esc(d.emptyAll) + "</div></div>";
+        jn.style.display = "none";
+      }
       return;
     }
+    jn.style.display = "";
+    jn.textContent = d.emptyAll;
     box.innerHTML = rows.map(function (x) {
       var o = x.o;
       var dens = x.shown.map(function (e) {
@@ -827,7 +870,15 @@
     var html = steps;
 
     if (s.step === 1) {
-      html += "<h2>" + esc(d.step1Title) + "</h2><p class=\"note\">" + esc(d.step1Hint) + "</p>" +
+      var PAY_ZAIN = "+9647501700795", PAY_FIB = "07709450014", PAY_WA_NUM = "9647501700795";
+      var payBox = '<div class="payBox"><div class="payTitle">' + esc(d.payTitle) + "</div>" +
+        '<div class="payRow"><span>' + esc(d.payZain) + '</span><b dir="ltr">' + PAY_ZAIN + "</b></div>" +
+        '<div class="payRow"><span>' + esc(d.payFib) + '</span><b dir="ltr">' + PAY_FIB + "</b></div>" +
+        '<div class="paySub">' + esc(d.payFibName) + "</div>" +
+        '<div class="payQr"><img src="../fib-qr.png" alt="FIB QR" loading="lazy"><div>' + esc(d.payQr) + "</div></div>" +
+        '<p class="note">' + esc(d.payNote) + "</p>" +
+        '<a class="payWa" href="https://wa.me/' + PAY_WA_NUM + "?text=" + encodeURIComponent(d.payWaBtn) + '" target="_blank" rel="noopener">' + esc(d.payWaBtn) + "</a></div>";
+      html += "<h2>" + esc(d.step1Title) + "</h2><p class=\"note\">" + esc(d.step1Hint) + "</p>" + payBox +
         "<label>" + esc(d.codeLabel) + "</label>" +
         '<input id="sgCode" type="text" autocomplete="off" placeholder="' + esc(d.codePh) + '" value="' + esc(s.code) + '" />' +
         "<label>" + esc(d.waLabel) + "</label>" +

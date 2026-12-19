@@ -884,12 +884,22 @@ document.getElementById('user-res-usd-s').innerText=(val/(sp/100)).toFixed(2);
 document.getElementById('user-res-usd-b').innerText=(val/(bp/100)).toFixed(2);
 }
 
+var SHARE_URL='https://s63042854-dotcom.github.io/borsa-ira/';
 function shareApp(){
-if(navigator.share){
-navigator.share({title:'Global Iraqi Stock Exchange',url:window.location.href});
-}else{
-alert('انسخ الرابط وشاركه');
+var msg='تطبيق البورصة العراقية العالمية';
+function viaWa(){try{window.open('https://wa.me/?text='+encodeURIComponent(msg+' '+SHARE_URL),'_blank');}catch(e){}}
+function viaCopy(){
+try{
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(SHARE_URL).then(function(){if(typeof showBubble==='function')showBubble('تم نسخ الرابط — الصقه في أي محادثة',3000);},viaWa);
+return;
 }
+}catch(e){}
+viaWa();
+}
+if(navigator.share){
+try{navigator.share({title:msg,text:msg,url:SHARE_URL}).catch(viaCopy);}catch(e){viaCopy();}
+}else{viaCopy();}
 }
 </script><script>
 function safeBindLogo(){
