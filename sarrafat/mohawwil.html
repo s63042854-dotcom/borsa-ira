@@ -85,6 +85,7 @@
   <div class="foot" id="foot"></div>
 </div>
 
+<script src="usd-source.js"></script>
 <script>
 (function () {
   "use strict";
@@ -204,7 +205,7 @@
     state.loading = true; state.error = false;
     render();
 
-    var workerP = fetchJson(WORKER[0]).catch(function () { return fetchJson(WORKER[1]); });
+    var workerP = USDChain.get().catch(function () { return null; });
 
     var globalP = fetchJson(GLOBAL_FX).catch(function () { return null; });
 

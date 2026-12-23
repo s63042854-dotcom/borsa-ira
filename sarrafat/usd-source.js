@@ -1,0 +1,62 @@
+/* سلسلة مصادر سعر الدولار — خط 1 Worker (قمر) ← خط 2 لقطة XEIQD السحابية ← خط 3 iqdrates ← آخر سعر محلي */
+(function () {
+  var WORKERS = [
+    "https://restless-meadow-3eddborsa-iraq-proxy-main2.s63042854.workers.dev/rates",
+    "https://wild-grass-e270borsa-iraq-proxy-backup.s63042854.workers.dev/rates"
+  ];
+  var CACHE_URL = "https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/devices/usd_rates_cache?key=" +
+    atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
+  var ALT_URL = "https://iqdrates.com/commodities";
+
+  function jget(u) {
+    return fetch(u, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    });
+  }
+  function valid(j) { return j && j.ok && Number(j.sell) > 500; }
+
+  function fromWorkers(i) {
+    if (i >= WORKERS.length) return Promise.reject();
+    return jget(WORKERS[i]).then(valid).catch(function () { return fromWorkers(i + 1); });
+  }
+  function fromCloud(allowStale) {
+    return jget(CACHE_URL).then(function (j) {
+      var s = j && j.fields && j.fields.data && j.fields.data.stringValue;
+      var d = s ? JSON.parse(s) : null;
+      if (!d || !(Number(d.sell) > 500)) return Promise.reject();
+      if (!allowStale && d.ts && Date.now() - d.ts > 45 * 60 * 1000) return Promise.reject();
+      return { ok: true, sell: Number(d.sell), buy: Number(d.buy) || Number(d.sell) - 250,
+        currencies: d.currencies || [], tg: d.tg || {}, ts: d.ts || Date.now(), source: (d.tg && d.tg.source) || "cache" };
+    }).catch(function () { return Promise.reject(); });
+  }
+  function fromAlt() {
+    return jget(ALT_URL).then(function (j) {
+      if (!j || !Array.isArray(j.series)) return Promise.reject();
+      var bag = null;
+      j.series.forEach(function (x) {
+        if (String(x.key) === "usd_iqd_baghdad" && Number(x.value) > 500) bag = Number(x.value);
+      });
+      if (!bag) return Promise.reject();
+      return { ok: true, sell: Math.round(bag), buy: Math.round(bag) - 250, currencies: [], tg: { ok: true, source: "iqdrates" }, ts: Date.now(), source: "iqdrates" };
+    }).catch(function () { return Promise.reject(); });
+  }
+  function fromLocal() {
+    try {
+      var d = JSON.parse(localStorage.getItem("borsa_last_usd") || "null");
+      if (d && Number(d.sell) > 500) return Promise.resolve({ ok: true, sell: Number(d.sell), buy: Number(d.buy) || Number(d.sell) - 250, currencies: [], tg: {}, ts: d.at || 0, source: "local" });
+    } catch (e) {}
+    return Promise.reject();
+  }
+
+  window.USDChain = {
+    /* الخط 1 Worker ← الخط 2 لقطة سحابية حديثة ← الخط 3 iqdrates ← لقطة أقدم ← المحلي */
+    get: function () {
+      return fromWorkers(0)
+        .catch(function () { return fromCloud(false); })
+        .catch(fromAlt)
+        .catch(function () { return fromCloud(true); })
+        .catch(fromLocal);
+    }
+  };
+})();

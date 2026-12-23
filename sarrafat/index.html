@@ -177,6 +177,7 @@
   </div>
 </div>
 
+<script src="usd-source.js"></script>
 <script>
 (function () {
   "use strict";
@@ -569,16 +570,7 @@
 
   function fetchUsd() {
     if (typeof fetch !== "function") return;
-    function one(u) {
-      return fetch(u, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("http");
-        return r.json();
-      }).then(function (j) {
-        if (j && j.ok && typeof j.sell === "number" && j.sell > 500) return j.sell;
-        return Promise.reject();
-      });
-    }
-    one(USD_WORKERS[0]).catch(function () { return one(USD_WORKERS[1]); }).then(function (sell) {
+    USDChain.get().then(function (r) { return r.sell; }).then(function (sell) {
       /* شيل أي عيّنات قديمة بعيدة عن السعر الحالي (>8%) حتى لا يطلع فرق وهمي بالمخطط */
       usdHist = usdHist.filter(function (x) { return Math.abs(x.v - sell) / sell <= 0.08; });
       state.usdMkt = sell;

@@ -130,6 +130,7 @@
   <p class="disc" id="disc"></p>
 </div>
 
+<script src="usd-source.js"></script>
 <script>
 (function () {
   "use strict";
@@ -397,14 +398,8 @@
     });
   }
   function loadUsd() {
-    function tryOne(u) {
-      return jget(u).then(function (j) {
-        if (j && j.ok && typeof j.sell === "number" && j.sell > 500) return j.sell;
-        return Promise.reject();
-      });
-    }
-    return tryOne(WORKER[0]).catch(function () { return tryOne(WORKER[1]); })
-      .then(function (sell) { state.usd = sell / 100; state.usdLive = true; })
+    return USDChain.get()
+      .then(function (r) { state.usd = r.sell / 100; state.usdLive = true; })
       .catch(function () { state.usd = USD_FALLBACK; state.usdLive = false; });
   }
   function loadKlines() {

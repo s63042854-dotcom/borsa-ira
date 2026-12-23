@@ -68,6 +68,7 @@ img,canvas,video{max-width:100%}
 .fx-box{background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px 5px;text-align:center}
 .fx-label{font-size:11px;color:#aaa;margin-bottom:6px}
 .fx-val{font-family:'Orbitron';font-weight:900;font-size:clamp(18px,5.5vw,26px)}
+.fx-val.fx-long{font-size:clamp(12px,3.6vw,17px);letter-spacing:-0.5px}
 .fx-sell .fx-val{color:#00FF88}
 .fx-buy .fx-val{color:#ff4757}
 .modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:95%;max-width:540px;max-height:90vh;overflow-y:auto;background:rgba(10,10,30,0.98);padding:22px;border:2px solid rgba(255,215,0,0.55);z-index:1600;border-radius:28px;backdrop-filter:blur(20px)}
@@ -607,8 +608,8 @@ function formatNumber(value,currencyKey){
 if(value==='-'||value===undefined)return '-';
 let num=parseFloat(value);
 if(isNaN(num))return '-';
-if(currencyKey==='TRY'||currencyKey==='IRR')return Math.round(num).toString();
-return Math.round(num).toLocaleString("en-US");
+if(currencyKey==='TRY')return Math.round(num).toString();
+return Math.round(num).toLocaleString("en-US"); /* يشمل التومان: فواصل آلاف */
 }
 
 function getRealBuckets(){
@@ -2018,7 +2019,7 @@ if(k.indexOf("usd_iqd_")!==0||!(v>500))return;
 if(k==="usd_iqd_official")return;
 var t=Date.parse(x.value_at||x.fetched_at||"");
 if(t&&now-t>24*3600*1000)return; /* أهمل الأسعار القديمة أكثر من يوم */
-map[k.slice(8)]={sell:Math.round(v),buy:Math.round(v)-400}; /* فرق الشراء/البيع 400 دينار (سعر البيع من المصدر) */
+map[k.slice(8)]={sell:Math.round(v),buy:Math.round(v)-250}; /* فرق الشراء/البيع 250 دينار (سعر البيع من المصدر) */
 });
 var b=map.baghdad;if(!b)return null;
 var cities={};
@@ -2052,7 +2053,10 @@ try{
 var cz=await fetchUsdCacheFromCloud();
 var zs=cz&&cz.tg&&cz.tg.source;
 var zfresh=cz&&cz.ts&&(Date.now()-cz.ts<45*60*1000);
-if(cz&&zs==='xeiqd'&&zfresh&&parseInt(cz.sell)>500&&localLive){
+if(cz&&zs==='xeiqd'&&zfresh&&parseInt(cz.sell)>500){
+cz.buy=parseInt(cz.sell)-250;
+try{Object.keys(cz.tg.localCities||{}).forEach(function(c){var o=cz.tg.localCities[c];o.buy=o.sell-250;});}catch(e){}
+if(localLive)
 ok=applyUsdData(cz,'ℹ️ المصدر الرئيسي متوقف — أسعار XEIQD (شراء وبيع)');
 }
 }catch(e){}
@@ -2118,7 +2122,7 @@ if(!src||src.sell==='-')src={sell:'-',buy:'-'};
 let sellVal=src.sell!=='-'?formatNumber(src.sell,it.key):'-';
 let buyVal=src.buy!=='-'?formatNumber(src.buy,it.key):'-';
 let currencyName=isEnglish?it.en:it.ar;
-return'<div class="foreign-row"><div class="fx-top-info"><div style="display:flex;align-items:center;gap:10px"><span class="fx-flag-icon">'+it.flag+'</span><span class="fx-name-text">'+currencyName+'</span></div><span class="fx-key-label">'+it.key+'</span></div><div class="fx-prices-grid"><div class="fx-box fx-sell"><div class="fx-label">'+(isEnglish?'Sell':'بيع')+'</div><div class="fx-val">'+sellVal+'</div></div><div class="fx-box fx-buy"><div class="fx-label">'+(isEnglish?'Buy':'شراء')+'</div><div class="fx-val">'+buyVal+'</div></div></div></div>';
+return'<div class="foreign-row"><div class="fx-top-info"><div style="display:flex;align-items:center;gap:10px"><span class="fx-flag-icon">'+it.flag+'</span><span class="fx-name-text">'+currencyName+'</span></div><span class="fx-key-label">'+it.key+'</span></div><div class="fx-prices-grid"><div class="fx-box fx-sell"><div class="fx-label">'+(isEnglish?'Sell':'بيع')+'</div><div class="fx-val'+(sellVal.length>7?' fx-long':'')+'">'+sellVal+'</div></div><div class="fx-box fx-buy"><div class="fx-label">'+(isEnglish?'Buy':'شراء')+'</div><div class="fx-val'+(buyVal.length>7?' fx-long':'')+'">'+buyVal+'</div></div></div></div>';
 }).join('');
 }
 
