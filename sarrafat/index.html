@@ -535,14 +535,9 @@
   }
 
   function loadOfficial() {
-    if (typeof fetch !== "function") return;
-    fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        var v = j && j.rates && j.rates.IQD;
-        if (typeof v === "number" && v > 500) { state.official = v; renderGap(); }
-      })
-      .catch(function () {});
+    /* سعر البنك المركزي الرسمي ثابت (1,320 د.ع/$) — لا يُؤخذ من er-api لأنه سعر سوق لا رسمي */
+    state.official = OFFICIAL_FALLBACK;
+    renderGap();
   }
 
   var USD_WORKERS = [
@@ -563,6 +558,9 @@
     state.usdMkt = sell;
     var now = Date.now();
     var last = usdHist[usdHist.length - 1];
+    /* إذا تغيّر المصدر وطلع فرق كبير (>15%) نصفّر التاريخ القديم */
+    if (last && last.v && Math.abs(sell - last.v) / last.v > 0.15) usdHist = [];
+    last = usdHist[usdHist.length - 1];
     if (!last || now - last.t > 3500 || last.v !== sell) usdHist.push({ t: now, v: sell });
     usdHist = usdHist.slice(-240);
     saveUsdHist();
