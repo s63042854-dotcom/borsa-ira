@@ -530,8 +530,8 @@
     var gap = mkt - off;
     var pct = off ? (gap / off * 100) : 0;
     document.getElementById("gapDiff").textContent =
-      (gap >= 0 ? "+" : "") + gap.toLocaleString("en-US") + " " + d.perUsd + " · " +
-      (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
+      "\u2066" + (gap >= 0 ? "+" : "") + gap.toLocaleString("en-US") + "\u2069 " + d.perUsd + " · " +
+      "\u2066" + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%\u2069";
   }
 
   function loadOfficial() {
@@ -559,7 +559,20 @@
   var usdHist = loadUsdHist();
   function saveUsdHist() { try { localStorage.setItem(HIST_KEY, JSON.stringify(usdHist.slice(-240))); } catch (e) {} }
 
+  function applyUsd(sell) {
+    state.usdMkt = sell;
+    var now = Date.now();
+    var last = usdHist[usdHist.length - 1];
+    if (!last || now - last.t > 3500 || last.v !== sell) usdHist.push({ t: now, v: sell });
+    usdHist = usdHist.slice(-240);
+    saveUsdHist();
+    renderSpark();
+  }
+
   function fetchUsd() {
+    /* سعر السوق: متوسط صيرفات أربيل لفئة 100$ — يتغيّر تلقائياً من البيانات الحية */
+    var localMkt = (window.SarrafatSync && SarrafatSync.marketUsd100) ? SarrafatSync.marketUsd100() : null;
+    if (localMkt && localMkt > 500) { applyUsd(localMkt); return; }
     if (typeof fetch !== "function") return;
     function one(u) {
       return fetch(u, { cache: "no-store" }).then(function (r) {
@@ -571,13 +584,7 @@
       });
     }
     one(USD_WORKERS[0]).catch(function () { return one(USD_WORKERS[1]); }).then(function (sell) {
-      state.usdMkt = sell;
-      var now = Date.now();
-      var last = usdHist[usdHist.length - 1];
-      if (!last || now - last.t > 3500 || last.v !== sell) usdHist.push({ t: now, v: sell });
-      usdHist = usdHist.slice(-240);
-      saveUsdHist();
-      renderSpark();
+      applyUsd(sell);
     }).catch(function () { renderSpark(); });
   }
 

@@ -115,5 +115,19 @@
     if (document.visibilityState === 'visible') pull(true);
   });
 
-  window.SarrafatSync = { pull: pull, push: pushNow, readRemote: readRemote, merge: merge };
+  /* سعر السوق العراقي للدولار (دينار لكل 100$) = متوسط أسعار البيع لفئة 100$ عند الصيرفات */
+  function marketUsd100() {
+    try {
+      var list = readLocal(), sum = 0, n = 0;
+      (list || []).forEach(function (o) {
+        if (!o || o.deleted || o.banned || o.active === false) return;
+        (o.entries || []).forEach(function (e) {
+          if (e && String(e.d) === "100" && Number(e.sell) > 500) { sum += Number(e.sell); n++; }
+        });
+      });
+      return n ? Math.round(sum / n) : null;
+    } catch (e) { return null; }
+  }
+
+  window.SarrafatSync = { pull: pull, push: pushNow, readRemote: readRemote, merge: merge, marketUsd100: marketUsd100 };
 })();

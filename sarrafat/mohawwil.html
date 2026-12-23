@@ -223,6 +223,19 @@
       if (w && w.ok) {
         rates.USD = 1;
         rates.IQD = mid(w.sell, w.buy) / 100;
+        /* سعر السوق من متوسط صيرفات أربيل (فئة 100$) بدل رقم السيرفر القديم */
+        try {
+          var lm = window.SarrafatSync && SarrafatSync.marketUsd100 ? SarrafatSync.marketUsd100() : null;
+          if (!lm) {
+            var lst = JSON.parse(localStorage.getItem("sarrafat_offices_v1") || "[]"), ssum = 0, sc = 0;
+            (lst || []).forEach(function (o) {
+              if (!o || o.deleted || o.banned || o.active === false) return;
+              (o.entries || []).forEach(function (e) { if (e && String(e.d) === "100" && Number(e.sell) > 500) { ssum += Number(e.sell); sc++; } });
+            });
+            if (sc) lm = Math.round(ssum / sc);
+          }
+          if (lm && lm > 500) rates.IQD = lm / 100;
+        } catch (e) {}
         (w.currencies || []).forEach(function (c) {
           if (!c || !BOARD_PER_100[c.name]) return;
           var m = mid(c.sell, c.buy);
