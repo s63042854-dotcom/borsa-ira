@@ -2047,6 +2047,17 @@ ok=true;
 }catch(e){}
 if(!ok){
 try{
+/* مصدر ثانٍ عبر اللقطة السحابية: XEIQD (شراء وبيع حقيقي لكل مدينة، تحدّثها المهمة كل 20 دقيقة) */
+var cz=await fetchUsdCacheFromCloud();
+var zs=cz&&cz.tg&&cz.tg.source;
+var zfresh=cz&&cz.ts&&(Date.now()-cz.ts<45*60*1000);
+if(cz&&zs==='xeiqd'&&zfresh&&parseInt(cz.sell)>500&&localLive){
+ok=applyUsdData(cz,'ℹ️ المصدر الرئيسي متوقف — أسعار XEIQD (شراء وبيع)');
+}
+}catch(e){}
+}
+if(!ok){
+try{
 var alt=await fetchAltSource();
 if(alt&&parseInt(alt.sell)>500){
 var c0=await fetchUsdCacheFromCloud();
