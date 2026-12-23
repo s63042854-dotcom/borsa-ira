@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>إعلان البورصة — 30 ثانية</title>
+<title>إعلان البورصة — ٣٤ ثانية</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -12,70 +12,68 @@
   @media (min-aspect-ratio:9/16){ #frame{height:100dvh;width:calc(100dvh*9/16)} }
   @media (max-aspect-ratio:9/16){ #frame{height:auto;width:100vw;aspect-ratio:9/16} }
 
-  .scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7% 7% 9%;opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;gap:1.6vh;text-align:center}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6% 7% 9%;opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease;gap:1.2vh;text-align:center}
   .scene.on{opacity:1;transform:none}
-  .scene.on .a1{animation:rise .55s .05s both}
-  .scene.on .a2{animation:rise .55s .22s both}
-  .scene.on .a3{animation:rise .55s .42s both}
-  .scene.on .a4{animation:rise .55s .62s both}
-  .scene.on .a5{animation:rise .55s .82s both}
+  .scene.on .a1{animation:rise .5s .04s both}
+  .scene.on .a2{animation:rise .5s .18s both}
+  .scene.on .a3{animation:rise .5s .34s both}
+  .scene.on .a4{animation:rise .5s .5s both}
+  .scene.on .a5{animation:rise .5s .66s both}
   .scene.on .zoom{animation:zoom .8s .1s both}
-  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
   @keyframes zoom{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 
-  .tag{font-size:2.1vh;letter-spacing:.06em;color:#111;background:linear-gradient(180deg,#FFE27A,#E8B900);padding:.7vh 2.4vh;border-radius:99px;font-weight:800}
-  h1{font-size:7.4vh;font-weight:900;line-height:1.12;color:#fff;text-shadow:0 0 26px rgba(255,215,0,.28)}
+  .tag{font-size:2vh;letter-spacing:.05em;color:#111;background:linear-gradient(180deg,#FFE27A,#E8B900);padding:.7vh 2.4vh;border-radius:99px;font-weight:800}
+  h1{font-size:6.6vh;font-weight:900;line-height:1.12;color:#fff;text-shadow:0 0 26px rgba(255,215,0,.28)}
   h1 em{font-style:normal;color:#FFD700}
-  h2{font-size:5.2vh;font-weight:900;color:#fff;line-height:1.15}
-  .ku{direction:rtl;font-size:2.5vh;color:#FFD700;font-weight:700}
-  .muted{color:#9aa0a6;font-size:2.2vh;line-height:1.6}
+  h2{font-size:4.8vh;font-weight:900;color:#fff;line-height:1.15}
+  .ku{display:block;font-size:2.2vh;color:#FFD700;font-weight:700;line-height:1.55;margin-top:.4vh}
+  .muted{color:#9aa0a6;font-size:2vh;line-height:1.6}
+  .muted .ku{color:#d8b73a;font-size:1.85vh}
   .gold{color:#FFD700}
-  .green{color:#00FF88}
 
-  .bigNum{direction:ltr;font-family:"Consolas","Courier New",monospace;font-size:9.6vh;font-weight:900;color:#FFD700;letter-spacing:-.02em;text-shadow:0 0 40px rgba(255,215,0,.35);line-height:1}
-  .unit{font-size:2.4vh;color:#cfcfcf}
-  .updown{font-size:2.4vh;font-weight:800;color:#00FF88}
+  .bigNum{direction:ltr;font-family:"Consolas","Courier New",monospace;font-size:8.6vh;font-weight:900;color:#FFD700;letter-spacing:-.02em;text-shadow:0 0 40px rgba(255,215,0,.35);line-height:1}
+  .unit{font-size:2.1vh;color:#cfcfcf}
 
-  .cities{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh;width:100%;direction:rtl}
-  .city{background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.22);border-radius:2vh;padding:1.4vh 1.6vh;text-align:right}
-  .city .n{font-size:2.2vh;color:#bdbdbd}
-  .city .v{direction:ltr;font-family:"Consolas",monospace;font-size:3.4vh;font-weight:900;color:#fff;text-align:left}
+  .cities{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh;width:100%;direction:rtl}
+  .city{background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.22);border-radius:2vh;padding:1.1vh 1.5vh;text-align:right}
+  .city .n{font-size:2vh;color:#bdbdbd}
+  .city .n b{color:#FFD700;font-weight:700;font-size:1.8vh}
+  .city .v{direction:ltr;font-family:"Consolas",monospace;font-size:3.1vh;font-weight:900;color:#fff;text-align:left}
   .city.best{border-color:rgba(0,255,136,.45)}
   .city.best .v{color:#00FF88}
 
-  .fx{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh;width:100%;direction:ltr}
-  .fx .c{background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.18);border-radius:1.8vh;padding:1.2vh 1vh;text-align:center}
-  .fx .code{font-size:2.1vh;color:#FFD700;font-weight:800;letter-spacing:.04em}
-  .fx .val{font-family:"Consolas",monospace;font-size:2.8vh;color:#fff;font-weight:800}
+  .fx{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vh;width:100%;direction:ltr}
+  .fx .c{background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.18);border-radius:1.8vh;padding:1.1vh 1vh;text-align:center}
+  .fx .code{font-size:2vh;color:#FFD700;font-weight:800;letter-spacing:.04em}
+  .fx .val{font-family:"Consolas",monospace;font-size:2.6vh;color:#fff;font-weight:800}
 
-  .bullets{display:flex;flex-direction:column;gap:1.4vh;width:100%}
-  .b{display:flex;align-items:center;gap:1.6vh;background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.2);border-radius:2vh;padding:1.6vh 2vh;text-align:right}
-  .b .ico{font-size:3.2vh}
-  .b .t{font-size:2.7vh;font-weight:800;color:#fff}
-  .b .s{font-size:2.1vh;color:#a9a9a9}
+  .bullets{display:flex;flex-direction:column;gap:1.1vh;width:100%}
+  .b{display:flex;align-items:center;gap:1.5vh;background:rgba(255,255,255,.045);border:1px solid rgba(255,215,0,.2);border-radius:2vh;padding:1.2vh 1.8vh;text-align:right}
+  .b .ico{font-size:3vh}
+  .b .t{font-size:2.4vh;font-weight:800;color:#fff;line-height:1.3}
+  .b .s{font-size:1.95vh;color:#a9a9a9;line-height:1.45}
+  .b .ku{font-size:1.95vh;margin-top:0}
 
-  .pro{background:linear-gradient(135deg,rgba(0,255,136,.14),rgba(0,0,0,0));border:1px solid rgba(0,255,136,.45);border-radius:2.4vh;padding:2.2vh 3vh;width:100%}
-  .pro .t{font-size:3.2vh;font-weight:900;color:#00FF88}
-  .pro .p{font-size:3.4vh;font-weight:900;color:#fff;direction:rtl}
+  .pro{background:linear-gradient(135deg,rgba(0,255,136,.14),rgba(0,0,0,0));border:1px solid rgba(0,255,136,.45);border-radius:2.4vh;padding:1.8vh 2.6vh;width:100%}
+  .pro .t{font-size:2.8vh;font-weight:900;color:#00FF88}
+  .pro .p{font-size:2.9vh;font-weight:900;color:#fff}
   .pro .p span{color:#00FF88}
+  .pro .ku{font-size:1.9vh;color:#a9a9a9;margin-top:.3vh}
 
   .brand{display:flex;align-items:center;gap:1.4vh}
-  .mark{width:9vh;height:9vh;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFE27A,#E8B900 60%,#7a5c00);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:4vh;color:#111;box-shadow:0 0 40px rgba(255,215,0,.35)}
-  .bname{font-size:3.2vh;font-weight:900;color:#fff;line-height:1.2}
-  .bname small{display:block;font-size:2vh;color:#FFD700;font-weight:700}
+  .mark{width:8.5vh;height:8.5vh;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFE27A,#E8B900 60%,#7a5c00);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:4vh;color:#111;box-shadow:0 0 40px rgba(255,215,0,.35)}
+  .bname{font-size:3vh;font-weight:900;color:#fff;line-height:1.25}
 
-  .play{display:inline-flex;align-items:center;gap:1.2vh;background:#0b0b0b;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1.4vh 3vh}
+  .play{display:inline-flex;align-items:center;gap:1.2vh;background:#0b0b0b;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1.2vh 2.8vh}
   .play .tri{width:0;height:0;border-top:1.2vh solid transparent;border-bottom:1.2vh solid transparent;border-right:1.9vh solid #00FF88}
-  .play span{font-size:2.4vh;color:#fff;font-weight:800}
-
-  #hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(0,0,0,.72);color:#fff;font-size:3vh;font-weight:800;z-index:20;backdrop-filter:blur(2px)}
-  #hint small{font-size:2vh;color:#FFD700;font-weight:700}
-  #hint.hide{display:none}
+  .play span{font-size:2.3vh;color:#fff;font-weight:800}
+  .play .ku{font-size:1.75vh;margin:0;margin-right:1vh}
 
   #bar{position:absolute;left:0;right:0;bottom:0;height:.8vh;background:rgba(255,255,255,.08);z-index:15}
   #barFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#E8B900,#FFE27A)}
-  #tick{position:absolute;top:2.2vh;left:2.2vh;z-index:15;font-size:2vh;color:#FFD700;font-weight:800;opacity:.85}
-  .fadeup{position:absolute;left:0;right:0;bottom:3.4vh;text-align:center;font-size:1.85vh;color:#777;z-index:14;padding:0 8%}
+  #tick{position:absolute;top:2.2vh;left:2.2vh;z-index:15;font-size:2vh;color:#FFD700;font-weight:800;opacity:.85;direction:ltr}
+  .fadeup{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font-size:1.7vh;color:#777;z-index:14;padding:0 8%;line-height:1.5}
 </style>
 </head>
 <body>
@@ -85,72 +83,67 @@
 
     <!-- 1 -->
     <section class="scene" data-s="0" data-e="4.2">
-      <div class="tag a1">الأسعار المحلية</div>
-      <h1 class="a2">أسعار <em>الدولار</em><br>لحظة بلحظة</h1>
-      <div class="ku a3">نرخی دۆلار بە زیندەوەری</div>
-      <div class="muted a4">بغداد · أربيل · البصرة · الموصل · كركوك · السليمانية</div>
-      <div class="muted a5">وكل محافظات العراق</div>
+      <div class="tag a1">الأسعار المحلية · نرخە ناوخۆییەکان</div>
+      <h1 class="a2">أسعار <em>الدولار</em> لحظة بلحظة<span class="ku">نرخی دۆلار بە ساتی زیندەوەری</span></h1>
+      <div class="muted a4">بغداد · أربيل · البصرة · الموصل · كركوك · السليمانية
+        <span class="ku">هەموو پارێزگاکانی عێراق</span></div>
     </section>
 
     <!-- 2 -->
-    <section class="scene" data-s="4.0" data-e="9.6">
-      <div class="tag a1">سعر الدولار اليوم</div>
-      <h2 class="a2">١٠٠ دولار =</h2>
+    <section class="scene" data-s="4.2" data-e="10.2">
+      <div class="tag a1">سعر الدولار اليوم · نرخی دۆلار ئەمڕۆ</div>
+      <h2 class="a2">١٠٠ دولار = <span style="color:#FFD700">·</span> ١٠٠ دۆلار =</h2>
       <div class="bigNum zoom" id="bigSell">168,375</div>
-      <div class="unit a3">دينار عراقي · شراء <span id="bigBuy">168,200</span></div>
-      <div class="updown a3" id="chg" style="color:#a9a9a9">— يتحدّث تلقائياً —</div>
+      <div class="unit a3">دينار عراقي · شراء <span id="bigBuy">168,200</span>
+        <span class="ku">دیناری عێراقی · کڕین</span></div>
       <div class="cities a4" id="cityGrid"></div>
-      <div class="ku a5">نرخی دۆلاری ئەمڕۆ</div>
+      <div class="muted a5">يتحدّث تلقائياً<span class="ku">خۆکارانە نوێ دەبێتەوە</span></div>
     </section>
 
     <!-- 3 -->
-    <section class="scene" data-s="9.6" data-e="14.4">
-      <div class="tag a1">العملات الأجنبية</div>
-      <h2 class="a2">١٥ عملة <em style="color:#FFD700;font-style:normal">عالمية</em></h2>
+    <section class="scene" data-s="10.2" data-e="15.2">
+      <div class="tag a1">العملات الأجنبية · دراوە بیانییەکان</div>
+      <h2 class="a2">١٥ عملة عالمية<span class="ku">١٥ دراوەری جیهانی</span></h2>
       <div class="fx a3" id="fxGrid"></div>
-      <div class="ku a4">١٥ دراوەری جیهانی</div>
-      <div class="muted a5">بيانات مباشرة من الأسواق العالمية</div>
+      <div class="muted a5">بيانات مباشرة من الأسواق العالمية<span class="ku">ڕاستەوخۆ لە بازاڕە جیهانییەکان</span></div>
     </section>
 
     <!-- 4 -->
-    <section class="scene" data-s="14.4" data-e="21.8">
-      <div class="tag a1">لأصحاب الصيرفات · سەرافەکان</div>
-      <h2 class="a1">سعرك <em style="color:#FFD700;font-style:normal">بيدك</em></h2>
-      <div class="ku a2">نرخەکەت بە دەستی خۆت دیاری دەکەیت</div>
+    <section class="scene" data-s="15.2" data-e="22.4">
+      <div class="tag a1">لأصحاب الصيرفات · بۆ خاوەن سەرافەکان</div>
+      <h2 class="a2">سعرك <em style="color:#FFD700;font-style:normal">بيدك</em><span class="ku">نرخەکەت بە دەستی خۆت</span></h2>
       <div class="bullets a3">
-        <div class="b"><div class="ico">✍️</div><div><div class="t">أنت تحدد سعرك</div><div class="s">تكتبه بنفسك لكل فئة — بدون تدخّل</div></div></div>
-        <div class="b"><div class="ico">📱</div><div><div class="t">تنشره على التطبيق</div><div class="s">ويشوفه كل العراق</div></div></div>
-        <div class="b"><div class="ico">🤝</div><div><div class="t">بيع وشراء مباشر</div><div class="s">بدون وسيط · بدون عمولة</div></div></div>
-        <div class="b"><div class="ico">🌍</div><div><div class="t">يراه العالم</div><div class="s">عربي · کوردی · English</div></div></div>
+        <div class="b"><div class="ico">✍️</div><div><div class="t">أنت تحدد سعرك</div><div class="s">تكتبه بنفسك لكل فئة<span class="ku">خۆت بۆ هەموو پۆلێک دەینووسیت</span></div></div></div>
+        <div class="b"><div class="ico">📱</div><div><div class="t">تنشره على التطبيق</div><div class="s">ويشوفه كل العراق<span class="ku">هەموو عێراق دەبینێت</span></div></div></div>
+        <div class="b"><div class="ico">🤝</div><div><div class="t">بيع وشراء مباشر</div><div class="s">بدون وسيط · بدون عمولة<span class="ku">بێ ناوەند · بێ کۆمسیۆن</span></div></div></div>
+        <div class="b"><div class="ico">🌍</div><div><div class="t">يراه العالم</div><div class="s">عربي · کوردی · English<span class="ku">عەرەبی · کوردی · English</span></div></div></div>
       </div>
-      <div class="muted a4">الزبون يشوف سعرك قبل ما يجيك</div>
     </section>
 
     <!-- 5 -->
-    <section class="scene" data-s="21.8" data-e="28.0">
-      <div class="brand a1"><div class="mark">ب</div><div class="bname">البورصة<small>العراقية العالمية</small></div></div>
-      <h2 class="a2">كل الأسعار <span class="gold">بمكان واحد</span></h2>
+    <section class="scene" data-s="22.4" data-e="28.6">
+      <div class="brand a1"><div class="mark">ب</div><div class="bname">البورصة<div class="ku" style="font-size:1.9vh">بورسەی عێراقی جیهانی</div></div></div>
+      <h2 class="a2">كل الأسعار بمكان واحد<span class="ku">هەموو نرخەکان لە یەک شوێندا</span></h2>
       <div class="pro a3">
         <div class="t">PRO</div>
         <div class="p">10$ <span>شهرياً</span> · 100$ <span>سنوياً</span></div>
-        <div class="muted" style="font-size:1.9vh">بدون إعلانات · تنبيهات · بيانات أوسع</div>
+        <div class="ku">١٠$ مانگانە · ١٠٠$ ساڵانە</div>
       </div>
-      <div class="muted a4" style="font-size:2.1vh">حاسبة تحويل · أسعار الذهب · ١٥ عملة عالمية · أسعار المحافظات</div>
-      <div class="play a5"><div class="tri"></div><span>على Google Play</span></div>
+      <div class="muted a4">حاسبة تحويل · أسعار الذهب · ١٥ عملة<span class="ku">حاسبەی گۆڕین · نرخی زێڕ · ١٥ دراوە</span></div>
+      <div class="play a5"><div class="tri"></div><span>على Google Play</span><span class="ku">لە Google Play دا</span></div>
     </section>
 
     <!-- 6 -->
-    <section class="scene" data-s="28.0" data-e="34">
-      <div class="tag a1">حمّل الآن</div>
-      <h1 class="zoom">البورصة<br><em>العراقية العالمية</em></h1>
-      <div class="ku a3">ئێستا دابەزێنە</div>
-      <div class="play a4"><div class="tri"></div><span>Google Play</span></div>
-      <div class="muted a5">أسعار الدولار · العملات · الذهب · الصيرفات</div>
+    <section class="scene" data-s="28.6" data-e="34">
+      <div class="tag a1">حمّل الآن · ئێستا دابەزێنە</div>
+      <h1 class="zoom">البورصة<br><em>العراقية العالمية</em><span class="ku">بورسەی عێراقی جیهانی</span></h1>
+      <div class="muted a4">أسعار الدولار · العملات · الذهب · الصيرفات
+        <span class="ku">نرخی دۆلار · دراوەکان · زێڕ · سەرافەکان</span></div>
+      <div class="play a5"><div class="tri"></div><span>Google Play</span></div>
     </section>
 
-    <div class="fadeup">الأسعار للعرض فقط — ولا تُعتبر توصية استثمارية</div>
+    <div class="fadeup">الأسعار للعرض فقط — ولا تُعتبر توصية استثمارية<br>نرخەکان تەنها بۆ پیشاندانن</div>
     <div id="bar"><i id="barFill"></i></div>
-    <div id="hint">اضغط للبدء<small>٣٤ ثانية · تُعاد تلقائياً</small></div>
   </div>
 </div>
 
@@ -161,20 +154,15 @@
     "https://wild-grass-e270borsa-iraq-proxy-backup.s63042854.workers.dev/rates"
   ];
   var CITY_KEYS = [
-    ["baghdad", "بغداد"], ["erbil", "أربيل"], ["basra", "البصرة"],
-    ["sulaymaniyah", "السليمانية"], ["kirkuk", "كركوك"], ["najaf", "النجف"]
+    ["baghdad", "بغداد", "بەغدا"], ["erbil", "أربيل", "هەولێر"], ["basra", "البصرة", "بەسرە"],
+    ["sulaymaniyah", "السليمانية", "سلێمانی"], ["kirkuk", "كركوك", "کەرکووک"], ["najaf", "النجف", "نەجەف"]
   ];
   var FX_KEYS = ["EUR", "GBP", "TRY", "AED", "SAR", "KWD", "QAR", "JOD", "CAD", "AUD", "CHF", "IRR", "SEK", "NOK", "DKK"];
   var TOTAL = 34;
   var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
-  var hint = document.getElementById("hint");
   var barFill = document.getElementById("barFill");
 
   function fmt(n) { return Number(n).toLocaleString("en-US"); }
-  function pick() {
-    var list = window.SarrafatOffices || null;
-    return list;
-  }
 
   function paint(d) {
     if (!d) return;
@@ -184,14 +172,14 @@
     }
     var lc = (d.tg && d.tg.localCities) || {};
     var grid = document.getElementById("cityGrid");
-    var rows = CITY_KEYS.map(function (k) { var c = lc[k[0]]; return c ? { n: k[1], v: c.sell } : null; })
+    var rows = CITY_KEYS.map(function (k) { var c = lc[k[0]]; return c ? { n: k[1], k: k[2], v: c.sell } : null; })
       .filter(Boolean).slice(0, 6);
-    if (!rows.length && d.sell) rows = [{ n: "بغداد", v: d.sell }];
+    if (!rows.length && d.sell) rows = [{ n: "بغداد", k: "بەغدا", v: d.sell }];
     if (rows.length) {
       var min = Math.min.apply(null, rows.map(function (r) { return r.v; }));
       grid.innerHTML = rows.map(function (r) {
         return '<div class="city' + (r.v === min ? " best" : "") + '"><div class="n">' + r.n +
-          '</div><div class="v">' + fmt(r.v) + '</div></div>';
+          ' <b>' + r.k + '</b></div><div class="v">' + fmt(r.v) + '</div></div>';
       }).join("");
     }
     var cur = d.currencies || [];
@@ -226,10 +214,9 @@
   load();
   setInterval(load, 30000);
 
-  /* timeline */
-  var t0 = null, running = false, paused = false, pausedAt = 0;
+  /* timeline — يبدأ لحاله بدون أي ضغطة ويشتغل بلوب */
+  var t0 = null, paused = false, pausedAt = 0;
   function tick(now) {
-    if (!running) return;
     if (paused) { pausedAt = now; requestAnimationFrame(tick); return; }
     if (!t0) t0 = now;
     var t = ((now - t0) / 1000) % TOTAL;
@@ -241,20 +228,10 @@
     barFill.style.width = (t / TOTAL * 100).toFixed(2) + "%";
     requestAnimationFrame(tick);
   }
-  function start() {
-    if (running) return;
-    running = true; t0 = null;
-    hint.classList.add("hide");
-    requestAnimationFrame(tick);
-  }
-  hint.addEventListener("click", start);
-  document.addEventListener("click", function (e) {
-    if (e.target === hint) return;
-    if (!running) start();
-  });
+  requestAnimationFrame(tick);
   document.addEventListener("keydown", function (e) {
-    if (e.code === "Space") { e.preventDefault(); if (!running) { start(); return; } paused = !paused; }
-    if (e.key === "r" || e.key === "R") { running = true; t0 = null; paused = false; hint.classList.add("hide"); }
+    if (e.code === "Space") { e.preventDefault(); paused = !paused; }
+    if (e.key === "r" || e.key === "R") { t0 = null; paused = false; }
   });
 })();
 </script>
