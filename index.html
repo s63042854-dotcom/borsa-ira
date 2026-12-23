@@ -1960,40 +1960,60 @@ function initCandles(){
 refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);
 }
 
-async function fetchAllData(){
-if(!localLive&&!foreignLive)return;
-try{
-let response=await fetch(MAIN_SERVER_CF.url).catch(()=>fetch(MAIN_SERVER_CF.backupUrl));
-let data=await response.json();
-if(data&&data.ok){
-var _ns=parseInt(data.sell),_nb=parseInt(data.buy);
-var _good=isFinite(_ns)&&_ns>500&&isFinite(_nb)&&_nb>500;
-if(!_good){
-if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر معروف';
-if(localLive){renderLocal();}
-} else try{localStorage.setItem('borsa_last_usd',JSON.stringify({sell:_ns,buy:_nb,at:Date.now()}));}catch(e){}
-if(localLive&&_good){
-st.prevSell=st.sell;
-st.sell=_ns;
-st.buy=_nb;
+function usdCacheRef(){try{return db.doc('devices/usd_rates_cache');}catch(e){return null;}}
+var _lastUsdSave=0;
+function applyUsdData(data,note){
+var ns=parseInt(data.sell),nb=parseInt(data.buy);
+if(!(isFinite(ns)&&ns>500&&isFinite(nb)&&nb>500))return false;
+st.prevSell=st.sell;st.sell=ns;st.buy=nb;
 st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
 st.lastUpdate=new Date().toLocaleTimeString('en-US');
 recordRealPrice(st.sell);
-refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);
+try{refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);}catch(e){}
 if(st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);
-renderLocal();
-updateMiniTimes();
-}
-if(foreignLive&&data.currencies){
+renderLocal();updateMiniTimes();
+if(foreignLive&&data.currencies&&data.currencies.length){
 FX_CURRENCIES.forEach(fx=>{
 let found=data.currencies.find(c=>c.name.toUpperCase().includes(fx.key));
 foreignMap[fx.key]=found?{sell:found.sell,buy:found.buy}:{sell:'-',buy:'-'};
 });
 renderForeign();
 }
+try{localStorage.setItem('borsa_last_usd',JSON.stringify({sell:ns,buy:nb,at:Date.now()}));}catch(e){}
+if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=note||'';
+return true;
+}
+async function fetchUsdCacheFromCloud(){
+try{var r=usdCacheRef();if(!r)return null;var d=await r.get();if(d.exists){var j=JSON.parse(d.data().data||'{}');if(j&&Number(j.sell)>500)return j;}}catch(e){}
+return null;
+}
+function saveUsdCache(data){
+try{var r=usdCacheRef();if(!r)return;var now=Date.now();if(now-_lastUsdSave<120000)return;_lastUsdSave=now;
+r.set({data:JSON.stringify({sell:data.sell,buy:data.buy,currencies:data.currencies||[],tg:data.tg||{},ts:now}),appKey:APP_SECRET,updatedAt:now});}catch(e){}
+}
+async function fetchAllData(){
+if(!localLive&&!foreignLive)return;
+var holdMsg='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر محفوظ';
+try{
+let response=await fetch(MAIN_SERVER_CF.url).catch(()=>fetch(MAIN_SERVER_CF.backupUrl));
+let data=await response.json();
+if(data&&data.ok&&parseInt(data.sell)>500){
+saveUsdCache(data);
+if(localLive)applyUsdData(data,'');
+} else {
+if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=holdMsg;
+if(localLive){
+var c=await fetchUsdCacheFromCloud();
+if(!(c&&applyUsdData(c,holdMsg)))renderLocal();
+}
 }
 }catch(e){
 if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ بيانات مخزنة';
+if(localLive){
+var c2=await fetchUsdCacheFromCloud();
+if(c2)applyUsdData(c2,'⚠️ تعذّر الاتصال — نعرض آخر سعر محفوظ');
+else renderLocal();
+}
 }
 }
 
