@@ -424,7 +424,7 @@ let chartIndex=0,chartUpdateInterval=null;
 let clickCount=0,clickTimer=null;
 let candleData=[],volumeData=[],lastPrice=153000;
 let foreignMap={},foreignManual={};
-let st={buy:153000,sell:153000,prevSell:153000,trend:'same',lastUpdate:'-'};
+let st={buy:0,sell:0,prevSell:0,trend:'same',lastUpdate:'-'};
 try{var _cu=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');if(_cu&&_cu.sell>500&&_cu.buy>500){st.sell=st.buy=st.prevSell=_cu.sell;st.buy=_cu.buy;}}catch(e){}
 
 const ZAIN_DEFAULT='+9647501700795';
@@ -883,14 +883,14 @@ document.getElementById('normalResult').innerText=result;
 
 function doBSCalc(){
 let val=parseFloat(document.getElementById('usd-in').value)||0;
-document.getElementById('res-s').innerText=Math.round((val*st.sell)/100).toLocaleString("en-US");
-document.getElementById('res-b').innerText=Math.round((val*st.buy)/100).toLocaleString("en-US");
+document.getElementById('res-s').innerText=st.sell?Math.round((val*st.sell)/100).toLocaleString("en-US"):'—';
+document.getElementById('res-b').innerText=st.buy?Math.round((val*st.buy)/100).toLocaleString("en-US"):'—';
 }
 
 function doRevBSCalc(){
 let val=parseFloat(document.getElementById('iqd-in').value)||0;
-document.getElementById('res-usd-s').innerText=(val/(st.sell/100)).toFixed(2);
-document.getElementById('res-usd-b').innerText=(val/(st.buy/100)).toFixed(2);
+document.getElementById('res-usd-s').innerText=st.sell?(val/(st.sell/100)).toFixed(2):'—';
+document.getElementById('res-usd-b').innerText=st.buy?(val/(st.buy/100)).toFixed(2):'—';
 }
 
 function doUserBSCalc(){
@@ -1960,60 +1960,79 @@ function initCandles(){
 refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);
 }
 
-function usdCacheRef(){try{return db.doc('devices/usd_rates_cache');}catch(e){return null;}}
+var USD_CACHE_URL="https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/devices/usd_rates_cache?key="+atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
 var _lastUsdSave=0;
+function parseUsdCacheDoc(j){
+try{
+var str=j&&j.fields&&j.fields.data&&j.fields.data.stringValue;
+var d=str?JSON.parse(str):null;
+return (d&&Number(d.sell)>500)?d:null;
+}catch(e){return null;}
+}
+function fetchUsdCacheFromCloud(){
+return fetch(USD_CACHE_URL,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(parseUsdCacheDoc).catch(function(){return null;});
+}
+function readLocalUsd(){try{var j=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');return (j&&Number(j.sell)>500)?j:null;}catch(e){return null;}}
+function saveUsdCache(data){
+try{
+var now=Date.now();if(now-_lastUsdSave<120000)return;_lastUsdSave=now;
+var body=JSON.stringify({fields:{
+data:{stringValue:JSON.stringify({sell:parseInt(data.sell),buy:parseInt(data.buy),currencies:data.currencies||[],tg:data.tg||{},ts:now})},
+appKey:{stringValue:APP_SECRET},
+updatedAt:{integerValue:String(now)}
+}});
+fetch(USD_CACHE_URL,{method:"PATCH",headers:{"Content-Type":"application/json"},body:body}).catch(function(){});
+}catch(e){}
+}
 function applyUsdData(data,note){
 var ns=parseInt(data.sell),nb=parseInt(data.buy);
 if(!(isFinite(ns)&&ns>500&&isFinite(nb)&&nb>500))return false;
 st.prevSell=st.sell;st.sell=ns;st.buy=nb;
 st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
 st.lastUpdate=new Date().toLocaleTimeString('en-US');
-recordRealPrice(st.sell);
+try{recordRealPrice(st.sell);}catch(e){}
 try{refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);}catch(e){}
-if(st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);
-renderLocal();updateMiniTimes();
+try{if(st.prevSell&&st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);}catch(e){}
+try{renderLocal();updateMiniTimes();}catch(e){}
 if(foreignLive&&data.currencies&&data.currencies.length){
+try{
 FX_CURRENCIES.forEach(fx=>{
 let found=data.currencies.find(c=>c.name.toUpperCase().includes(fx.key));
 foreignMap[fx.key]=found?{sell:found.sell,buy:found.buy}:{sell:'-',buy:'-'};
 });
 renderForeign();
+}catch(e){}
 }
 try{localStorage.setItem('borsa_last_usd',JSON.stringify({sell:ns,buy:nb,at:Date.now()}));}catch(e){}
-if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=note||'';
+try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=note||'';}catch(e){}
 return true;
-}
-async function fetchUsdCacheFromCloud(){
-try{var r=usdCacheRef();if(!r)return null;var d=await r.get();if(d.exists){var j=JSON.parse(d.data().data||'{}');if(j&&Number(j.sell)>500)return j;}}catch(e){}
-return null;
-}
-function saveUsdCache(data){
-try{var r=usdCacheRef();if(!r)return;var now=Date.now();if(now-_lastUsdSave<120000)return;_lastUsdSave=now;
-r.set({data:JSON.stringify({sell:data.sell,buy:data.buy,currencies:data.currencies||[],tg:data.tg||{},ts:now}),appKey:APP_SECRET,updatedAt:now});}catch(e){}
 }
 async function fetchAllData(){
 if(!localLive&&!foreignLive)return;
 var holdMsg='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر محفوظ';
 try{
-let response=await fetch(MAIN_SERVER_CF.url).catch(()=>fetch(MAIN_SERVER_CF.backupUrl));
-let data=await response.json();
+var response=null;
+try{response=await fetch(MAIN_SERVER_CF.url);}catch(e){}
+if(!response||!response.ok){try{response=await fetch(MAIN_SERVER_CF.backupUrl);}catch(e){}}
+var data=response&&response.ok?await response.json():null;
 if(data&&data.ok&&parseInt(data.sell)>500){
 saveUsdCache(data);
 if(localLive)applyUsdData(data,'');
 } else {
-if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=holdMsg;
-if(localLive){
-var c=await fetchUsdCacheFromCloud();
-if(!(c&&applyUsdData(c,holdMsg)))renderLocal();
+var c=null;
+try{c=await fetchUsdCacheFromCloud();}catch(e){}
+if(!(c&&localLive&&applyUsdData(c,holdMsg))){
+var loc=readLocalUsd();
+if(!(loc&&localLive&&applyUsdData(loc,holdMsg))){
+try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=holdMsg;}catch(e){}
+try{renderLocal();}catch(e){}
+}
 }
 }
 }catch(e){
-if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ بيانات مخزنة';
-if(localLive){
-var c2=await fetchUsdCacheFromCloud();
-if(c2)applyUsdData(c2,'⚠️ تعذّر الاتصال — نعرض آخر سعر محفوظ');
-else renderLocal();
-}
+try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ تعذّر جلب الأسعار';}catch(e){}
+var c2=readLocalUsd();
+if(c2)applyUsdData(c2,holdMsg);else {try{renderLocal();}catch(e){}}
 }
 }
 
@@ -2033,12 +2052,12 @@ const grid=document.getElementById('ratesGrid');
 if(!grid)return;
 grid.innerHTML=cities.map(c=>{
 let off=cityOffsets[c.name]||0;
-let s=st.sell+off;
-let b=st.buy+off;
+let s=st.sell?st.sell+off:0;
+let b=st.buy?st.buy+off:0;
 let tc=st.trend==='up'?'trend-up':(st.trend==='down'?'trend-down':'trend-same');
 let arrow=st.trend==='up'?'⬆':(st.trend==='down'?'⬇':'➡');
 let displayName=isEnglish?c.nameEn:c.nameAr;
-return'<div class="glass-card"><div class="city-label">'+(c.flag==='kurd'?'<div class="kurd-flag"></div>':'🇮🇶')+' '+displayName+'</div><div class="p-sell">'+Math.round(s).toLocaleString("en-US")+'<span class="trend-indicator '+tc+'">'+arrow+'</span></div><div class="p-buy">'+(isEnglish?'Buy':'شراء')+': '+Math.round(b).toLocaleString("en-US")+'</div></div>';
+return'<div class="glass-card"><div class="city-label">'+(c.flag==='kurd'?'<div class="kurd-flag"></div>':'🇮🇶')+' '+displayName+'</div><div class="p-sell">'+(st.sell?Math.round(s).toLocaleString("en-US"):'—')+'<span class="trend-indicator '+tc+'">'+arrow+'</span></div><div class="p-buy">'+(isEnglish?'Buy':'شراء')+': '+(st.buy?Math.round(b).toLocaleString("en-US"):'—')+'</div></div>';
 }).join('');
 }
 
@@ -2067,8 +2086,6 @@ initCountrySelector();
 
 renderLocal();
 renderForeign();
-fetchAllData();
-setInterval(fetchAllData,60000);
 initCandles();
 initCrosshair();
 setTimeout(function(){updateChartWithRealPrices()},2000);
@@ -2083,6 +2100,8 @@ syncDeviceState();
 let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
 if(zainNum)document.getElementById('zainCashNumber').textContent=zainNum;
 };
+try{fetchAllData();setInterval(fetchAllData,60000);}catch(e){}
+
 function fitHeader(){try{var b=document.getElementById('bannerText');if(!b)return;var h=b.offsetHeight||0;var w=document.querySelector('.wrapper');if(w)w.style.marginTop=(h+6)+'px';var t=document.getElementById('miniTopTime');if(t)t.style.top=(h+6)+'px';}catch(e){}}
 window.addEventListener('resize',fitHeader);
 window.addEventListener('orientationchange',function(){setTimeout(fitHeader,150)});
