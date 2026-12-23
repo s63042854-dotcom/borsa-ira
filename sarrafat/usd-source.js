@@ -14,7 +14,7 @@
       return r.json();
     });
   }
-  function valid(j) { return j && j.ok && Number(j.sell) > 500; }
+  function valid(j) { if (j && j.ok && Number(j.sell) > 500) return j; throw new Error("invalid"); }
 
   function fromWorkers(i) {
     if (i >= WORKERS.length) return Promise.reject();
