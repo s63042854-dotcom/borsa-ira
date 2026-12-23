@@ -93,7 +93,7 @@
     </section>
 
     <!-- 2 -->
-    <section class="scene" data-s="4.2" data-e="10.2">
+    <section class="scene" data-s="4.0" data-e="9.6">
       <div class="tag a1">سعر الدولار اليوم</div>
       <h2 class="a2">١٠٠ دولار =</h2>
       <div class="bigNum zoom" id="bigSell">168,375</div>
@@ -104,7 +104,7 @@
     </section>
 
     <!-- 3 -->
-    <section class="scene" data-s="10.2" data-e="15.2">
+    <section class="scene" data-s="9.6" data-e="14.4">
       <div class="tag a1">العملات الأجنبية</div>
       <h2 class="a2">١٥ عملة <em style="color:#FFD700;font-style:normal">عالمية</em></h2>
       <div class="fx a3" id="fxGrid"></div>
@@ -113,20 +113,21 @@
     </section>
 
     <!-- 4 -->
-    <section class="scene" data-s="15.2" data-e="21.4">
-      <div class="tag a1">لأصحاب الصيرفات</div>
-      <h2 class="a2">عندك صيرفة؟</h2>
-      <div class="ku a2">سەرافەکەت هەیە؟</div>
+    <section class="scene" data-s="14.4" data-e="21.8">
+      <div class="tag a1">لأصحاب الصيرفات · سەرافەکان</div>
+      <h2 class="a1">سعرك <em style="color:#FFD700;font-style:normal">بيدك</em></h2>
+      <div class="ku a2">نرخەکەت بە دەستی خۆت دیاری دەکەیت</div>
       <div class="bullets a3">
-        <div class="b"><div class="ico">📝</div><div><div class="t">أضف صيرفتك وحدّث أسعارك</div><div class="s">بكل الفئات: ١٠٠$ · ٥٠$ · ٢٥$</div></div></div>
-        <div class="b"><div class="ico">🌍</div><div><div class="t">٣ لغات: عربي · کوردی · English</div><div class="s">يوصل لكل العراق</div></div></div>
-        <div class="b"><div class="ico">🧮</div><div><div class="t">حاسبة تحويل + أسعار الذهب</div><div class="s">أدوات جاهزة لكل زبون</div></div></div>
+        <div class="b"><div class="ico">✍️</div><div><div class="t">أنت تحدد سعرك</div><div class="s">تكتبه بنفسك لكل فئة — بدون تدخّل</div></div></div>
+        <div class="b"><div class="ico">📱</div><div><div class="t">تنشره على التطبيق</div><div class="s">ويشوفه كل العراق</div></div></div>
+        <div class="b"><div class="ico">🤝</div><div><div class="t">بيع وشراء مباشر</div><div class="s">بدون وسيط · بدون عمولة</div></div></div>
+        <div class="b"><div class="ico">🌍</div><div><div class="t">يراه العالم</div><div class="s">عربي · کوردی · English</div></div></div>
       </div>
-      <div class="muted a5">زبائن يشوفون سعرك قبل ما يجونك</div>
+      <div class="muted a4">الزبون يشوف سعرك قبل ما يجيك</div>
     </section>
 
     <!-- 5 -->
-    <section class="scene" data-s="21.4" data-e="26.2">
+    <section class="scene" data-s="21.8" data-e="28.0">
       <div class="brand a1"><div class="mark">ب</div><div class="bname">البورصة<small>العراقية العالمية</small></div></div>
       <h2 class="a2">كل الأسعار <span class="gold">بمكان واحد</span></h2>
       <div class="pro a3">
@@ -134,12 +135,12 @@
         <div class="p">10$ <span>شهرياً</span> · 100$ <span>سنوياً</span></div>
         <div class="muted" style="font-size:1.9vh">بدون إعلانات · تنبيهات · بيانات أوسع</div>
       </div>
-      <div class="play a4"><div class="tri"></div><span>على Google Play</span></div>
-      <div class="ku a5">لە Google Play دا</div>
+      <div class="muted a4" style="font-size:2.1vh">حاسبة تحويل · أسعار الذهب · ١٥ عملة عالمية · أسعار المحافظات</div>
+      <div class="play a5"><div class="tri"></div><span>على Google Play</span></div>
     </section>
 
     <!-- 6 -->
-    <section class="scene" data-s="26.2" data-e="30">
+    <section class="scene" data-s="28.0" data-e="34">
       <div class="tag a1">حمّل الآن</div>
       <h1 class="zoom">البورصة<br><em>العراقية العالمية</em></h1>
       <div class="ku a3">ئێستا دابەزێنە</div>
@@ -149,7 +150,7 @@
 
     <div class="fadeup">الأسعار للعرض فقط — ولا تُعتبر توصية استثمارية</div>
     <div id="bar"><i id="barFill"></i></div>
-    <div id="hint">اضغط للبدء<small>٣٠ ثانية · تُعاد تلقائياً</small></div>
+    <div id="hint">اضغط للبدء<small>٣٤ ثانية · تُعاد تلقائياً</small></div>
   </div>
 </div>
 
@@ -164,7 +165,7 @@
     ["sulaymaniyah", "السليمانية"], ["kirkuk", "كركوك"], ["najaf", "النجف"]
   ];
   var FX_KEYS = ["EUR", "GBP", "TRY", "AED", "SAR", "KWD", "QAR", "JOD", "CAD", "AUD", "CHF", "IRR", "SEK", "NOK", "DKK"];
-  var TOTAL = 30;
+  var TOTAL = 34;
   var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
   var hint = document.getElementById("hint");
   var barFill = document.getElementById("barFill");
