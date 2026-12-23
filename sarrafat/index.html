@@ -53,7 +53,8 @@
   .den .s { font-size:23px; font-weight:900; color:#f4efe2; line-height:1.25; letter-spacing:.2px; font-variant-numeric:tabular-nums; }
   .foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .upd { font-size:10px; color:#7d745f; }
-  .wa { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; text-decoration:none; }
+  .wa { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; text-decoration:none; border:0; }
+  .wa.off { opacity:.4; cursor:default; }
   .empty { border:1px dashed rgba(212,175,55,.3); border-radius:16px; padding:22px; text-align:center; font-size:12px; color:var(--muted); }
   .joinNote { border:1px dashed rgba(212,175,55,.45); border-radius:16px; padding:16px 14px; margin:12px 0; text-align:center; font-size:13px; line-height:1.9; color:#f3d67a; background:rgba(212,175,55,.07); }
   .payBox { border:1px solid rgba(212,175,55,.35); border-radius:14px; background:rgba(212,175,55,.05); padding:12px; margin:10px 0 14px; }
@@ -401,6 +402,10 @@
     var p = String(phone || "").replace(/\D/g, "");
     if (p.length < 10 || p.length > 15) return "";
     if (/^964750000000\d$/.test(p)) return ""; // demo placeholder — never link
+    var nat = p.replace(/^964/, "").replace(/^0+/, "");
+    /* أرقام وهمية/تجريبية: 7701234567 أو أرقام متسلسلة/مكررة — لا رابط واتساب */
+    if (/^7701234567$/.test(nat)) return "";
+    if (/^(\d)\1{6,}$/.test(nat) || /01234567|12345678|98765432/.test(nat)) return "";
     return p;
   }
   function toIntlWa(v) {
@@ -782,7 +787,8 @@
         '</div><div class="area">' + esc(o.area[state.lang]) + "</div>" + dens +
         '<div class="foot"><div class="upd">' + esc(d.last) + " " + esc(ago(o.updatedAt)) + "</div>" +
         '<button type="button" class="rep" data-report="' + esc(o.id) + '">' + esc(d.report) + "</button>" +
-        (wa ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(d.wa) + "</a>" : "") +
+        (wa ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(d.wa) + "</a>"
+            : '<button type="button" class="wa off" disabled aria-disabled="true">' + esc(d.wa) + "</button>") +
         "</div></div>"
       );
     }).join("");
