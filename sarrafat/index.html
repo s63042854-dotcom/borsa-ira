@@ -210,7 +210,7 @@
       aboutSoon: "قريبًا: أقرب صيرفة على الخريطة، تاريخ السعر آخر ٧ أيام، ويدجت للشاشة.", sparkLbl: "سوق الدولار (١٠٠$) — حركة مباشرة", per100: "د.ع/١٠٠$",
       gapTitle: "سعر السوق مقابل البنك المركزي",
       gapOff: "البنك المركزي (رسمي)",
-      gapMkt: "سوق أربيل (متوسط الصيرفات)",
+      gapMkt: "سعر السوق المحلي",
       gapDiff: "الفارق لكل دولار",
       perUsd: "د.ع/$",
       gapNote: "البنك المركزي سعره رسمي ثابت، والسوق يتحرك — الفارق هو كم تدفع زيادة على كل دولار.",
@@ -275,7 +275,7 @@
       aboutSoon: "بەم زووانە: نزیکترین سەرافە لەسەر نەخشە، مێژووی نرخ ٧ ڕۆژ، ویدجەت.", sparkLbl: "بازاڕی دۆلار (١٠٠$) — جووڵەی ڕاستەوخۆ", per100: "د.ع/١٠٠$",
       gapTitle: "نرخی بازاڕ بەرامبەر بانکی ناوەندی",
       gapOff: "بانکی ناوەندی (فەرمی)",
-      gapMkt: "بازاڕی هەولێر (تێکڕای سەرافەکان)",
+      gapMkt: "نرخی بازاڕی ناوخۆیی",
       gapDiff: "جیاوازی بۆ هەر دۆلارێک",
       perUsd: "د.ع/$",
       gapNote: "نرخی بانکی ناوەندی فەرمی و جێگیرە، بازاڕ دەجوڵێت — جیاوازیەکە ئەوەیە کە بۆ هەر دۆلارێک زیاتر دەدەیت.",
@@ -340,7 +340,7 @@
       aboutSoon: "Soon: nearest exchange on the map, 7-day price history, and home-screen widget.", sparkLbl: "USD market (100$) — live movement", per100: "IQD/100$",
       gapTitle: "Market price vs Central Bank",
       gapOff: "Central Bank (official)",
-      gapMkt: "Erbil market (average of exchanges)",
+      gapMkt: "Local market price",
       gapDiff: "Gap per dollar",
       perUsd: "IQD/$",
       gapNote: "The Central Bank rate is fixed and official, the market moves — the gap is what you pay extra on every dollar.",
@@ -516,28 +516,36 @@
     document.getElementById("gapNote").textContent = d.gapNote;
     var off = Math.round(state.official || OFFICIAL_FALLBACK);
     document.getElementById("gapOff").textContent = off.toLocaleString("en-US") + " " + d.perUsd;
-    var sells = [];
-    state.offices.forEach(function (o) {
-      o.entries.forEach(function (e) { if (e.d === "100") sells.push(e.sell / 100); });
-    });
-    if (!sells.length) {
+    var mkt = state.usdMkt ? Math.round(state.usdMkt / 100) : 0;
+    if (!mkt) {
+      var sells = [];
+      state.offices.forEach(function (o) {
+        o.entries.forEach(function (e) { if (e.d === "100") sells.push(e.sell / 100); });
+      });
+      if (sells.length) mkt = Math.round(sells.reduce(function (a, b) { return a + b; }, 0) / sells.length);
+    }
+    if (!mkt) {
       document.getElementById("gapMkt").textContent = "—";
       document.getElementById("gapDiff").textContent = "—";
       return;
     }
-    var mkt = Math.round(sells.reduce(function (a, b) { return a + b; }, 0) / sells.length);
     document.getElementById("gapMkt").textContent = mkt.toLocaleString("en-US") + " " + d.perUsd;
     var gap = mkt - off;
     var pct = off ? (gap / off * 100) : 0;
     document.getElementById("gapDiff").textContent =
-      "\u2066" + (gap >= 0 ? "+" : "") + gap.toLocaleString("en-US") + "\u2069 " + d.perUsd + " · " +
-      "\u2066" + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%\u2069";
+      (gap >= 0 ? "+" : "") + gap.toLocaleString("en-US") + " " + d.perUsd + " · " +
+      (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
   }
 
   function loadOfficial() {
-    /* سعر البنك المركزي الرسمي ثابت (1,320 د.ع/$) — لا يُؤخذ من er-api لأنه سعر سوق لا رسمي */
-    state.official = OFFICIAL_FALLBACK;
-    renderGap();
+    if (typeof fetch !== "function") return;
+    fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var v = j && j.rates && j.rates.IQD;
+        if (typeof v === "number" && v > 500) { state.official = v; renderGap(); }
+      })
+      .catch(function () {});
   }
 
   var USD_WORKERS = [
@@ -554,23 +562,7 @@
   var usdHist = loadUsdHist();
   function saveUsdHist() { try { localStorage.setItem(HIST_KEY, JSON.stringify(usdHist.slice(-240))); } catch (e) {} }
 
-  function applyUsd(sell) {
-    state.usdMkt = sell;
-    var now = Date.now();
-    var last = usdHist[usdHist.length - 1];
-    /* إذا تغيّر المصدر وطلع فرق كبير (>15%) نصفّر التاريخ القديم */
-    if (last && last.v && Math.abs(sell - last.v) / last.v > 0.15) usdHist = [];
-    last = usdHist[usdHist.length - 1];
-    if (!last || now - last.t > 3500 || last.v !== sell) usdHist.push({ t: now, v: sell });
-    usdHist = usdHist.slice(-240);
-    saveUsdHist();
-    renderSpark();
-  }
-
   function fetchUsd() {
-    /* سعر السوق: متوسط صيرفات أربيل لفئة 100$ — يتغيّر تلقائياً من البيانات الحية */
-    var localMkt = (window.SarrafatSync && SarrafatSync.marketUsd100) ? SarrafatSync.marketUsd100() : null;
-    if (localMkt && localMkt > 500) { applyUsd(localMkt); return; }
     if (typeof fetch !== "function") return;
     function one(u) {
       return fetch(u, { cache: "no-store" }).then(function (r) {
@@ -582,7 +574,15 @@
       });
     }
     one(USD_WORKERS[0]).catch(function () { return one(USD_WORKERS[1]); }).then(function (sell) {
-      applyUsd(sell);
+      /* شيل أي عيّنات قديمة بعيدة عن السعر الحالي (>8%) حتى لا يطلع فرق وهمي بالمخطط */
+      usdHist = usdHist.filter(function (x) { return Math.abs(x.v - sell) / sell <= 0.08; });
+      state.usdMkt = sell;
+      var now = Date.now();
+      var last = usdHist[usdHist.length - 1];
+      if (!last || now - last.t > 3500 || last.v !== sell) usdHist.push({ t: now, v: sell });
+      usdHist = usdHist.slice(-240);
+      saveUsdHist();
+      renderSpark(); renderGap();
     }).catch(function () { renderSpark(); });
   }
 

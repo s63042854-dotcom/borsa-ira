@@ -396,21 +396,7 @@
       if (isFinite(v) && v > 0) { state.ounce = v; state.updated = Date.now(); }
     });
   }
-  function localMarket100() {
-    try {
-      var list = JSON.parse(localStorage.getItem("sarrafat_offices_v1") || "[]"), sum = 0, n = 0;
-      (list || []).forEach(function (o) {
-        if (!o || o.deleted || o.banned || o.active === false) return;
-        (o.entries || []).forEach(function (e) {
-          if (e && String(e.d) === "100" && Number(e.sell) > 500) { sum += Number(e.sell); n++; }
-        });
-      });
-      return n ? Math.round(sum / n) : null;
-    } catch (e) { return null; }
-  }
   function loadUsd() {
-    var m = localMarket100();
-    if (m) { state.usd = m / 100; state.usdLive = true; return Promise.resolve(); }
     function tryOne(u) {
       return jget(u).then(function (j) {
         if (j && j.ok && typeof j.sell === "number" && j.sell > 500) return j.sell;

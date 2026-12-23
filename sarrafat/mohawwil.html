@@ -217,28 +217,12 @@
           if (typeof g.rates[k] === "number") rates[k] = g.rates[k];
         });
         if (typeof g.rates.IRR === "number") rates.IRT = g.rates.IRR / 10;
+        if (typeof g.rates.IQD === "number") state.officialIqd = g.rates.IQD;
       }
-      /* البنك المركزي الرسمي = سعر ثابت (1,320) — مو سعر er-api */
-      state.officialIqd = 1320;
-
-      /* سعر السوق العراقي: متوسط صيرفات أربيل (100$) — يُحسب دائماً حتى لو فشل السيرفر */
-      var lm = null;
-      try {
-        lm = window.SarrafatSync && SarrafatSync.marketUsd100 ? SarrafatSync.marketUsd100() : null;
-        if (!lm) {
-          var lst = JSON.parse(localStorage.getItem("sarrafat_offices_v1") || "[]"), ssum = 0, sc = 0;
-          (lst || []).forEach(function (o) {
-            if (!o || o.deleted || o.banned || o.active === false) return;
-            (o.entries || []).forEach(function (e) { if (e && String(e.d) === "100" && Number(e.sell) > 500) { ssum += Number(e.sell); sc++; } });
-          });
-          if (sc) lm = Math.round(ssum / sc);
-        }
-      } catch (e) {}
-      if (lm && lm > 500) { rates.USD = 1; rates.IQD = lm / 100; }
 
       if (w && w.ok) {
         rates.USD = 1;
-        if (!(lm && lm > 500)) rates.IQD = mid(w.sell, w.buy) / 100;
+        rates.IQD = mid(w.sell, w.buy) / 100;
         (w.currencies || []).forEach(function (c) {
           if (!c || !BOARD_PER_100[c.name]) return;
           var m = mid(c.sell, c.buy);
