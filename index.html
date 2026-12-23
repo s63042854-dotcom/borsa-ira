@@ -2018,7 +2018,7 @@ if(k.indexOf("usd_iqd_")!==0||!(v>500))return;
 if(k==="usd_iqd_official")return;
 var t=Date.parse(x.value_at||x.fetched_at||"");
 if(t&&now-t>24*3600*1000)return; /* أهمل الأسعار القديمة أكثر من يوم */
-map[k.slice(8)]={sell:Math.round(v),buy:Math.round(v)};
+map[k.slice(8)]={sell:Math.round(v),buy:Math.round(v)-400}; /* فرق الشراء/البيع 400 دينار (سعر البيع من المصدر) */
 });
 var b=map.baghdad;if(!b)return null;
 var cities={};
