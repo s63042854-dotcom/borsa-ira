@@ -2007,32 +2007,68 @@ try{localStorage.setItem('borsa_last_usd',JSON.stringify({sell:ns,buy:nb,at:Date
 try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=note||'';}catch(e){}
 return true;
 }
+/* مصدر بديل عام: iqdrates.com/commodities (JSON مفتوح، CORS *) */
+function fetchAltSource(){
+return fetch("https://iqdrates.com/commodities",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+if(!j||!Array.isArray(j.series))return null;
+var map={},now=Date.now();
+j.series.forEach(function(x){
+var k=String(x.key||""),v=Number(x.value);
+if(k.indexOf("usd_iqd_")!==0||!(v>500))return;
+if(k==="usd_iqd_official")return;
+var t=Date.parse(x.value_at||x.fetched_at||"");
+if(t&&now-t>24*3600*1000)return; /* أهمل الأسعار القديمة أكثر من يوم */
+map[k.slice(8)]={sell:Math.round(v),buy:Math.round(v)};
+});
+var b=map.baghdad;if(!b)return null;
+var cities={};
+[["baghdad","baghdad"],["erbil","erbil"],["basra","basra"],["sulaymaniyah","sulaymaniyah"],["duhok","duhok"],["kirkuk","kirkuk"],["mosul","nineveh"],["najaf","najaf"],["karbala","karbala"]].forEach(function(x){
+if(map[x[0]])cities[x[1]]={sell:map[x[0]].sell,buy:map[x[0]].buy};
+});
+return {ok:true,source:"iqdrates",sell:b.sell,buy:b.buy,currencies:[],tg:{ok:true,source:"iqdrates",localCities:cities},ts:Date.now()};
+}).catch(function(){return null;});
+}
 async function fetchAllData(){
 if(!localLive&&!foreignLive)return;
 var holdMsg='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر محفوظ';
+var altMsg='ℹ️ المصدر الرئيسي متوقف — نعرض أسعار مصدر بديل (سعر البيع لبغداد)';
+var ok=false;
 try{
 var response=null;
 try{response=await fetch(MAIN_SERVER_CF.url);}catch(e){}
+if(!response||!response.ok){try{response=await fetch(MAIN_SERVER_CF.backupUrl);}catch(e){}}
 if(!response||!response.ok){try{response=await fetch(MAIN_SERVER_CF.backupUrl);}catch(e){}}
 var data=response&&response.ok?await response.json():null;
 if(data&&data.ok&&parseInt(data.sell)>500){
 saveUsdCache(data);
 if(localLive)applyUsdData(data,'');
-} else {
-var c=null;
-try{c=await fetchUsdCacheFromCloud();}catch(e){}
-if(!(c&&localLive&&applyUsdData(c,holdMsg))){
+ok=true;
+}
+}catch(e){}
+if(!ok){
+try{
+var alt=await fetchAltSource();
+if(alt&&parseInt(alt.sell)>500){
+var c0=await fetchUsdCacheFromCloud();
+if(c0&&c0.currencies&&c0.currencies.length)alt.currencies=c0.currencies;
+saveUsdCache(alt);
+if(localLive)ok=applyUsdData(alt,altMsg);
+}
+}catch(e){}
+}
+if(!ok){
+try{
+var c=await fetchUsdCacheFromCloud();
+if(c&&localLive&&applyUsdData(c,holdMsg))ok=true;
+else{
 var loc=readLocalUsd();
-if(!(loc&&localLive&&applyUsdData(loc,holdMsg))){
+if(loc&&localLive&&applyUsdData(loc,holdMsg))ok=true;
+}
+}catch(e){}
+}
+if(!ok){
 try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML=holdMsg;}catch(e){}
 try{renderLocal();}catch(e){}
-}
-}
-}
-}catch(e){
-try{if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ تعذّر جلب الأسعار';}catch(e){}
-var c2=readLocalUsd();
-if(c2)applyUsdData(c2,holdMsg);else {try{renderLocal();}catch(e){}}
 }
 }
 
