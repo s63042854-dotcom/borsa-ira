@@ -425,6 +425,7 @@ let clickCount=0,clickTimer=null;
 let candleData=[],volumeData=[],lastPrice=153000;
 let foreignMap={},foreignManual={};
 let st={buy:153000,sell:153000,prevSell:153000,trend:'same',lastUpdate:'-'};
+try{var _cu=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');if(_cu&&_cu.sell>500&&_cu.buy>500){st.sell=st.buy=st.prevSell=_cu.sell;st.buy=_cu.buy;}}catch(e){}
 
 const ZAIN_DEFAULT='+9647501700795';
 const ADMIN_PASSWORD='@10079';
@@ -1965,10 +1966,16 @@ try{
 let response=await fetch(MAIN_SERVER_CF.url).catch(()=>fetch(MAIN_SERVER_CF.backupUrl));
 let data=await response.json();
 if(data&&data.ok){
-if(localLive){
+var _ns=parseInt(data.sell),_nb=parseInt(data.buy);
+var _good=isFinite(_ns)&&_ns>500&&isFinite(_nb)&&_nb>500;
+if(!_good){
+if(document.getElementById('debugMessage'))document.getElementById('debugMessage').innerHTML='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر معروف';
+if(localLive){renderLocal();}
+} else try{localStorage.setItem('borsa_last_usd',JSON.stringify({sell:_ns,buy:_nb,at:Date.now()}));}catch(e){}
+if(localLive&&_good){
 st.prevSell=st.sell;
-st.sell=parseInt(data.sell);
-st.buy=parseInt(data.buy);
+st.sell=_ns;
+st.buy=_nb;
 st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
 st.lastUpdate=new Date().toLocaleTimeString('en-US');
 recordRealPrice(st.sell);
