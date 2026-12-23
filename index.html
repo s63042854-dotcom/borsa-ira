@@ -2040,6 +2040,7 @@ if(!response||!response.ok){try{response=await fetch(MAIN_SERVER_CF.backupUrl);}
 if(!response||!response.ok){try{response=await fetch(MAIN_SERVER_CF.backupUrl);}catch(e){}}
 var data=response&&response.ok?await response.json():null;
 if(data&&data.ok&&parseInt(data.sell)>500){
+if(!data.currencies||!data.currencies.length){try{var cp=await fetchUsdCacheFromCloud();if(cp&&cp.currencies&&cp.currencies.length)data.currencies=cp.currencies;}catch(e){}}
 saveUsdCache(data);
 if(localLive)applyUsdData(data,'');
 ok=true;
