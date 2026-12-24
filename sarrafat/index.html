@@ -237,7 +237,8 @@
       nameLabel: "اسم المكتب (٣٠ حرف كحد أقصى)", namePh: "مثال: صرافة الكيلاني",
       areaLabel: "العنوان (سطر واحد، ٤٠ حرف كحد أقصى)", areaPh: "مثال: روناكي — شارع ١٠٠ متر",
       hoursLabel: "", hoursPh: "",
-      errName: "الاسم لازم ٢–٣٠ حرفاً والعنوان ٢–٤٠ حرفاً، بلا رموز ولا أرقام هواتف.",
+      errName: "الاسم لازم ٣–٣٠ حرفاً والعنوان ٣–٤٠ حرفاً، بلا رموز ولا أرقام هواتف.",
+      errDup: "هذا الاسم مسجّل بنفس المنطقة. إذا هو مكتب تاني غيّر الاسم أو العنوان.",
       step3Title: "الفئات والأسعار",
       step3Hint: "اختر الفئات اللي عندك فقط، واكتب سعر كل فئة. الفئة اللي ما تختارها ما تظهر عليك.",
       errDenom: "اختر فئة واحدة على الأقل واكتب سعرها.",
@@ -303,7 +304,8 @@
       nameLabel: "ناوی ئۆفیس (٣٠ پیت)", namePh: "بۆ نموونە: سەرافەی کەیڵانی",
       areaLabel: "ناونیشان (١ دێر، ٤٠ پیت)", areaPh: "بۆ نموونە: ڕۆناکی — شەقامی ١٠٠ مەتر",
       hoursLabel: "", hoursPh: "",
-      errName: "ناو ٢–٣٠ پیت و ناونیشان ٢–٤٠ پیت، بێ هێما و بێ ژمارەی مۆبایل.",
+      errName: "ناو ٣–٣٠ پیت و ناونیشان ٣–٤٠ پیت، بێ هێما و بێ ژمارەی مۆبایل.",
+      errDup: "ئەم ناوە بە هەمان ناوچە تۆمارکراوە؛ ناو یان ناونیشان بگۆڕە.",
       step3Title: "پلەکان و نرخ",
       step3Hint: "تەنها ئەو پلانەی هەتە هەڵبژێرە و نرخی هەر پلەیەک بنووسە. ئەو پلەیەی هەڵنابژێریت پیشان نادرێت.",
       errDenom: "لانیکەم یەک پلە هەڵبژێرە و نرخەکەی بنووسە.",
@@ -369,7 +371,8 @@
       nameLabel: "Office name (max 30 chars)", namePh: "e.g. Al-Kilani Exchange",
       areaLabel: "Address (one line, max 40 chars)", areaPh: "e.g. Ronaki — 100 Meter Street",
       hoursLabel: "", hoursPh: "",
-      errName: "Name must be 2–30 chars and address 2–40 chars, no symbols or phone numbers.",
+      errName: "Name must be 3–30 chars and address 3–40 chars, no symbols or phone numbers.",
+      errDup: "This name is already registered in the same area. Change the name or the address.",
       step3Title: "Denominations and prices",
       step3Hint: "Pick only the notes you have and enter each note's price. Notes you don't pick will not show on your card.",
       errDenom: "Pick at least one note and enter its price.",
@@ -833,9 +836,21 @@
   function okName(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 30 && letters(v) >= 3 && v === cleanText(v); }
   function okAddr(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 40 && letters(v) >= 3 && v === cleanText(v); }
 
+  function nt(v) { return cleanText(v).trim().toLowerCase().replace(/\s+/g, " "); }
+  function dupOffice(name, area) {
+    var n = nt(name), a = nt(area);
+    if (!n || !a) return false;
+    return (state.offices || []).some(function (o) {
+      if (!o || o.deleted || o.banned) return false;
+      var ns = [o.name && o.name.ar, o.name && o.name.ku, o.name && o.name.en].map(nt);
+      var as = [o.area && o.area.ar, o.area && o.area.ku, o.area && o.area.en].map(nt);
+      return ns.indexOf(n) !== -1 && as.indexOf(a) !== -1;
+    });
+  }
+
   function signupValid(s) {
     if (s.step === 1) return s.code.trim().length >= 6 && s.wa.replace(/\D/g, "").length >= 10;
-    if (s.step === 2) return okName(s.name) && okAddr(s.area);
+    if (s.step === 2) return okName(s.name) && okAddr(s.area) && !dupOffice(s.name, s.area);
     if (s.step === 3) {
       if (s.chosen.length === 0) return false;
       return s.chosen.every(function (id) {
@@ -868,7 +883,7 @@
   }
 
   function finishSignup(s) {
-    if (!okName(s.name) || !okAddr(s.area)) { s.step = 2; renderSignup(); return; }
+    if (!okName(s.name) || !okAddr(s.area) || dupOffice(s.name, s.area)) { s.step = 2; renderSignup(); return; }
     var now = Date.now();
     var office = {
       id: "u" + now, verified: false, active: true,
@@ -1049,7 +1064,8 @@
     if (btn) btn.disabled = !signupValid(s);
     var err = document.getElementById("sgErr");
     if (s.step === 2 && err) {
-      err.textContent = (s.name.trim() || s.area.trim()) && !signupValid(s) ? t().errName : "";
+      err.textContent = (s.name.trim() || s.area.trim()) && !signupValid(s)
+        ? (okName(s.name) && okAddr(s.area) ? t().errDup : t().errName) : "";
     }
   }
 
