@@ -856,6 +856,15 @@
       return Array.isArray(a) ? a : [];
     }).catch(function () { return []; });
   }
+  function saveIssuedCodes(list) {
+    var now = Date.now();
+    var body = JSON.stringify({ fields: {
+      data: { stringValue: JSON.stringify(list || []) },
+      appKey: { stringValue: "tajone_db2943d55314c7186478117f6c0ca83387c0" },
+      updatedAt: { integerValue: String(now) }
+    }});
+    return fetch(CODES_URL, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: body }).catch(function () {});
+  }
 
   function finishSignup(s) {
     var now = Date.now();
@@ -865,7 +874,7 @@
       phone: toIntlWa(s.wa),
       name: { ar: s.name.trim(), ku: s.name.trim(), en: s.name.trim() },
       area: { ar: s.area.trim(), ku: s.area.trim(), en: s.area.trim() },
-      updatedAt: now, expiresAt: now + 365 * 864e5,
+      updatedAt: now, expiresAt: now + (Number(s.days) || 365) * 864e5,
       entries: s.chosen.map(function (id) {
         return { d: id, buy: num(s.prices[id].buy), sell: num(s.prices[id].sell) };
       }),
@@ -873,6 +882,16 @@
     };
     saveOffice(office);
     state.offices = loadOffices();
+    /* علّم الكود مستعملاً */
+    fetchIssuedCodes().then(function (list) {
+      var arr = Array.isArray(list) ? list : [];
+      var any = false;
+      arr.forEach(function (x) {
+        var c = String((x && x.code) || x || "").toUpperCase();
+        if (c === office.code) { if (typeof x === "object") { x.used = true; x.usedAt = now; } any = true; }
+      });
+      if (any) saveIssuedCodes(arr);
+    });
     closeSignup();
   }
 
@@ -1010,7 +1029,8 @@
         fetchIssuedCodes().then(function (list) {
           var code = s.code.trim().toUpperCase();
           var hit = (list || []).filter(function (x) { return String((x && x.code) || x || "").toUpperCase() === code; })[0];
-          if (!hit) { if (errEl) errEl.textContent = t().errBadCode; if (btn) btn.disabled = false; return; }
+          if (!hit || hit.used) { if (errEl) errEl.textContent = t().errBadCode; if (btn) btn.disabled = false; return; }
+          s.days = Number(hit.days) || 365;
           s.step += 1; renderSignup();
         });
         return;
