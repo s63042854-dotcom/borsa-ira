@@ -2029,11 +2029,38 @@ if(map[x[0]])cities[x[1]]={sell:map[x[0]].sell,buy:map[x[0]].buy};
 return {ok:true,source:"iqdrates",sell:b.sell,buy:b.buy,currencies:[],tg:{ok:true,source:"iqdrates",localCities:cities},ts:Date.now()};
 }).catch(function(){return null;});
 }
+const QAMAR_YANDEX_URL='https://jolly-credit-2bb7.s63042854.workers.dev/';
+const QAMAR_NAMES={"دولار أمريكي":"USD","يورو":"EUR","باوند بريطاني":"GBP","ليرة تركية":"TRY","تومان إيراني":"IRR","كرون نرويجي":"NOK","كرون سويدي":"SEK","دينار أردني":"JOD","ريال سعودي":"SAR","درهم إماراتي":"AED","دولار كندي":"CAD","دولار أسترالي":"AUD","فرنك سويسري":"CHF","كرون دنماركي":"DKK","ريال قطري":"QAR","دينار كويتي":"KWD"};
+function adaptQamarWorker(j){
+if(!j||!Array.isArray(j.data))return null;
+var num=function(v){return Math.round(parseFloat(String(v==null?'':v).replace(/[,\s]/g,''))||0);};
+var sell=0,buy=0,cur=[];
+j.data.forEach(function(r){
+var code=QAMAR_NAMES[String(r&&r.name||'').trim()];
+var sl=num(r&&r.sale),b=num(r&&r.buy);
+if(!code||!(sl>0))return;
+if(code==='USD'){sell=sl;buy=b;return;}
+cur.push({name:code,sell:String(sl),buy:String(b)});
+});
+if(!(sell>500))return null;
+if(!(buy>0))buy=sell-250;
+return {ok:true,source:'qamaralfajr',sell:sell,buy:buy,currencies:cur,tg:{ok:true,source:'qamaralfajr',updatedAt:new Date().toISOString()},ts:Date.now()};
+}
 async function fetchAllData(){
 if(!localLive&&!foreignLive)return;
 var holdMsg='⚠️ مصدر السعر متوقف مؤقتاً — نعرض آخر سعر محفوظ';
 var altMsg='ℹ️ المصدر الرئيسي متوقف — نعرض أسعار مصدر بديل (سعر البيع لبغداد)';
 var ok=false;
+try{
+var qres=await fetch(QAMAR_YANDEX_URL,{cache:"no-store"});
+var qd=qres&&qres.ok?adaptQamarWorker(await qres.json()):null;
+if(qd&&parseInt(qd.sell)>500){
+saveUsdCache(qd);
+if(localLive)applyUsdData(qd,'');
+ok=true;
+}
+}catch(e){}
+if(!ok)
 try{
 var response=null;
 try{response=await fetch(MAIN_SERVER_CF.url);}catch(e){}

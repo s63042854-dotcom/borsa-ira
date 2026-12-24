@@ -16,6 +16,31 @@
   }
   function valid(j) { if (j && j.ok && Number(j.sell) > 500) return j; throw new Error("invalid"); }
 
+
+  /* قمر الفجر عبر عامل ياندكس (jolly-credit-2bb7): {source,data:[{name,sale,buy}]} */
+  var QW_URL = "https://jolly-credit-2bb7.s63042854.workers.dev/";
+  var QW_NAMES = { "دولار أمريكي": "USD", "يورو": "EUR", "باوند بريطاني": "GBP", "ليرة تركية": "TRY",
+    "تومان إيراني": "IRR", "كرون نرويجي": "NOK", "كرون سويدي": "SEK", "دينار أردني": "JOD",
+    "ريال سعودي": "SAR", "درهم إماراتي": "AED", "دولار كندي": "CAD", "دولار أسترالي": "AUD",
+    "فرنك سويسري": "CHF", "كرون دنماركي": "DKK", "ريال قطري": "QAR", "دينار كويتي": "KWD" };
+  function qnum(v) { return Math.round(parseFloat(String(v == null ? "" : v).replace(/[,\s]/g, "")) || 0); }
+  function fromQamarNew() {
+    return jget(QW_URL).then(function (j) {
+      if (!j || !Array.isArray(j.data)) throw new Error("shape");
+      var sell = 0, buy = 0, cur = [];
+      j.data.forEach(function (r) {
+        var code = QW_NAMES[String(r && r.name || "").trim()];
+        var s = qnum(r && r.sale), b = qnum(r && r.buy);
+        if (!code || !(s > 0)) return;
+        if (code === "USD") { sell = s; buy = b; return; }
+        cur.push({ name: code, sell: String(s), buy: String(b) });
+      });
+      if (!(sell > 500)) throw new Error("invalid");
+      if (!(buy > 0)) buy = sell - 250;
+      return { ok: true, source: "qamaralfajr", sell: sell, buy: buy, currencies: cur,
+        tg: { ok: true, source: "qamaralfajr", updatedAt: new Date().toISOString() }, ts: Date.now() };
+    });
+  }
   function fromWorkers(i) {
     if (i >= WORKERS.length) return Promise.reject();
     return jget(WORKERS[i]).then(valid).catch(function () { return fromWorkers(i + 1); });
@@ -52,7 +77,8 @@
   window.USDChain = {
     /* الخط 1 Worker ← الخط 2 لقطة سحابية حديثة ← الخط 3 iqdrates ← لقطة أقدم ← المحلي */
     get: function () {
-      return fromWorkers(0)
+      return fromQamarNew()
+        .catch(fromWorkers)
         .catch(function () { return fromCloud(false); })
         .catch(fromAlt)
         .catch(function () { return fromCloud(true); })
