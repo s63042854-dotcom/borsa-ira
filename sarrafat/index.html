@@ -829,8 +829,9 @@
 
   var BAD = /[^A-Za-z\u0600-\u06FF\u0750-\u077F\s.\-&']/g;
   function cleanText(v) { return String(v || "").replace(BAD, "").replace(/\d{5,}/g, ""); }
-  function okName(v) { v = String(v || "").trim(); return v.length >= 2 && v.length <= 30 && v === cleanText(v); }
-  function okAddr(v) { v = String(v || "").trim(); return v.length >= 2 && v.length <= 40 && v === cleanText(v); }
+  function letters(v) { return (String(v || "").match(/[A-Za-z\u0600-\u06FF\u0750-\u077F]/g) || []).length; }
+  function okName(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 30 && letters(v) >= 3 && v === cleanText(v); }
+  function okAddr(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 40 && letters(v) >= 3 && v === cleanText(v); }
 
   function signupValid(s) {
     if (s.step === 1) return s.code.trim().length >= 6 && s.wa.replace(/\D/g, "").length >= 10;
@@ -867,6 +868,7 @@
   }
 
   function finishSignup(s) {
+    if (!okName(s.name) || !okAddr(s.area)) { s.step = 2; renderSignup(); return; }
     var now = Date.now();
     var office = {
       id: "u" + now, verified: false, active: true,

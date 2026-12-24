@@ -217,8 +217,9 @@
     if (/\d{5,}/.test(v)) v = v.replace(/\d{5,}/g, "");
     return v;
   }
-  function validName(v) { v = v.trim(); return v.length >= 2 && v.length <= 30 && !/\d{5,}/.test(v) && v === clean(v); }
-  function validAddr(v) { v = v.trim(); return v.length >= 2 && v.length <= 40 && !/\d{5,}/.test(v) && v === clean(v); }
+  function vletters(v) { return (String(v || "").match(/[A-Za-z\u0600-\u06FF\u0750-\u077F]/g) || []).length; }
+  function validName(v) { v = v.trim(); return v.length >= 3 && v.length <= 30 && vletters(v) >= 3 && !/\d{5,}/.test(v) && v === clean(v); }
+  function validAddr(v) { v = v.trim(); return v.length >= 3 && v.length <= 40 && vletters(v) >= 3 && !/\d{5,}/.test(v) && v === clean(v); }
 
   function rangeText(id) {
     var r = RANGES[id];
