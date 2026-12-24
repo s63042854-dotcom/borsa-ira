@@ -54,6 +54,14 @@ service cloud.firestore {
                     && resource.data.adminKey == 'tajone_db2943d55314c7186478117f6c0ca83387c0';
     }
 
+    // مكاتب الصيرفات — كل مكتب وثيقة مستقلة (sarrafat_offices/{id})
+    // القراءة عامة للدليل والأفضل، والكتابة لمن يحمل appKey.
+    match /sarrafat_offices/{officeId} {
+      allow get, list: if true;
+      allow create, update: if deviceSecretOk();
+      allow delete: if false;
+    }
+
     // كل ما تبقّى مغلق.
     match /{document=**} {
       allow read, write: if false;
