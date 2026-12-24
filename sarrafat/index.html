@@ -232,6 +232,7 @@
       waLabel: "رقم واتساب المكتب", waPh: "07XX XXX XXXX",
       codeHint: "نرسل رمز تحقق قصير على نفس الرقم قبل التفعيل.",
       errCode: "الكود لازم ٦ خانات على الأقل، ورقم الواتساب ١٠ أرقام.",
+      errBadCode: "هذا الكود غير صادر منّا — تواصل معنا على واتساب لنأمّن لك كودك.",
       step2Title: "بيانات المكتب",
       nameLabel: "اسم المكتب (٣٠ حرف كحد أقصى)", namePh: "مثال: صرافة الكيلاني",
       areaLabel: "العنوان (سطر واحد، ٤٠ حرف كحد أقصى)", areaPh: "مثال: روناكي — شارع ١٠٠ متر",
@@ -297,6 +298,7 @@
       waLabel: "ژمارەی واتساپی ئۆفیس", waPh: "07XX XXX XXXX",
       codeHint: "کۆدێکی کورت بۆ دڵنیابوونەوە بۆ هەمان ژمارە دەنێرین.",
       errCode: "کۆد دەبێت لانیکەم ٦ خانە بێت و ژمارەکە ١٠ ڕەقەم.",
+      errBadCode: "ئەم کۆدە لای ئێمە دەرنەچووە — لە واتساپ پەیوەندیمان پێوە بکە.",
       step2Title: "زانیاری ئۆفیس",
       nameLabel: "ناوی ئۆفیس (٣٠ پیت)", namePh: "بۆ نموونە: سەرافەی کەیڵانی",
       areaLabel: "ناونیشان (١ دێر، ٤٠ پیت)", areaPh: "بۆ نموونە: ڕۆناکی — شەقامی ١٠٠ مەتر",
@@ -362,6 +364,7 @@
       waLabel: "Office WhatsApp number", waPh: "07XX XXX XXXX",
       codeHint: "We send a short verification code to the same number before activation.",
       errCode: "Code must be at least 6 characters and the number 10 digits.",
+      errBadCode: "This code is not one of ours — contact us on WhatsApp to get your code.",
       step2Title: "Office details",
       nameLabel: "Office name (max 30 chars)", namePh: "e.g. Al-Kilani Exchange",
       areaLabel: "Address (one line, max 40 chars)", areaPh: "e.g. Ronaki — 100 Meter Street",
@@ -844,6 +847,16 @@
     return true;
   }
 
+  /* أكواد التفعيل الصادرة منّا فقط (devices/sarrafat_codes) */
+  var CODES_URL = "https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/devices/sarrafat_codes?key=" + atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
+  function fetchIssuedCodes() {
+    return fetch(CODES_URL, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var str = j && j.fields && j.fields.data && j.fields.data.stringValue;
+      var a = str ? JSON.parse(str) : [];
+      return Array.isArray(a) ? a : [];
+    }).catch(function () { return []; });
+  }
+
   function finishSignup(s) {
     var now = Date.now();
     var office = {
@@ -991,6 +1004,17 @@
     if (g("sgBack")) g("sgBack").addEventListener("click", function () { s.step -= 1; renderSignup(); });
     if (g("sgNext")) g("sgNext").addEventListener("click", function () {
       if (!signupValid(s)) return;
+      if (s.step === 1) {
+        var errEl = document.getElementById("sgErr"), btn = document.getElementById("sgNext");
+        if (btn) btn.disabled = true;
+        fetchIssuedCodes().then(function (list) {
+          var code = s.code.trim().toUpperCase();
+          var hit = (list || []).filter(function (x) { return String((x && x.code) || x || "").toUpperCase() === code; })[0];
+          if (!hit) { if (errEl) errEl.textContent = t().errBadCode; if (btn) btn.disabled = false; return; }
+          s.step += 1; renderSignup();
+        });
+        return;
+      }
       s.step += 1;
       renderSignup();
     });
