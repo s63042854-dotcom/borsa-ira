@@ -2185,6 +2185,8 @@ safeBindLogo();
 renderTickerAds();
 updateAdvertiseBanner();
 loadSharedSettings();
+try{setInterval(loadSharedSettings,60000);}catch(e){}
+try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')loadSharedSettings();});}catch(e){}
 checkCloudActivation();
 syncDeviceState();
 let zainNum=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;
