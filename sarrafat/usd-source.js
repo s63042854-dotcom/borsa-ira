@@ -1,4 +1,4 @@
-/* سلسلة مصادر سعر الدولار — خط 1 Worker (قمر) ← خط 2 لقطة XEIQD السحابية ← خط 3 iqdrates ← آخر سعر محلي */
+/* سلسلة مصادر سعر الدولار — خط 1 المصدر الرئيسي ← خط 2 Worker ← خط 3 لقطة XEIQD ← خط 4 iqdrates ← آخر سعر محلي */
 (function () {
   var WORKERS = [
     "https://restless-meadow-3eddborsa-iraq-proxy-main2.s63042854.workers.dev/rates",
@@ -17,14 +17,14 @@
   function valid(j) { if (j && j.ok && Number(j.sell) > 500) return j; throw new Error("invalid"); }
 
 
-  /* قمر الفجر عبر عامل ياندكس (jolly-credit-2bb7): {source,data:[{name,sale,buy}]} */
+  /* المصدر الرئيسي (JSON): {source,data:[{name,sale,buy}]} */
   var QW_URL = "https://jolly-credit-2bb7.s63042854.workers.dev/";
   var QW_NAMES = { "دولار أمريكي": "USD", "يورو": "EUR", "باوند بريطاني": "GBP", "ليرة تركية": "TRY",
     "تومان إيراني": "IRR", "كرون نرويجي": "NOK", "كرون سويدي": "SEK", "دينار أردني": "JOD",
     "ريال سعودي": "SAR", "درهم إماراتي": "AED", "دولار كندي": "CAD", "دولار أسترالي": "AUD",
     "فرنك سويسري": "CHF", "كرون دنماركي": "DKK", "ريال قطري": "QAR", "دينار كويتي": "KWD" };
   function qnum(v) { return Math.round(parseFloat(String(v == null ? "" : v).replace(/[,\s]/g, "")) || 0); }
-  function fromQamarNew() {
+  function fromPrimaryNew() {
     return jget(QW_URL).then(function (j) {
       if (!j || !Array.isArray(j.data)) throw new Error("shape");
       var sell = 0, buy = 0, cur = [];
@@ -37,8 +37,8 @@
       });
       if (!(sell > 500)) throw new Error("invalid");
       if (!(buy > 0)) buy = sell - 250;
-      return { ok: true, source: "qamaralfajr", sell: sell, buy: buy, currencies: cur,
-        tg: { ok: true, source: "qamaralfajr", updatedAt: new Date().toISOString() }, ts: Date.now() };
+      return { ok: true, source: "primary", sell: sell, buy: buy, currencies: cur,
+        tg: { ok: true, source: "primary", updatedAt: new Date().toISOString() }, ts: Date.now() };
     });
   }
   function fromWorkers(i) {
@@ -77,7 +77,7 @@
   window.USDChain = {
     /* الخط 1 Worker ← الخط 2 لقطة سحابية حديثة ← الخط 3 iqdrates ← لقطة أقدم ← المحلي */
     get: function () {
-      return fromQamarNew()
+      return fromPrimaryNew()
         .catch(fromWorkers)
         .catch(function () { return fromCloud(false); })
         .catch(fromAlt)
