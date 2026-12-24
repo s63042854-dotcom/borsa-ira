@@ -266,6 +266,11 @@ img,canvas,video{max-width:100%}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:#aaa" id="statsProUsers">مشتركين PRO:</span><span id="proUsersCount" style="color:#00FF88;font-family:Orbitron;font-size:18px;font-weight:900">0</span></div>
 <button class="btn btn-update" id="resetStatsBtn" style="margin-top:10px;padding:8px" onclick="bubbleClick(event);resetCounter()">إعادة تعيين</button>
 </div>
+<div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(255,215,0,0.4)">
+<div style="color:#FFD700;margin-bottom:10px;font-weight:900">&#128221; طلبات تسجيل الصيرفات</div>
+<div id="sarrafatPendingBox" style="font-size:12px;color:#aaa">جاري التحميل...</div>
+<button class="btn btn-update" style="padding:8px;font-size:12px;margin-top:8px" onclick="bubbleClick(event);loadSarrafatPending()">تحديث الطلبات</button>
+</div>
 <div class="glass-card" style="padding:14px;margin-bottom:12px">
 <div style="color:#FFD700;margin-bottom:10px" id="localPricesTitle">&#128181; الأسعار المحلية</div>
 <input type="number" id="m-sell" class="admin-input" placeholder="سعر البيع">
@@ -967,6 +972,7 @@ buildCitiesAdminInputs();
 renderTickerAdAdminList();
 renderGeneratedCodesList();
 renderSubscribersList();
+try{loadSarrafatPending();}catch(e){}
 loadAdminSettings();
 loadInstallCounter();
 if(document.getElementById('m-sell'))document.getElementById('m-sell').value=st.sell;
@@ -2200,6 +2206,67 @@ window.addEventListener('orientationchange',function(){setTimeout(fitHeader,150)
 document.addEventListener('DOMContentLoaded',function(){fitHeader();setTimeout(fitHeader,400);setTimeout(fitHeader,1500);});
 try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitHeader();setTimeout(fitHeader,300);});}catch(e){}
 try{new MutationObserver(function(){fitHeader();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});}catch(e){}
+
+/* ===== طلبات تسجيل الصيرفات (قسم الإدارة) ===== */
+var SF_COL="https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/sarrafat_offices";
+var SF_KEY=atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
+var SF_APPKEY="tajone_db2943d55314c7186478117f6c0ca83387c0";
+var _sfPending=[];
+function sfEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+function sfNewCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return "SP-"+s.slice(0,4)+"-"+s.slice(4);}
+function sfMoney(v){return Number(v).toLocaleString("en-US");}
+function sfDenName(d){return {"100":"\u0661\u0660\u0660$","50":"\u0665\u0660$","25":"\u0662\u0665$","10k":"\u0661\u0660\u066c\u0660\u0660\u0660 \u062f.\u0639","5k":"\u0665\u066c\u0660\u0660\u0660 \u062f.\u0639","25k":"\u0662\u0665\u066c\u0660\u0660\u0660 \u062f.\u0639"}[d]||d;}
+function loadSarrafatPending(){
+var box=document.getElementById("sarrafatPendingBox");
+if(!box)return;
+box.innerHTML="جاري التحميل...";
+fetch(SF_COL+"?pageSize=300&key="+SF_KEY,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+var docs=(j&&j.documents)||[],out=[];
+docs.forEach(function(d){
+try{var raw=d.fields&&d.fields.data&&d.fields.data.stringValue;if(!raw)return;var o=JSON.parse(raw);if(o&&o.pending===true)out.push(o);}catch(e){}
+});
+_sfPending=out;
+renderSarrafatPending();
+}).catch(function(){box.innerHTML="تعذّر جلب الطلبات — تحقق من الاتصال.";});
+}
+function renderSarrafatPending(){
+var box=document.getElementById("sarrafatPendingBox");
+if(!box)return;
+if(!_sfPending.length){box.innerHTML='<div style="color:#888">لا توجد طلبات تسجيل جديدة.</div>';return;}
+box.innerHTML=_sfPending.map(function(o){
+var nm=(o.name&&(o.name.ar||o.name.en))||"—";
+var ar=(o.area&&(o.area.ar||o.area.en))||"—";
+var ph=o.phone?("+"+String(o.phone).replace(/^\+/,"")):"—";
+var ent=(o.entries||[]).map(function(e){return sfDenName(e.d)+": "+sfMoney(e.buy)+" / "+sfMoney(e.sell);}).join(" — ")||"لا فئات";
+var t=o.requestedAt?new Date(o.requestedAt).toLocaleString("en-GB"):"—";
+return '<div style="background:#111;border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;text-align:right">'+
+'<div style="color:#FFD700;font-weight:900;font-size:14px">'+sfEsc(nm)+'</div>'+
+'<div style="color:#bbb;font-size:11px;margin-top:2px">'+sfEsc(ar)+' · '+sfEsc(ph)+'</div>'+
+'<div style="color:#bbb;font-size:11px;margin-top:2px">أُرسل: '+sfEsc(t)+'</div>'+
+'<div style="color:#ccc;font-size:11px;margin-top:4px">'+sfEsc(ent)+'</div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+
+'<button class="btn btn-green" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',true)">موافقة</button>'+
+'<button class="btn btn-red" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',false)">رفض</button>'+
+'</div></div>';
+}).join("");
+}
+function sarrafatDecide(id,ok){
+var rec=null;
+for(var i=0;i<_sfPending.length;i++){if(_sfPending[i].id===id){rec=_sfPending[i];break;}}
+if(!rec)return;
+if(!ok&&!confirm("رفض طلب «"+((rec.name&&rec.name.ar)||id)+"»؟"))return;
+var now=Date.now();
+rec.pending=false;rec.updatedAt=now;rec._sync=now;
+if(ok){rec.rejected=false;rec.active=true;rec.code=sfNewCode();rec.expiresAt=now+365*864e5;rec.log=(rec.log||[]).concat((rec.entries||[]).map(function(e){return {d:e.d,buy:e.buy,sell:e.sell,at:now,by:"الإدارة"};})).slice(-50);}
+else{rec.rejected=true;}
+var body=JSON.stringify({fields:{data:{stringValue:JSON.stringify(rec)},appKey:{stringValue:SF_APPKEY},updatedAt:{integerValue:String(now)}}});
+fetch(SF_COL+"/"+encodeURIComponent(String(id).replace(/[^A-Za-z0-9_-]/g,"_"))+"?key="+SF_KEY,{method:"PATCH",headers:{"Content-Type":"application/json"},body:body})
+.then(function(r){if(!r.ok)throw new Error("fail");
+_sfPending=_sfPending.filter(function(x){return x.id!==id;});
+renderSarrafatPending();
+try{showBubble(ok?("تمت الموافقة — الكود "+rec.code):"تم رفض الطلب",3000);}catch(e){}
+}).catch(function(){try{showBubble("فشل الحفظ — تحقق من الاتصال",2500);}catch(e){}});
+}
 </script>
 
 <div style="text-align:center;padding:18px 10px 90px;font-size:12px;color:#9aa0a6"><a href="./privacy.html" style="color:#FFD700;text-decoration:none;margin:0 8px">سياسة الخصوصية</a>·<a href="./about.html" style="color:#FFD700;text-decoration:none;margin:0 8px">من نحن</a><div style="margin-top:6px">تطبيق مستقل غير تابع لأي جهة حكومية</div></div>
