@@ -51,6 +51,7 @@
 <div class="wrap" id="panel" style="display:none">
   <div class="row"><h1>لوحة الإدارة</h1><button type="button" class="btns" id="lockOut" style="border:1px solid #b9c5c0;background:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700">قفل</button></div>
   <div id="errTop" class="err"></div>
+  <div id="pendingWrap"></div>
   <div id="list"></div>
   <div class="card"><h2>سجل عمليات الإدارة</h2><div id="adminLog"></div></div>
 </div>
@@ -149,9 +150,31 @@
     return { t: "نشط", c: "" };
   }
 
+  function renderPending(list) {
+    var box = document.getElementById("pendingWrap");
+    if (!box) return;
+    if (!list.length) { box.innerHTML = ""; return; }
+    box.innerHTML = '<h3>طلبات التسجيل (' + list.length + ')</h3>' + list.map(function (o) {
+      var name = (o.name && (o.name.ar || o.name.en)) || "—";
+      var area = (o.area && (o.area.ar || o.area.en)) || "—";
+      var ent = (o.entries || []).map(function (e) { return DNAME[e.d] + ": " + e.buy + " / " + e.sell; }).join(" — ") || "لا فئات";
+      return '<div class="card">' +
+        '<div class="row"><div><b>' + esc(name) + '</b><div class="sub">' + esc(area) + ' · +' + esc(o.phone || "—") + '</div></div>' +
+        '<div><span class="badge off">بانتظار الموافقة</span></div></div>' +
+        '<div class="sub">أُرسل: ' + esc(o.requestedAt ? hm(o.requestedAt) : "—") + '</div>' +
+        '<div class="sub">' + esc(ent) + '</div>' +
+        '<div class="btns">' +
+        '<button type="button" class="on" data-act="approve" data-id="' + esc(o.id) + '">موافقة</button>' +
+        '<button type="button" class="danger" data-act="reject" data-id="' + esc(o.id) + '">رفض</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
   function render() {
     var box = document.getElementById("list");
-    var offices = merged();
+    var all = merged();
+    renderPending(all.filter(function (o) { return o.pending === true; }));
+    var offices = all.filter(function (o) { return o.pending !== true && !o.rejected; });
     box.innerHTML = offices.map(function (o) {
       var st = statusOf(o);
       var name = (o.name && (o.name.ar || o.name.en || o.name.ku)) || "—";
@@ -198,7 +221,7 @@
   function findOffice(id) { return merged().filter(function (o) { return o.id === id; })[0]; }
 
   function bindList() {
-    Array.prototype.forEach.call(document.querySelectorAll("#list [data-act]"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll("#list [data-act], #pendingWrap [data-act]"), function (b) {
       b.addEventListener("click", function () {
         var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
         var o = findOffice(id);
@@ -211,6 +234,15 @@
         else if (act === "reissue") { o.code = randCode(); o.deviceId = null; alogAdd(name + ": كود جديد " + o.code); }
         else if (act === "unbind") { o.deviceId = null; alogAdd(name + ": فكّ ربط الجهاز"); }
         else if (act === "remove") { o.deleted = true; alogAdd(name + ": حذف"); }
+        else if (act === "approve") {
+          o.pending = false; o.rejected = false; o.active = true;
+          o.code = randCode();
+          o.expiresAt = Date.now() + 365 * 864e5;
+          o.updatedAt = Date.now();
+          o.log = (o.log || []).concat((o.entries || []).map(function (e) { return { d: e.d, buy: e.buy, sell: e.sell, at: Date.now(), by: "الإدارة" }; })).slice(-50);
+          alogAdd(name + ": موافقة + كود " + o.code);
+        }
+        else if (act === "reject") { o.pending = false; o.rejected = true; alogAdd(name + ": رفض الطلب"); }
         else if (act === "restore") { o.deleted = false; alogAdd(name + ": استعادة"); }
         else if (act === "edit") { persist(o); state.editing = id; render(); return; }
         else if (act === "cancelEdit") { state.editing = null; render(); return; }

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أضف صيرفتك</title>
+<style>
+  :root { --gold:#d4af37; --gold2:#f3d67a; --gold3:#9a7418; --bg:#050505; --text:#f4efe2; --muted:#a39a82; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background: radial-gradient(900px 420px at 50% -90px, rgba(212,175,55,.20), transparent 60%), var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif; min-height:100vh; }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 60px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  h1 { font-size:21px; margin:0; font-weight:900; background:linear-gradient(180deg,#fff3c4,var(--gold2) 50%,var(--gold3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .langs { display:flex; gap:4px; }
+  .langs button { border:1px solid rgba(212,175,55,.25); background:#121212; color:#c9bd9c; font-size:11px; font-weight:700; padding:5px 8px; border-radius:8px; cursor:pointer; font-family:inherit; }
+  .langs button.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border-color:var(--gold2); }
+  .card { background:linear-gradient(180deg,#0f0f0f,#0a0a0a); border:1px solid rgba(212,175,55,.28); border-radius:18px; padding:12px; margin-bottom:12px; }
+  .card h2 { font-size:15px; margin:0 0 6px; font-weight:800; color:var(--gold2); }
+  .note { font-size:11px; color:var(--muted); line-height:1.8; }
+  label { display:block; font-size:11px; font-weight:700; color:#cbbf9a; margin:10px 0 4px; }
+  input { width:100%; font-family:inherit; font-size:14px; color:var(--text); background:#121212; border:1px solid rgba(212,175,55,.28); border-radius:12px; padding:11px 12px; outline:none; }
+  input:focus { border-color:var(--gold2); background:#0a0a0a; }
+  input::placeholder { color:#7d745f; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin:8px 0; }
+  .chips button { flex:0 0 auto; border:1px solid rgba(212,175,55,.25); background:#121212; color:#c9bd9c; font-size:12px; font-weight:700; padding:7px 12px; border-radius:999px; cursor:pointer; font-family:inherit; }
+  .chips button.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); border-color:var(--gold2); color:#1a1405; }
+  .den { background:#111; border:1px solid rgba(212,175,55,.14); border-radius:12px; padding:8px; margin-bottom:8px; }
+  .den .dl { font-size:11px; font-weight:800; color:#cfc3a2; margin-bottom:6px; }
+  .den .rng { font-size:10px; color:#7d745f; text-align:center; margin-top:4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cap { font-size:10px; color:var(--muted); margin-bottom:3px; }
+  .err { font-size:11px; color:#ff8a93; margin-top:8px; min-height:14px; }
+  .actions { display:flex; gap:8px; margin-top:12px; }
+  .actions button { flex:1; border-radius:12px; padding:12px; font-size:14px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .primary { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; }
+  .primary:disabled { background:#2a2a2a; color:#6f6753; }
+  .ghost { background:#141414; color:#d8cfb8; border:1px solid rgba(212,175,55,.3); text-decoration:none; text-align:center; line-height:1.4; }
+  .ok { font-size:13px; line-height:1.9; color:#f3d67a; }
+  .hometop{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(180deg,#17140b,#0d0d0d);color:#f3d67a;font-size:12px;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="hometop" href="index.html" id="backTop">← الصيرفات</a>
+  <div class="top">
+    <h1 id="title"></h1>
+    <div class="langs" id="langs"></div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "sarrafat_offices_v1";
+  var DENOMS = ["100", "50", "25", "10k", "5k", "25k"];
+  var RANGES = {
+    "100": [100000, 300000], "50": [50000, 150000], "25": [25000, 75000],
+    "10k": [5, 10], "5k": [2, 5.5], "25k": [10, 26]
+  };
+
+  var T = {
+    ar: {
+      title: "أضف صيرفتك", back: "← الصيرفات",
+      lead: "املأ البيانات وأرسلها — نراجعها ونرسل لك كود التفعيل على واتساب، وبعدها تعدّل أسعارك بنفسك من لوحة المكتب.",
+      hOffice: "بيانات المكتب", name: "اسم الصيرفة (٣٠ حرف كحد أقصى)", area: "العنوان / المنطقة (٤٠ حرف كحد أقصى)",
+      wa: "واتساب المكتب (07XX XXX XXXX)",
+      hPrices: "الفئات والأسعار", hint: "اختر الفئات اللي عندك فقط واكتب سعر كل فئة.",
+      buy: "يشتري منك", sell: "يبيع لك", rng: "المسموح: ",
+      send: "إرسال الطلب", errName: "الاسم لازم ٣–٣٠ حرفاً والعنوان ٣–٤٠ حرفاً، بلا رموز ولا أرقام هواتف.",
+      errWa: "اكتب رقم واتساب صحيح (١٠ أرقام على الأقل).",
+      errDenom: "اختر فئة واحدة على الأقل واكتب سعرها ضمن النطاق المسموح.",
+      errDup: "هذا الاسم مسجّل بنفس المنطقة — تحقق من الاسم أو العنوان.",
+      doneTitle: "وصل طلبك", done: "طلبك صار عند الإدارة — نراجعه ونرسل كود التفعيل على واتساب المكتب. ما تظهر بانتظار الموافقة.",
+      again: "إرسال طلب آخر", waSupport: "استفسر على واتساب",
+      denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" }
+    },
+    ku: {
+      title: "سەرافەکەت زیاد بکە", back: "← سەرافەکان",
+      lead: "زانیاریەکان پڕبکەرەوە و بنێرە — پێداچوونەوەی بۆ دەکەین و کۆدی چالاککردن بۆ واتساپت دەنێرین، پاشان خۆت نرخەکانت لە پانێڵی ئۆفیس دەگۆڕیت.",
+      hOffice: "زانیاری ئۆفیس", name: "ناوی سەرافە (٣٠ پیت)", area: "ناونیشان / ناوچە (٤٠ پیت)",
+      wa: "واتساپی سەرافە (07XX XXX XXXX)",
+      hPrices: "پلەکان و نرخ", hint: "تەنها ئەو پلانانە هەڵبژێرە کە هەتە و نرخی هەر یەکەیان بنووسە.",
+      buy: "لە تۆ دەکڕێت", sell: "بە تۆ دەفرۆشێت", rng: "ڕێگەپێدراو: ",
+      send: "ناردنی داواکاری", errName: "ناو ٣–٣٠ پیت و ناونیشان ٣–٤٠ پیت بێ هێما و ژمارەی مۆبایل.",
+      errWa: "ژمارەی واتساپی دروست بنووسە (لانیکەم ١٠ ژمارە).",
+      errDenom: "لانیکەم یەک پلە هەڵبژێرە و نرخەکەی لە مەودای ڕێگەپێدراودا بنووسە.",
+      errDup: "ئەم ناوە بە هەمان ناوچە تۆمارکراوە — ناو یان ناونیشان بپشکنە.",
+      doneTitle: "داواکاریەکەت گەیشت", done: "داواکاریەکەت لای بەڕێوەبەرایەتیەیە — پێداچوونەوەی دەکەین و کۆدی چالاککردن بۆ واتساپی ئۆفیس دەنێرین. تا پەسەندکردن دەرناکەوێت.",
+      again: "داواکارییەکی تر بنێرە", waSupport: "لە واتساپ بپرسە",
+      denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" }
+    },
+    en: {
+      title: "Add your exchange", back: "← Exchanges",
+      lead: "Fill the details and send — we review it and send you the activation code on WhatsApp; after that you edit your prices yourself from the office dashboard.",
+      hOffice: "Office details", name: "Exchange name (max 30 chars)", area: "Address / area (max 40 chars)",
+      wa: "Office WhatsApp (07XX XXX XXXX)",
+      hPrices: "Notes and prices", hint: "Pick only the notes you carry and enter the price for each.",
+      buy: "Buys from you", sell: "Sells to you", rng: "Allowed: ",
+      send: "Send request", errName: "Name must be 3–30 chars and address 3–40 chars, no symbols or phone numbers.",
+      errWa: "Enter a valid WhatsApp number (at least 10 digits).",
+      errDenom: "Pick at least one note and enter its price within the allowed range.",
+      errDup: "This name is registered in the same area — check the name or address.",
+      doneTitle: "Request received", done: "Your request is with the admin — we review it and send the activation code to the office WhatsApp. It stays hidden until approved.",
+      again: "Send another request", waSupport: "Ask on WhatsApp",
+      denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" }
+    }
+  };
+
+  var WA_SUPPORT = "9647501700795";
+  var BAD = /[^A-Za-z\u0600-\u06FF\u0750-\u077F\s.\-&']/g;
+  var state = { lang: "ar", done: false, name: "", area: "", wa: "", chosen: [], prices: {} };
+
+  function t() { return T[state.lang]; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function cleanText(v) { return String(v || "").replace(BAD, "").replace(/\d{5,}/g, ""); }
+  function letters(v) { return (String(v || "").match(/[A-Za-z\u0600-\u06FF\u0750-\u077F]/g) || []).length; }
+  function okName(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 30 && letters(v) >= 3 && v === cleanText(v); }
+  function okAddr(v) { v = String(v || "").trim(); return v.length >= 3 && v.length <= 40 && letters(v) >= 3 && v === cleanText(v); }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+  function toIntlWa(v) {
+    var d = digits(v);
+    if (d.indexOf("964") === 0) return d;
+    return "964" + d.replace(/^0+/, "");
+  }
+  function num(v) { return parseFloat(String(v).replace(/[,\s]/g, "")) || 0; }
+  function normalize(s) {
+    return String(s || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function loadList() {
+    try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function dupOffice(name, area) {
+    var n = normalize(name), a = normalize(area);
+    return loadList().some(function (o) {
+      if (!o || o.deleted || o.banned || o.rejected) return false;
+      return normalize((o.name && (o.name.ar || o.name.en)) || "") === n &&
+             normalize((o.area && (o.area.ar || o.area.en)) || "") === a;
+    });
+  }
+  function pricesValid() {
+    if (state.chosen.length === 0) return false;
+    return state.chosen.every(function (id) {
+      var p = state.prices[id];
+      if (!p || String(p.buy).trim() === "" || String(p.sell).trim() === "") return false;
+      var r = RANGES[id], b = num(p.buy), s = num(p.sell);
+      return b >= r[0] && b <= r[1] && s >= r[0] && s <= r[1] && s >= b;
+    });
+  }
+  function valid() {
+    return okName(state.name) && okAddr(state.area) && digits(state.wa).length >= 10 &&
+      !dupOffice(state.name, state.area) && pricesValid();
+  }
+
+  function submit() {
+    if (!valid()) return;
+    var now = Date.now();
+    var rec = {
+      id: "r" + now, pending: true, verified: false, active: true, code: "",
+      phone: toIntlWa(state.wa),
+      name: { ar: state.name.trim(), ku: state.name.trim(), en: state.name.trim() },
+      area: { ar: state.area.trim(), ku: state.area.trim(), en: state.area.trim() },
+      entries: state.chosen.map(function (id) {
+        return { d: id, buy: num(state.prices[id].buy), sell: num(state.prices[id].sell) };
+      }),
+      hawala: [], log: [], requestedAt: now, updatedAt: now, expiresAt: 0
+    };
+    var list = loadList();
+    list.push(rec);
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    state.done = true;
+    render();
+  }
+
+  function render() {
+    var d = t();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "en" ? "ltr" : "rtl";
+    document.title = d.title;
+    document.getElementById("title").textContent = d.title;
+    document.getElementById("backTop").textContent = d.back;
+
+    var langs = document.getElementById("langs");
+    langs.innerHTML = "";
+    [["ar", "العربية"], ["ku", "کوردی"], ["en", "English"]].forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = p[1];
+      if (state.lang === p[0]) b.className = "on";
+      b.addEventListener("click", function () { state.lang = p[0]; render(); });
+      langs.appendChild(b);
+    });
+
+    var app = document.getElementById("app");
+    if (state.done) {
+      app.innerHTML = '<div class="card"><h2>' + esc(d.doneTitle) + '</h2>' +
+        '<p class="ok">' + esc(d.done) + '</p>' +
+        '<div class="actions"><button type="button" class="ghost" id="apAgain">' + esc(d.again) + '</button>' +
+        '<a class="ghost" href="https://wa.me/' + WA_SUPPORT + '" target="_blank" rel="noopener">' + esc(d.waSupport) + '</a></div></div>';
+      document.getElementById("apAgain").addEventListener("click", function () {
+        state.done = false; state.name = ""; state.area = ""; state.wa = ""; state.chosen = []; state.prices = {};
+        render();
+      });
+      return;
+    }
+
+    var chips = DENOMS.map(function (id) {
+      return '<button type="button" data-denom="' + id + '"' + (state.chosen.indexOf(id) !== -1 ? ' class="on"' : '') + '>' + esc(d.denom[id]) + '</button>';
+    }).join("");
+
+    var rows = state.chosen.map(function (id) {
+      var p = state.prices[id] || { buy: "", sell: "" };
+      return '<div class="den"><div class="dl">' + esc(d.denom[id]) + '</div><div class="row2">' +
+        '<div><div class="cap">' + esc(d.buy) + '</div><input data-d="' + id + '" data-f="buy" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.buy) + '" /></div>' +
+        '<div><div class="cap">' + esc(d.sell) + '</div><input data-d="' + id + '" data-f="sell" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.sell) + '" /></div>' +
+        '</div><div class="rng">' + esc(d.rng + RANGES[id][0].toLocaleString("en-US") + " – " + RANGES[id][1].toLocaleString("en-US")) + '</div></div>';
+    }).join("");
+
+    app.innerHTML =
+      '<p class="note">' + esc(d.lead) + '</p>' +
+      '<div class="card"><h2>' + esc(d.hOffice) + '</h2>' +
+      '<label>' + esc(d.name) + '</label><input id="apName" type="text" maxlength="30" autocomplete="off" value="' + esc(state.name) + '" />' +
+      '<label>' + esc(d.area) + '</label><input id="apArea" type="text" maxlength="40" autocomplete="off" value="' + esc(state.area) + '" />' +
+      '<label>' + esc(d.wa) + '</label><input id="apWa" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" value="' + esc(state.wa) + '" /></div>' +
+      '<div class="card"><h2>' + esc(d.hPrices) + '</h2><p class="note">' + esc(d.hint) + '</p>' +
+      '<div class="chips" id="apChips">' + chips + '</div>' + rows + '</div>' +
+      '<div class="err" id="apErr"></div>' +
+      '<div class="actions"><button type="button" class="primary" id="apSend"' + (valid() ? "" : " disabled") + '>' + esc(d.send) + '</button></div>';
+
+    bind();
+  }
+
+  function bind() {
+    var g = function (id) { return document.getElementById(id); };
+    if (g("apName")) g("apName").addEventListener("input", function (e) {
+      e.target.value = cleanText(e.target.value).slice(0, 30); state.name = e.target.value; refresh();
+    });
+    if (g("apArea")) g("apArea").addEventListener("input", function (e) {
+      e.target.value = cleanText(e.target.value).slice(0, 40); state.area = e.target.value; refresh();
+    });
+    if (g("apWa")) g("apWa").addEventListener("input", function (e) {
+      e.target.value = e.target.value.replace(/[^\d\s+]/g, ""); state.wa = e.target.value; refresh();
+    });
+    var chips = document.querySelectorAll("#apChips button");
+    Array.prototype.forEach.call(chips, function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-denom"), i = state.chosen.indexOf(id);
+        if (i === -1) { state.chosen.push(id); if (!state.prices[id]) state.prices[id] = { buy: "", sell: "" }; }
+        else state.chosen.splice(i, 1);
+        render();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#app input[data-d]"), function (inp) {
+      inp.addEventListener("input", function () {
+        var id = inp.getAttribute("data-d"), f = inp.getAttribute("data-f");
+        if (!state.prices[id]) state.prices[id] = { buy: "", sell: "" };
+        inp.value = inp.value.replace(/[^\d.,]/g, "");
+        state.prices[id][f] = inp.value;
+        refresh();
+      });
+    });
+    if (g("apSend")) g("apSend").addEventListener("click", function () { if (valid()) submit(); else refresh(); });
+  }
+
+  function refresh() {
+    var btn = document.getElementById("apSend"), err = document.getElementById("apErr");
+    if (btn) btn.disabled = !valid();
+    if (!err) return;
+    var d = t();
+    if (!state.name && !state.area && !state.wa) { err.textContent = ""; return; }
+    if ((state.name || state.area) && !(okName(state.name) && okAddr(state.area))) { err.textContent = d.errName; return; }
+    if (state.name && state.area && dupOffice(state.name, state.area)) { err.textContent = d.errDup; return; }
+    if (state.wa && digits(state.wa).length < 10) { err.textContent = d.errWa; return; }
+    err.textContent = "";
+  }
+
+  render();
+})();
+</script>
+<script src="store.js"></script>
+</body>
+</html>

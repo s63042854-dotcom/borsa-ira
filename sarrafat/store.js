@@ -192,7 +192,7 @@
     try {
       var list = readLocal(), sum = 0, n = 0;
       (list || []).forEach(function (o) {
-        if (!o || o.deleted || o.banned || o.active === false) return;
+        if (!o || o.deleted || o.banned || o.active === false || o.pending || o.rejected) return;
         (o.entries || []).forEach(function (e) {
           if (e && String(e.d) === "100" && Number(e.sell) > 500) { sum += Number(e.sell); n++; }
         });
