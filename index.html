@@ -996,6 +996,7 @@ cityOffsets[city.name]=parseInt(val.value);
 }
 });
 localStorage.setItem('cityOffsets',JSON.stringify(cityOffsets));
+try{saveSharedSetting({cityOffsets:Object.keys(cityOffsets).map(function(k){return {n:k,v:cityOffsets[k]};})});}catch(e){}
 renderLocal();
 showBubble('تم الحفظ',1500);
 closeAll();
@@ -1089,6 +1090,13 @@ localStorage.setItem('zainCashNumber',s.zainCashNumber.trim());
 }
 if(typeof s.fibAccount==='string'&&s.fibAccount.trim()!=='')localStorage.setItem('fibAccount',s.fibAccount.trim());
 if(typeof s.fibName==='string'&&s.fibName.trim()!=='')localStorage.setItem('fibName',s.fibName.trim());
+if(Array.isArray(s.cityOffsets)){
+let m={};
+s.cityOffsets.forEach(function(x){if(x&&typeof x.n==='string'&&!isNaN(parseInt(x.v)))m[x.n]=parseInt(x.v);});
+let changed=false;
+for(let k in m){if(cityOffsets.hasOwnProperty(k)&&cityOffsets[k]!==m[k]){cityOffsets[k]=m[k];changed=true;}}
+if(changed){localStorage.setItem('cityOffsets',JSON.stringify(cityOffsets));try{buildCitiesAdminInputs();}catch(e){}}
+}
 }catch(e){}
 }
 
@@ -1098,6 +1106,8 @@ try{renderTickerAds();renderTickerAdAdminList();}catch(e){}
 try{var z=localStorage.getItem('zainCashNumber')||ZAIN_DEFAULT;var ze=document.getElementById('zainCashNumber');if(ze)ze.textContent=z;}catch(e){}
 try{renderFibAccount();}catch(e){}
 try{loadAdminSettings();}catch(e){}
+try{renderLocal();}catch(e){}
+try{refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);}catch(e){}
 }
 
 function loadSharedSettings(){
