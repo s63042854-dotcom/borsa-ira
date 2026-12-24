@@ -30,10 +30,12 @@
       var sell = 0, buy = 0, cur = [];
       j.data.forEach(function (r) {
         var code = QW_NAMES[String(r && r.name || "").trim()];
-        var s = qnum(r && r.sale), b = qnum(r && r.buy);
+        var rs = String(r && r.sale == null ? "" : r.sale).replace(/[,\s]/g, "");
+        var rb = String(r && r.buy == null ? "" : r.buy).replace(/[,\s]/g, "");
+        var s = Math.round(parseFloat(rs) || 0), b = Math.round(parseFloat(rb) || 0);
         if (!code || !(s > 0)) return;
         if (code === "USD") { sell = s; buy = b; return; }
-        cur.push({ name: code, sell: String(s), buy: String(b) });
+        cur.push({ name: code, sell: String(Number(rs)), buy: String(Number(rb)) });
       });
       if (!(sell > 500)) throw new Error("invalid");
       if (!(buy > 0)) buy = sell - 250;

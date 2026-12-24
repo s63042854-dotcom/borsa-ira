@@ -2037,10 +2037,11 @@ var num=function(v){return Math.round(parseFloat(String(v==null?'':v).replace(/[
 var sell=0,buy=0,cur=[];
 j.data.forEach(function(r){
 var code=PRIMARY_NAMES[String(r&&r.name||'').trim()];
-var sl=num(r&&r.sale),b=num(r&&r.buy);
+var rs=String(r&&r.sale==null?'':r.sale).replace(/[,\s]/g,''),rb=String(r&&r.buy==null?'':r.buy).replace(/[,\s]/g,'');
+var sl=Math.round(parseFloat(rs)||0),b=Math.round(parseFloat(rb)||0);
 if(!code||!(sl>0))return;
 if(code==='USD'){sell=sl;buy=b;return;}
-cur.push({name:code,sell:String(sl),buy:String(b)});
+cur.push({name:code,sell:String(Number(rs)),buy:String(Number(rb))});
 });
 if(!(sell>500))return null;
 if(!(buy>0))buy=sell-250;
