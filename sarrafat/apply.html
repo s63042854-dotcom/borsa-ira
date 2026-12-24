@@ -73,7 +73,7 @@
       errDenom: "اختر فئة واحدة على الأقل واكتب سعرها ضمن النطاق المسموح.",
       errDup: "هذا الاسم مسجّل بنفس المنطقة — تحقق من الاسم أو العنوان.",
       doneTitle: "وصل طلبك", done: "طلبك صار عند الإدارة — نراجعه ونرسل كود التفعيل على واتساب المكتب. ما تظهر بانتظار الموافقة.",
-      again: "إرسال طلب آخر", waSupport: "استفسر على واتساب",
+      again: "إرسال طلب آخر", waSupport: "استفسر على واتساب", paid: "عندك كود تفعيل منّا؟ ادخل من هنا",
       denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" }
     },
     ku: {
@@ -88,7 +88,7 @@
       errDenom: "لانیکەم یەک پلە هەڵبژێرە و نرخەکەی لە مەودای ڕێگەپێدراودا بنووسە.",
       errDup: "ئەم ناوە بە هەمان ناوچە تۆمارکراوە — ناو یان ناونیشان بپشکنە.",
       doneTitle: "داواکاریەکەت گەیشت", done: "داواکاریەکەت لای بەڕێوەبەرایەتیەیە — پێداچوونەوەی دەکەین و کۆدی چالاککردن بۆ واتساپی ئۆفیس دەنێرین. تا پەسەندکردن دەرناکەوێت.",
-      again: "داواکارییەکی تر بنێرە", waSupport: "لە واتساپ بپرسە",
+      again: "داواکارییەکی تر بنێرە", waSupport: "لە واتساپ بپرسە", paid: "کۆدی چالاککردنت هەیە؟ لێرەوە بچۆ ژوورەوە",
       denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" }
     },
     en: {
@@ -103,7 +103,7 @@
       errDenom: "Pick at least one note and enter its price within the allowed range.",
       errDup: "This name is registered in the same area — check the name or address.",
       doneTitle: "Request received", done: "Your request is with the admin — we review it and send the activation code to the office WhatsApp. It stays hidden until approved.",
-      again: "Send another request", waSupport: "Ask on WhatsApp",
+      again: "Send another request", waSupport: "Ask on WhatsApp", paid: "Already have an activation code? Enter here",
       denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" }
     }
   };
@@ -230,7 +230,8 @@
       '<div class="card"><h2>' + esc(d.hPrices) + '</h2><p class="note">' + esc(d.hint) + '</p>' +
       '<div class="chips" id="apChips">' + chips + '</div>' + rows + '</div>' +
       '<div class="err" id="apErr"></div>' +
-      '<div class="actions"><button type="button" class="primary" id="apSend"' + (valid() ? "" : " disabled") + '>' + esc(d.send) + '</button></div>';
+      '<div class="actions"><button type="button" class="primary" id="apSend"' + (valid() ? "" : " disabled") + '>' + esc(d.send) + '</button></div>' +
+      '<div class="actions"><a class="ghost" href="index.html#pay">' + esc(d.paid) + '</a></div>';
 
     bind();
   }

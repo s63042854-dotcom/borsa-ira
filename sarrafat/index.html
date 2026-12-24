@@ -217,7 +217,7 @@
       gapDiff: "الفارق لكل دولار",
       perUsd: "د.ع/$",
       gapNote: "البنك المركزي سعره رسمي ثابت، والسوق يتحرك — الفارق هو كم تدفع زيادة على كل دولار.",
-      signupBtn: "سجّل صيرفتك", navEx: "الصيرفات", navConv: "المحوّل", navGold: "الذهب",
+      signupBtn: "أضف صيرفتك", navEx: "الصيرفات", navConv: "المحوّل", navGold: "الذهب",
       demoNote: "بيانات تجريبية — الأسعار للعرض فقط",
       stepLabels: ["الكود", "بيانات المكتب", "الفئات والأسعار", "جاهز"],
       step1Title: "عندك كود منّا؟",
@@ -285,7 +285,7 @@
       gapDiff: "جیاوازی بۆ هەر دۆلارێک",
       perUsd: "د.ع/$",
       gapNote: "نرخی بانکی ناوەندی فەرمی و جێگیرە، بازاڕ دەجوڵێت — جیاوازیەکە ئەوەیە کە بۆ هەر دۆلارێک زیاتر دەدەیت.",
-      signupBtn: "سەرافەکەت تۆمار بکە", navEx: "سەرافەکان", navConv: "گۆڕینەوە", navGold: "زێڕ",
+      signupBtn: "سەرافەکەت زیاد بکە", navEx: "سەرافەکان", navConv: "گۆڕینەوە", navGold: "زێڕ",
       demoNote: "داتای تاقیکاری — نرخەکان تەنها بۆ پیشاندانن",
       stepLabels: ["کۆد", "زانیاری ئۆفیس", "پلەکان و نرخ", "تەواو"],
       step1Title: "کۆدت هەیە؟",
@@ -353,7 +353,7 @@
       gapDiff: "Gap per dollar",
       perUsd: "IQD/$",
       gapNote: "The Central Bank rate is fixed and official, the market moves — the gap is what you pay extra on every dollar.",
-      signupBtn: "Register your exchange", navEx: "Exchanges", navConv: "Converter", navGold: "Gold",
+      signupBtn: "Add your exchange", navEx: "Exchanges", navConv: "Converter", navGold: "Gold",
       demoNote: "Demo data — prices for display only",
       stepLabels: ["Code", "Office details", "Denominations", "Done"],
       step1Title: "Have a code?",
@@ -1079,11 +1079,12 @@
     if (dclicks >= 25) { dclicks = 0; location.href = "admin.html#k"; }
   });
 
-  document.getElementById("openSignup").addEventListener("click", openSignup);
+  document.getElementById("openSignup").addEventListener("click", function () { location.href = "apply.html"; });
   document.getElementById("sheet").addEventListener("click", function (e) {
     if (e.target === document.getElementById("sheet")) closeSignup();
   });
 
+  if (String(location.hash) === "#pay") openSignup();
   render();
 })();
 </script>

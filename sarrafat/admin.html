@@ -153,7 +153,7 @@
   function renderPending(list) {
     var box = document.getElementById("pendingWrap");
     if (!box) return;
-    if (!list.length) { box.innerHTML = ""; return; }
+    if (!list.length) { box.innerHTML = '<h3>طلبات التسجيل</h3><div class="card"><p class="sub">لا توجد طلبات جديدة — كل طلب تسجيل جديد يظهر هنا فوراً.</p></div>'; return; }
     box.innerHTML = '<h3>طلبات التسجيل (' + list.length + ')</h3>' + list.map(function (o) {
       var name = (o.name && (o.name.ar || o.name.en)) || "—";
       var area = (o.area && (o.area.ar || o.area.en)) || "—";
