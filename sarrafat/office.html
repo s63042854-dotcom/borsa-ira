@@ -316,7 +316,7 @@
       '<div class="err" id="prErr"></div><div class="ok" id="prOk"></div>' +
       '<div class="actions"><button class="primary" id="prSave">' + esc(d.update) + '</button></div></div>';
 
-    var logs = (o.log || []).slice(-10).reverse();
+    var logs = (o.log || []).filter(function (l) { return l && l.d && l.d !== "-"; }).slice(-10).reverse();
     var logHtml = logs.length ? logs.map(function (l) {
       return '<div class="logrow"><span>' + esc(d.denom[l.d]) + ': ' + l.buy + ' / ' + l.sell + '</span><span>' + esc(hm(l.at)) + '</span></div>';
     }).join("") : '<p class="note">' + esc(d.noLog) + '</p>';

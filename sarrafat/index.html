@@ -163,6 +163,7 @@
     <p class="note" id="aboutLead"></p>
     <ol class="aboutList" id="aboutList"></ol>
     <p class="aboutSoon" id="aboutSoon"></p>
+    <p class="aboutSoon" id="disclaimer"></p>
   </section>
 
   <div class="links"><a href="apply.html" id="applyLink"></a> · <a href="office.html" id="officeLink"></a></div>
@@ -210,6 +211,7 @@
         "لوحة المكتب مقفلة: يكتب المكتب اسمه وعنوانه وهاتفه فقط، والأسعار أرقام ضمن نطاق مسموح — بلا إعلانات ولا نصب.",
         "ثلاث لغات: عربي، کوردی، English — والبحث يتسامح مع أ/إ/آ وة/ه وى/ي."
       ],
+      disclaimer: "تنبيه: هذه المنصة تنشر أسعاراً معلنة من الصيرفات للإعلام والمقارنة فقط، ولا تقدم خدمات صرف أو وساطة مالية، ولا تتحمل أي مسؤولية عن أي تعامل يجري بينك وبين أي مكتب — تحقق من السعر والإيصال عند كل عملية.",
       aboutSoon: "قريبًا: أقرب صيرفة على الخريطة، تاريخ السعر آخر ٧ أيام، ويدجت للشاشة.", sparkLbl: "سوق الدولار (١٠٠$) — حركة مباشرة", per100: "د.ع/١٠٠$",
       gapTitle: "سعر السوق مقابل البنك المركزي",
       gapOff: "البنك المركزي (رسمي)",
@@ -278,6 +280,7 @@
         "پانێڵی ئۆفیس داخراوە: تەنها ناو، ناونیشان و ژمارە دەنووسێت، نرخ بە ژمارە و مەودای ڕێگەپێدراو — بێ ڕیکلام و بێ فێڵ.",
         "سێ زمان: عەرەبی، کوردی، English — گەڕان چاوپۆشی دەکات لە ا/أ/إ و ة/ه و ی/ي."
       ],
+      disclaimer: "ئاگاداری: ئەم پلاتفۆرمە تەنها نرخی ڕاگەیەنراوی سەرافەکان بۆ زانیاری و بەراورد بڵاو دەکاتەوە، خزمەتی ئاڵوگۆڕ یان ناوبژیوانی دارایی پێشکەش ناکات، و هیچ بەرپرسیارێتییەک لە هیچ مامەڵەیەک کە لە نێوان تۆ و ئۆفیسێکدا دەکرێت هەڵناگرێت — نرخ و پسووڵە بپشکنە لە هەر مامەڵەیەکدا.",
       aboutSoon: "بەم زووانە: نزیکترین سەرافە لەسەر نەخشە، مێژووی نرخ ٧ ڕۆژ، ویدجەت.", sparkLbl: "بازاڕی دۆلار (١٠٠$) — جووڵەی ڕاستەوخۆ", per100: "د.ع/١٠٠$",
       gapTitle: "نرخی بازاڕ بەرامبەر بانکی ناوەندی",
       gapOff: "بانکی ناوەندی (فەرمی)",
@@ -346,6 +349,7 @@
         "Locked office panel: the office writes only its name, address and phone; prices are numbers within an allowed range — no ads, no scams.",
         "Three languages: Arabic, Kurdish, English — search tolerates أ/إ/آ, ة/ه and ى/ي."
       ],
+      disclaimer: "Notice: this platform publishes exchange rates announced by the exchanges for information and comparison only. It does not provide exchange or brokerage services and bears no responsibility for any transaction between you and any office — verify price and receipt on every transaction.",
       aboutSoon: "Soon: nearest exchange on the map, 7-day price history, and home-screen widget.", sparkLbl: "USD market (100$) — live movement", per100: "IQD/100$",
       gapTitle: "Market price vs Central Bank",
       gapOff: "Central Bank (official)",
@@ -722,6 +726,7 @@
     document.getElementById("aboutTitle").textContent = d.aboutTitle;
     document.getElementById("aboutLead").textContent = d.aboutLead;
     document.getElementById("aboutSoon").textContent = d.aboutSoon;
+    document.getElementById("disclaimer").textContent = d.disclaimer;
     document.getElementById("aboutList").innerHTML = d.aboutItems.map(function (x) {
       return "<li>" + esc(x) + "</li>";
     }).join("");
