@@ -977,7 +977,7 @@ buildCitiesAdminInputs();
 renderTickerAdAdminList();
 renderGeneratedCodesList();
 renderSubscribersList();
-try{loadSarrafatPending();}catch(e){}
+try{loadSarrafatPending();sfStartWatch();}catch(e){}
 loadAdminSettings();
 loadInstallCounter();
 if(document.getElementById('m-sell'))document.getElementById('m-sell').value=st.sell;
@@ -2216,7 +2216,7 @@ try{new MutationObserver(function(){fitHeader();}).observe(document.documentElem
 var SF_COL="https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/sarrafat_offices";
 var SF_KEY=atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
 var SF_APPKEY="tajone_db2943d55314c7186478117f6c0ca83387c0";
-var _sfPending=[], _sfOffices=[], _sfLoaded=false;
+var _sfPending=[], _sfOffices=[], _sfLoaded=false, _sfSeen=-1, _sfWatch=null;
 function sfEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
 function sfNewCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return "SP-"+s.slice(0,4)+"-"+s.slice(4);}
 function sfMoney(v){return Number(v).toLocaleString("en-US");}
@@ -2251,6 +2251,7 @@ function finish(acc){
 var pend=[],offs=[];
 acc.forEach(function(o){ if(o.pending===true)pend.push(o); else if(!o.rejected&&!o.deleted)offs.push(o); });
 _sfLoaded=true;_sfPending=pend;_sfOffices=offs;
+if(_sfSeen<0)_sfSeen=_sfPending.length;
 renderSarrafatPending();renderSarrafatOffices();
 }
 }
@@ -2276,15 +2277,16 @@ return '<div style="background:#111;border:1px solid #444;border-radius:10px;pad
 }).join("");
 }
 function renderSarrafatCounters(){
-var now=Date.now(),total=_sfOffices.length,act=0,dis=0,exp=0,ban=0,ver=0;
+var now=Date.now(),total=_sfOffices.length,act=0,dis=0,exp=0,ban=0,ver=0,soon=0;
 _sfOffices.forEach(function(o){
 if(o.banned){ban++;return;}
 if(o.active===false){dis++;return;}
 if(o.expiresAt&&o.expiresAt<now){exp++;return;}
 act++;if(o.verified)ver++;
+if(o.expiresAt&&o.expiresAt>=now&&(o.expiresAt-now)<14*864e5)soon++;
 });
 var c=document.getElementById("sarrafatCounters");
-if(c)c.innerHTML="الإجمالي: "+total+" · نشطة: "+act+" · موقوفة: "+dis+" · منتهية: "+exp+" · محظورة: "+ban+" · موثّقة: "+ver;
+if(c)c.innerHTML="الإجمالي: "+total+" · نشطة: "+act+" · موقوفة: "+dis+" · منتهية: "+exp+" · محظورة: "+ban+" · موثّقة: "+ver+(soon?(" · تنتهي قريباً: "+soon):"");
 var pc=document.getElementById("sarrafatPendingCount");
 if(pc)pc.textContent=_sfPending.length?("("+_sfPending.length+")"):"";
 }
@@ -2301,6 +2303,7 @@ var st,col;
 if(o.banned){st="محظورة";col="#ff4757";}
 else if(o.active===false){st="موقوفة";col="#FFD700";}
 else if(o.expiresAt&&o.expiresAt<now){st="منتهية";col="#ff9f43";}
+else if(o.expiresAt&&(o.expiresAt-now)<14*864e5){st="تنتهي بعد "+Math.ceil((o.expiresAt-now)/864e5)+" يوم";col="#FFD700";}
 else{st="نشطة";col="#00FF88";}
 var ent=(o.entries||[]).map(function(e){return sfDenName(e.d)+": "+sfMoney(e.buy)+" / "+sfMoney(e.sell);}).join(" — ")||"لا فئات";
 return '<div style="background:#111;border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;text-align:right">'+
@@ -2321,20 +2324,42 @@ var rec=null;
 for(var i=0;i<_sfOffices.length;i++){if(_sfOffices[i].id===id){rec=_sfOffices[i];break;}}
 if(!rec)return;
 var nm=(rec.name&&rec.name.ar)||id;
+function sfNote(txt){rec.log=(rec.log||[]).concat([{d:"-",buy:0,sell:0,at:Date.now(),by:"الإدارة",note:txt}]).slice(-50);}
 if(act==="active"){
 rec.active=(rec.active===false);
 if(rec.active&&rec.expiresAt&&rec.expiresAt<Date.now())rec.expiresAt=Date.now()+365*864e5;
+sfNote(rec.active?"تفعيل":"تعطيل مؤقت");
 sfSave(rec,(rec.active?"تم تفعيل ":"تم تعطيل ")+nm,null,renderSarrafatOffices);
 }
 else if(act==="verify"){
 rec.verified=!rec.verified;
+sfNote(rec.verified?"منح توثيق":"سحب توثيق");
 sfSave(rec,(rec.verified?"تم توثيق ":"تم سحب توثيق ")+nm,null,renderSarrafatOffices);
 }
 else if(act==="delete"){
 if(!confirm("حذف «"+nm+"» من الظهور نهائياً؟"))return;
-rec.deleted=true;rec.active=false;
+rec.deleted=true;rec.active=false;sfNote("حذف");
 sfSave(rec,"تم حذف "+nm,null,function(){_sfOffices=_sfOffices.filter(function(x){return x.id!==id;});renderSarrafatOffices();});
 }
+}
+function sfNotify(txt){
+try{showBubble(txt,3500);}catch(e){}
+try{if(window.Notification&&Notification.permission==="granted"){new Notification("منصة الصيرفات",{body:txt});}}catch(e){}
+try{if(navigator.vibrate)navigator.vibrate(200);}catch(e){}
+}
+function sfPollPending(){
+fetch(SF_COL+"?pageSize=300&key="+SF_KEY,{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+var docs=(j&&j.documents)||[],names=[];
+docs.forEach(function(d){try{var o=JSON.parse(d.fields.data.stringValue);if(o&&o.pending===true)names.push((o.name&&(o.name.ar||o.name.en))||"مكتب");}catch(e){}});
+var c=names.length;
+if(_sfSeen>=0&&c>_sfSeen){sfNotify("📥 طلب تسجيل جديد: "+names.slice(_sfSeen).join("، "));try{loadSarrafatPending();}catch(e){}}
+_sfSeen=c;
+}).catch(function(){});
+}
+function sfStartWatch(){
+try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+if(_sfWatch)return;
+_sfWatch=setInterval(function(){try{sfPollPending();}catch(e){}},45000);
 }
 function sarrafatDecide(id,ok){
 var rec=null;
@@ -2343,8 +2368,8 @@ if(!rec)return;
 if(!ok&&!confirm("رفض طلب «"+((rec.name&&rec.name.ar)||id)+"»؟"))return;
 var now=Date.now();
 rec.pending=false;
-if(ok){rec.rejected=false;rec.active=true;rec.code=sfNewCode();rec.expiresAt=now+365*864e5;rec.log=(rec.log||[]).concat((rec.entries||[]).map(function(e){return {d:e.d,buy:e.buy,sell:e.sell,at:now,by:"الإدارة"};})).slice(-50);}
-else{rec.rejected=true;}
+if(ok){rec.rejected=false;rec.active=true;rec.code=sfNewCode();rec.expiresAt=now+365*864e5;rec.log=(rec.log||[]).concat((rec.entries||[]).map(function(e){return {d:e.d,buy:e.buy,sell:e.sell,at:now,by:"الإدارة"};})).concat([{d:"-",buy:0,sell:0,at:now,by:"الإدارة",note:"موافقة + كود"}]).slice(-50);}
+else{rec.rejected=true;rec.log=(rec.log||[]).concat([{d:"-",buy:0,sell:0,at:now,by:"الإدارة",note:"رفض"}]).slice(-50);}
 sfSave(rec,ok?("تمت الموافقة — الكود "+rec.code):"تم رفض الطلب",null,function(){
 _sfPending=_sfPending.filter(function(x){return x.id!==id;});
 if(ok)_sfOffices=_sfOffices.concat([rec]);
