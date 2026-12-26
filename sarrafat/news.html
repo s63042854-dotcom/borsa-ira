@@ -97,19 +97,17 @@
   function renderDetail(id) {
     var it = items.filter(function (i) { return i.id === id; })[0];
     if (!it) { location.hash = ""; return; }
-    var paras = String(it.summary || "").split("\n").filter(function (x) { return x.trim(); })
+    var paras = String(it.body || it.summary || "").split("\n").filter(function (x) { return x.trim(); })
       .map(function (x) { return '<p class="dbody">' + esc(x) + '</p>'; }).join("");
+    var safe = /^https:\/\//.test(it.url || "");
     document.getElementById("detailView").innerHTML =
       '<a class="back" href="#">‹ كل الأخبار</a>' +
       '<div class="dmeta"><span class="tag ' + esc(it.tag) + '">' + esc(TAGS[it.tag] || it.tag) + '</span>' +
       '<span class="date">' + fmt(it.date) + '</span></div>' +
       '<h1 class="dtitle">' + esc(it.title) + '</h1>' +
       (paras || '<p class="dbody">التفاصيل متاحة عبر رابط المصدر.</p>') +
-      '<div class="dbtns">' +
-        '<a class="dbtn main" href="' + esc(it.url) + '" target="_blank" rel="noopener">فتح الخبر في المصدر ↗</a>' +
-        (it.pdf ? '<a class="dbtn" href="' + esc(it.pdf) + '" target="_blank" rel="noopener">تحميل ملف الإعلان (PDF) ↗</a>' : '') +
-      '</div>' +
-      '<div class="dsrc">المصدر: ' + esc(it.src || "—") + ' · الملخص من إعداد التطبيق والعنوان كما ورد في المصدر</div>';
+      (safe ? '<div class="dbtns"><a class="dbtn main" href="' + esc(it.url) + '" target="_blank" rel="noopener">فتح الخبر في المصدر ↗</a></div>' : '') +
+      '<div class="dsrc">المصدر: ' + esc(it.src || "—") + (it.body ? ' · نص الإعلان الرسمي' : ' · ملخص من إعداد التطبيق') + '</div>';
   }
 
   function route() {
