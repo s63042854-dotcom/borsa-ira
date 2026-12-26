@@ -601,17 +601,19 @@ showBubble('تم إعادة التعيين',1500);
 }catch(e){}
 }
 
-function showPriceNotification(newPrice,trend){
+function showPriceNotification(newPrice,trend,delta){
 const notif=document.getElementById('priceNotification');
 if(!notif)return;
 const icon=trend==='up'?'📈':(trend==='down'?'📉':'➡️');
 const arrow=trend==='up'?'▲':(trend==='down'?'▼':'●');
 const color=trend==='up'?'#00FF88':(trend==='down'?'#ff4757':'#FFD700');
+var amt=Math.abs(Math.round(Number(delta)||0));
+var msg=trend==='up'?('صعد السوق '+amt.toLocaleString("en-US")+' دينار'):(trend==='down'?('نزل السوق '+amt.toLocaleString("en-US")+' دينار'):'السعر الآن');
 document.getElementById('notifIcon').innerHTML=icon;
-document.getElementById('notifText').innerHTML=arrow+' السعر الآن: '+Math.round(newPrice).toLocaleString("en-US")+' IQD';
+document.getElementById('notifText').innerHTML=arrow+' '+msg+' — '+Math.round(newPrice).toLocaleString("en-US")+' د.ع';
 notif.style.borderColor=color;
 notif.classList.add('show');
-setTimeout(()=>notif.classList.remove('show'),2500);
+setTimeout(()=>notif.classList.remove('show'),3500);
 }
 
 function formatNumber(value,currencyKey){
@@ -1693,7 +1695,7 @@ if(lower.includes('خصوص')||lower.includes('privacy')){
 return'🔒 <b>الخصوصية:</b><br>هذا التطبيق لا يطلب بيانات شخصية حساسة.<br>البيانات المحلية مثل الاشتراك والأكواد تُحفظ على نفس الجهاز داخل المتصفح.';
 }
 if(lower.includes('برنامج')||lower.includes('مميزات')||lower.includes('ماهي')||lower.includes('شنو')){
-return'📱 <b>مميزات البرنامج:</b><br>- أسعار المحافظات<br>- العملات الأجنبية<br>- 🔔 إشعارات ذكية عند تحرّك السعر: ارتفاع 250 د.ع أو انخفاض 500 د.ع فأكثر — مع ذكر مبلغ الزيادة أو النقصان<br>- 🤖 المساعد الذكي AI (PRO)<br>- 🖩 حاسبة الصرف المفصلة (PRO)<br>- 🔑 اشتراك سنوي 100 دولار — سنة كاملة';
+return'📱 <b>مميزات البرنامج:</b><br>- أسعار المحافظات<br>- العملات الأجنبية<br>- 🔔 إشعارات ذكية عند تحرّك السعر: ارتفاع 100 د.ع أو انخفاض 100 د.ع فأكثر — «صعد السوق ١٠٠ دينار» أو «نزل السوق ١٠٠ دينار» مع ذكر المبلغ<br>- 🤖 المساعد الذكي AI (PRO)<br>- 🖩 حاسبة الصرف المفصلة (PRO)<br>- 🔑 اشتراك سنوي 100 دولار — سنة كاملة';
 }
 if(lower.includes('اشتراك')||lower.includes('كود')||lower.includes('شهري')||lower.includes('سنوي')){
 return'🔑 <b>الاشتراك:</b><br>الاشتراك سنوي 100 دولار — كود واحد يفتح كل المميزات سنة كاملة.<br>يدفع بالدينار بما يعادل 100 دولار حسب سعر الصرف يوم الدفع.<br>بعد انتهاء المدة يقفل الاشتراك أوتوماتيكياً حتى إدخال كود جديد.';
@@ -2014,7 +2016,7 @@ st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
 st.lastUpdate=new Date().toLocaleTimeString('en-US');
 try{recordRealPrice(st.sell);}catch(e){}
 try{refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);}catch(e){}
-try{if(st.prevSell&&st.prevSell!==st.sell&&Math.abs(st.sell-st.prevSell)/st.prevSell>0.0005)showPriceNotification(st.sell,st.trend);}catch(e){}
+try{var dSell=st.sell-st.prevSell;if(st.prevSell&&Math.abs(dSell)>=100)showPriceNotification(st.sell,st.trend,dSell);}catch(e){}
 try{renderLocal();updateMiniTimes();}catch(e){}
 if(foreignLive&&data.currencies&&data.currencies.length){
 try{
