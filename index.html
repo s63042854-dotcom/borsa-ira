@@ -374,7 +374,8 @@ img,canvas,video{max-width:100%}
 </div>
 <div style="text-align:center;margin-top:2px"><div class="title-trigger" id="mainTitle" onclick="bubbleClick(event)">بُورْصَة العِرَاق العَالَمِيَّة</div></div>
 <style>
-.quickRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 12px 8px}
+.quickRow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 12px 8px}
+.quickNews{border-color:rgba(212,175,55,.85)!important;background:linear-gradient(180deg,#241d0b,#0b0b0b)!important;box-shadow:inset 0 0 18px rgba(212,175,55,.16),0 4px 12px rgba(0,0,0,.55)!important}
 .quickBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px 9px;border-radius:14px;border:1px solid rgba(212,175,55,.55);background:linear-gradient(180deg,#1b170d,#090909);text-decoration:none;box-shadow:inset 0 0 16px rgba(212,175,55,.09),0 4px 12px rgba(0,0,0,.55)}
 .quickBtn:active{transform:scale(.97)}
 .quickBtn .qi{font-size:22px;line-height:1.15}
@@ -382,6 +383,7 @@ img,canvas,video{max-width:100%}
 .quickBtn .qs{font-size:10px;font-weight:700;color:#b3a888;line-height:1.4;text-align:center}
 </style>
 <div class="quickRow" id="quickRow">
+<a class="quickBtn quickNews" href="sarrafat/news.html"><span class="qi">&#128240;</span><span class="qt" id="qtNews">الأخبار</span><span class="qs" id="qsNews">إعلانات وإفصاحات يومية</span></a>
 <a class="quickBtn" href="sarrafat/index.html"><span class="qi">&#127978;</span><span class="qt" id="qtEx">الصيرفات</span><span class="qs" id="qsEx">أسعار البيع والشراء</span></a>
 <a class="quickBtn" href="sarrafat/mohawwil.html"><span class="qi">&#128260;</span><span class="qt" id="qtConv">المحوّل</span><span class="qs" id="qsConv">تحويل العملات</span></a>
 <a class="quickBtn" href="sarrafat/gold.html"><span class="qi">&#129351;</span><span class="qt" id="qtGold">الذهب</span><span class="qs" id="qsGold">مثقال ٢٤ · ٢١ · ١٨</span></a>
@@ -544,6 +546,8 @@ document.getElementById('qtConv').innerHTML="Converter";
 document.getElementById('qsConv').innerHTML="Currency conversion";
 document.getElementById('qtGold').innerHTML="Gold";
 document.getElementById('qsGold').innerHTML="Mithqal 24 · 21 · 18";
+document.getElementById('qtNews').innerHTML="News";
+document.getElementById('qsNews').innerHTML="Daily announcements";
 }else{
 document.documentElement.lang='ar';
 document.documentElement.dir='rtl';
@@ -573,6 +577,8 @@ document.getElementById('qtConv').innerHTML="المحوّل";
 document.getElementById('qsConv').innerHTML="تحويل العملات";
 document.getElementById('qtGold').innerHTML="الذهب";
 document.getElementById('qsGold').innerHTML="مثقال ٢٤ · ٢١ · ١٨";
+document.getElementById('qtNews').innerHTML="الأخبار";
+document.getElementById('qsNews').innerHTML="إعلانات وإفصاحات يومية";
 }
 renderForeign();
 renderLocal();
