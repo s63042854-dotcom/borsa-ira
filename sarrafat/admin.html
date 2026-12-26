@@ -33,14 +33,17 @@
   .logrow { display:flex; justify-content:space-between; font-size:11px; padding:5px 0; border-bottom:1px dashed var(--line); color:#33433c; }
   .logrow:last-child { border-bottom:0; }
   h3 { font-size:12px; margin:14px 0 6px; color:var(--muted); font-weight:800; }
+  .gateTitle { font-size:18px; font-weight:800; color:var(--text); margin:0 0 10px; }
+  #lockOut { position:fixed; top:10px; left:10px; z-index:50; border:1px solid #b9c5c0; background:#fff; color:#2b3a34; border-radius:10px; padding:8px 12px; font-size:11px; font-weight:700; font-family:inherit; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.08); }
 </style>
 </head>
 <body>
 
 <div class="gate" id="gate">
   <div class="box">
-    <p id="gateText"></p>
+    <p id="gateText" class="gateTitle"></p>
     <div id="gatePass" style="display:none">
+      <div class="sub" style="margin-bottom:8px">أدخل كلمة السر للمتابعة</div>
       <input id="pw" class="mask" type="text" autocomplete="off" placeholder="كلمة السر" />
       <div class="err" id="pwErr"></div>
       <div class="btns" style="justify-content:center"><button type="button" id="pwGo" class="on">دخول</button></div>
@@ -49,7 +52,7 @@
 </div>
 
 <div class="wrap" id="panel" style="display:none">
-  <div class="row"><h1>لوحة الإدارة</h1><button type="button" class="btns" id="lockOut" style="border:1px solid #b9c5c0;background:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700">قفل</button></div>
+  <div class="row"><h1>لوحة الإدارة</h1><button type="button" id="lockOut">قفل</button></div>
   <div id="errTop" class="err"></div>
   <div id="pendingWrap"></div>
   <div id="list"></div>
@@ -82,7 +85,7 @@
     try { localStorage.setItem(ALOG, JSON.stringify(l.slice(-200))); } catch (e) {}
   }
   function merged() {
-    var saved = loadSaved().filter(function (x) { return !isDemoRec(x); });
+    var saved = loadSaved().filter(function (x) { return !isDemoRec(x) && !x.purged; });
     var out = DEMO.map(function (d) { var s = saved.filter(function (x) { return x.id === d.id; })[0]; return s || d; });
     saved.forEach(function (s) { if (!DEMO.some(function (d) { return d.id === s.id; })) out.push(s); });
     return out;
@@ -112,6 +115,7 @@
   var gate = document.getElementById("gate");
   function showPass() {
     var gp = document.getElementById("gatePass");
+    document.getElementById("gateText").textContent = "لوحة الإدارة";
     gp.style.display = "block";
     try { document.getElementById("pw").focus(); } catch (e) {}
   }
@@ -137,6 +141,7 @@
     document.getElementById("pw").value = "";
     document.getElementById("pwErr").textContent = "";
     document.getElementById("gatePass").style.display = "none";
+    document.getElementById("gateText").textContent = "";
     document.getElementById("panel").style.display = "none";
     gate.style.display = "flex";
   });
@@ -175,7 +180,7 @@
     var all = merged();
     renderPending(all.filter(function (o) { return o.pending === true; }));
     var offices = all.filter(function (o) { return o.pending !== true && !o.rejected; });
-    box.innerHTML = offices.map(function (o) {
+    box.innerHTML = !offices.length ? '<div class="card"><p class="sub">لا توجد صيرفات مسجّلة بعد.</p></div>' : offices.map(function (o) {
       var st = statusOf(o);
       var name = (o.name && (o.name.ar || o.name.en || o.name.ku)) || "—";
       var area = (o.area && (o.area.ar || o.area.en)) || "—";
@@ -207,7 +212,8 @@
         '<button type="button" data-act="edit" data-id="' + o.id + '">تعديل الأسعار</button>' +
         (o.deleted
           ? '<button type="button" data-act="restore" data-id="' + o.id + '">استعادة</button>'
-          : '<button type="button" class="danger" data-act="remove" data-id="' + o.id + '">حذف</button>') +
+          : '<button type="button" class="danger" data-act="remove" data-id="' + o.id + '">إخفاء</button>') +
+        '<button type="button" class="danger" data-act="purge" data-id="' + o.id + '">حذف نهائي</button>' +
         '</div>' + prices + '</div>';
     }).join("");
     bindList();
@@ -244,6 +250,7 @@
         }
         else if (act === "reject") { o.pending = false; o.rejected = true; alogAdd(name + ": رفض الطلب"); }
         else if (act === "restore") { o.deleted = false; alogAdd(name + ": استعادة"); }
+        else if (act === "purge") { o.purged = true; o.deleted = true; o.updatedAt = Date.now(); alogAdd(name + ": حذف نهائي"); }
         else if (act === "edit") { persist(o); state.editing = id; render(); return; }
         else if (act === "cancelEdit") { state.editing = null; render(); return; }
         else if (act === "savePrices") { savePrices(o, id); return; }
