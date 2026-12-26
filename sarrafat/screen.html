@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة الأسعار</title>
+<style>
+  :root { --gold:#d4af37; --gold-dim:#9a7d2c; --bg:#0b0b0b; --row:#151515; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:#fff; font-family: "Segoe UI", Tahoma, Arial, sans-serif; overflow:hidden; }
+  .frame { position:fixed; inset:2vmin; border:0.55vmin solid var(--gold); border-radius:1.4vmin; padding:2.2vmin 3vmin; display:flex; flex-direction:column; }
+  .frame::after { content:""; position:absolute; inset:1vmin; border:0.2vmin solid rgba(212,175,55,.28); border-radius:1vmin; pointer-events:none; }
+  .head { display:flex; align-items:center; justify-content:center; gap:1.6vmin; flex-wrap:wrap; }
+  .nm { font-size:5.2vmin; font-weight:900; color:var(--gold); line-height:1.1; }
+  .ver { font-size:3vmin; color:var(--gold); border:0.3vmin solid var(--gold); border-radius:50%; width:5vmin; height:5vmin; display:flex; align-items:center; justify-content:center; }
+  .area { text-align:center; font-size:2.4vmin; color:#9d9d9d; margin:0.8vmin 0 1.6vmin; }
+  .tbl { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .hdrow, .row { display:grid; grid-template-columns: 1.2fr 1fr 1fr; align-items:center; }
+  .hdrow { border-top:0.3vmin solid var(--gold-dim); border-bottom:0.2vmin solid #4a4028; padding:1vmin 0; font-size:2.2vmin; color:var(--gold); font-weight:800; }
+  .row { padding:1.4vmin 0; border-bottom:0.15vmin solid #262626; font-size:4.4vmin; font-weight:900; }
+  .row:nth-child(even) { background:var(--row); }
+  .cell { padding:0 1.5vmin; }
+  .den { color:#ffffff; text-align:right; }
+  .buy { text-align:center; color:#e07a70; }
+  .sell { text-align:center; color:#7fe3a1; }
+  .headsub { display:flex; justify-content:center; gap:8vmin; font-size:2.2vmin; }
+  .foot { display:flex; align-items:center; justify-content:space-between; gap:2vmin; padding-top:1.2vmin; border-top:0.25vmin solid #4a4028; font-size:1.9vmin; color:#8d8d8d; }
+  .stamp { color:var(--gold); font-weight:800; }
+  .msg { flex:1; display:flex; align-items:center; justify-content:center; font-size:3vmin; color:#bbb; text-align:center; }
+  .dot { color:#7fe3a1; }
+  #fsBtn { position:fixed; bottom:1.5vmin; left:1.5vmin; background:transparent; color:var(--gold); border:0.25vmin solid var(--gold-dim); border-radius:2vmin; font-size:1.8vmin; padding:0.8vmin 1.8vmin; font-family:inherit; cursor:pointer; opacity:.35; z-index:5; }
+  #fsBtn:hover { opacity:1; }
+  @media (orientation: portrait) {
+    .row { font-size:5.2vmin; }
+    .nm { font-size:6.4vmin; }
+    .area { font-size:3vmin; }
+  }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div id="body" class="msg">جاري التحميل…</div>
+</div>
+<button id="fsBtn" type="button" onclick="toggleFs()">⛶ ملء الشاشة</button>
+<script>
+(function () {
+  "use strict";
+  var PROJECT = "iraq-stock-b3561-6e5df";
+  var API_KEY = atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
+  var ROOT = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/sarrafat_offices";
+  var DENOMS = ["100", "50", "25", "25k", "10k", "5k"];
+  var LABEL = { "100": "١٠٠ دولار", "50": "٥٠ دولار", "25": "٢٥ دولار", "25k": "٢٥٬٠٠٠ د.ع", "10k": "١٠٬٠٠٠ د.ع", "5k": "٥٬٠٠٠ د.ع" };
+  var params = new URLSearchParams(location.search);
+  var OID = (params.get("id") || "").trim();
+  var OCODE = (params.get("code") || "").trim().toUpperCase();
+  var office = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function money(n) { var v = Number(n); return isFinite(v) ? Math.round(v).toLocaleString("en-US") : "—"; }
+  function hhmm(ts) { if (!ts) return "—"; var d = new Date(Number(ts)); function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getHours()) + ":" + p(d.getMinutes()); }
+
+  function parseDoc(d) {
+    try { var o = JSON.parse(d.fields.data.stringValue || "null"); if (o && !o.id) o.id = String(d.name || "").split("/").pop(); return o; } catch (e) { return null; }
+  }
+
+  function fetchOne(id, cb) {
+    fetch(ROOT + "/" + encodeURIComponent(id) + "?key=" + API_KEY, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { cb(j ? parseDoc(j) : null); })
+      .catch(function () { cb(null); });
+  }
+
+  function fetchByCode(code, cb) {
+    var out = [];
+    function page(token) {
+      var u = ROOT + "?key=" + API_KEY + "&pageSize=300" + (token ? "&pageToken=" + encodeURIComponent(token) : "");
+      fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) { cb(null); return; }
+        (j.documents || []).forEach(function (d) { var o = parseDoc(d); if (o && String(o.code || "").toUpperCase() === code) out.push(o); });
+        if (out.length) { cb(out[0]); return; }
+        if (j.nextPageToken) page(j.nextPageToken); else cb(null);
+      }).catch(function () { cb(null); });
+    }
+    page("");
+  }
+
+  function blocked(o) {
+    return !o || o.deleted || o.banned || o.rejected || o.pending || o.active === false || (o.expiresAt && o.expiresAt < Date.now());
+  }
+
+  function render() {
+    var box = document.getElementById("body");
+    if (!OID && !OCODE) { box.innerHTML = "افتح هذه الصفحة برابط الصيرفة: screen.html?code=SP-XXXX-XXXX"; return; }
+    if (!office) { box.innerHTML = "لا توجد بيانات لهذا المكتب."; return; }
+    if (blocked(office)) { box.innerHTML = "هذه الشاشة غير متاحة حالياً."; return; }
+
+    var nm = (office.name && (office.name.ar || office.name.en)) || "—";
+    var ar = (office.area && (office.area.ar || office.area.en)) || "";
+    var rows = DENOMS.map(function (id) {
+      var e = (office.entries || []).filter(function (x) { return x && x.d === id && Number(x.sell) > 0; })[0];
+      if (!e) return "";
+      return '<div class="row"><div class="cell den">' + esc(LABEL[id]) + '</div>' +
+        '<div class="cell buy">' + money(e.buy) + '</div>' +
+        '<div class="cell sell">' + money(e.sell) + '</div></div>';
+    }).join("");
+    if (!rows) { box.innerHTML = "لم تُعلن الصيرفة أسعارها بعد."; return; }
+
+    box.className = "";
+    box.innerHTML =
+      '<div class="head"><div class="nm">' + esc(nm) + '</div>' + (office.verified ? '<div class="ver">✓</div>' : '') + '</div>' +
+      '<div class="area">' + esc(ar) + '</div>' +
+      '<div class="tbl">' +
+        '<div class="hdrow"><div class="cell den">الفئة</div><div class="cell buy">يشتري منك</div><div class="cell sell">يبيع لك</div></div>' +
+        rows +
+      '</div>' +
+      '<div class="foot"><span class="stamp">آخر تحديث: ' + hhmm(office.updatedAt) + '</span><span>البورصة العراقية العالمية — أسعار معلنة من الصيرفة نفسها</span></div>';
+  }
+
+  function load() {
+    if (OID) fetchOne(OID, function (o) { office = o; render(); });
+    else if (OCODE) fetchByCode(OCODE, function (o) { office = o; render(); });
+    else render();
+  }
+
+  window.toggleFs = function () {
+    var el = document.documentElement;
+    if (!document.fullscreenElement) { (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); }
+    else { (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document); }
+  };
+
+  load();
+  setInterval(load, 45000);
+})();
+</script>
+</body>
+</html>

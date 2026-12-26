@@ -104,6 +104,11 @@
       secLog: "آخر التغييرات", noLog: "لا توجد تغييرات بعد.",
       exp: "الاشتراك حتى", oldTag: "قديم", lastUpd: "آخر تحديث", notSet: "—",
       demo: "نسخة تجريبية — البيانات محفوظة على هذا الجهاز فقط",
+      screenTitle: "شاشة الأسعار للتلفزيون",
+      screenNote: "افتح هذا الرابط على تلفزيون المحل — يظهر اسم صيرفتك وأسعارك ويتحدّث وحده، بلا تسجيل.",
+      screenCopy: "نسخ الرابط", screenOpen: "فتح الشاشة", screenCopied: "تم النسخ ✓",
+      alertTitle: "سعر أفضل عند غيرك",
+      alertNote: "صيرفة أخرى في محافظتك تعطي سعراً أفضل — حدّث أسعارك حتى تبقى بالمنافسة.",
       rng: "المسموح: ",
       denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" }
     },
@@ -130,6 +135,11 @@
       secLog: "دوایین گۆڕانکاریەکان", noLog: "هیچ گۆڕانکاریەک نییە.",
       exp: "بەشداری تا", oldTag: "کۆن", lastUpd: "دوایین نوێکردنەوە", notSet: "—",
       demo: "وەشانی تاقیکاری — داتا تەنها لەم ئامێرەدایە",
+      screenTitle: "شاشەی نرخ بۆ تەلەفیزیۆن",
+      screenNote: "ئەم لینکە لەسەر تەلەفیزیۆنی ئۆفیس بکەرەوە — ناوی سەرافەکەت و نرخەکانت دەردەکەوێت و خۆی نوێ دەبێتەوە، بەبێ تۆمارکردن.",
+      screenCopy: "کۆپیکردنی لینک", screenOpen: "کردنەوەی شاشە", screenCopied: "کۆپی کرا ✓",
+      alertTitle: "نرخی باشتر لای ئەوانی تر",
+      alertNote: "سەرافەیەکی تر لە پارێزگاکەت نرخی باشتر دەدات — نرخەکانت نوێ بکەرەوە.",
       rng: "ڕێگەپێدراو: ",
       denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" }
     },
@@ -156,6 +166,11 @@
       secLog: "Recent changes", noLog: "No changes yet.",
       exp: "Subscription until", oldTag: "Stale", lastUpd: "Last update", notSet: "—",
       demo: "Demo build — data stored on this device only",
+      screenTitle: "TV price screen",
+      screenNote: "Open this link on the shop TV — it shows your name and prices and refreshes by itself, no login needed.",
+      screenCopy: "Copy link", screenOpen: "Open screen", screenCopied: "Copied ✓",
+      alertTitle: "Someone offers a better price",
+      alertNote: "Another office in your city has a better price — update yours to stay competitive.",
       rng: "Allowed: ",
       denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" }
     }
@@ -278,6 +293,51 @@
       '<button class="primary" id="lgNext">' + esc(d.confirm) + '</button></div></div>';
   }
 
+  function cityKey(o) {
+    var a = (o && o.area && (o.area.ar || o.area.en)) || "";
+    return String(a).split(/[-–—,،(\/]/)[0].trim();
+  }
+
+  function marketAlertHtml(o, d) {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { list = []; }
+    var city = cityKey(o);
+    if (!city) return "";
+    var better = [];
+    DENOMS.forEach(function (id) {
+      var mine = (o.entries || []).filter(function (x) { return x && x.d === id; })[0];
+      if (!mine) return;
+      var bestSell = null, bestBuy = null, whoSell = null, whoBuy = null;
+      list.forEach(function (x) {
+        if (!x || x.id === o.id || x.deleted || x.banned || x.rejected || x.pending || x.active === false) return;
+        if (cityKey(x) !== city) return;
+        var e = (x.entries || []).filter(function (y) { return y && y.d === id; })[0];
+        if (!e) return;
+        if (Number(e.sell) > 0 && (bestSell === null || Number(e.sell) < bestSell)) { bestSell = Number(e.sell); whoSell = x; }
+        if (Number(e.buy) > 0 && (bestBuy === null || Number(e.buy) > bestBuy)) { bestBuy = Number(e.buy); whoBuy = x; }
+      });
+      if (bestSell !== null && Number(mine.sell) > bestSell) {
+        better.push(esc(d.denom[id]) + " — " + esc(d.sell) + " " + bestSell.toLocaleString("en-US") + " (" + esc((whoSell.name && (whoSell.name.ar || whoSell.name.en)) || "") + ")");
+      }
+      if (bestBuy !== null && Number(mine.buy) < bestBuy) {
+        better.push(esc(d.denom[id]) + " — " + esc(d.buy) + " " + bestBuy.toLocaleString("en-US") + " (" + esc((whoBuy.name && (whoBuy.name.ar || whoBuy.name.en)) || "") + ")");
+      }
+    });
+    if (!better.length) return "";
+    return '<div class="card" style="border-color:#e6c76a;background:#fff9ec"><h2>⚠️ ' + esc(d.alertTitle) + ' — ' + esc(city) + '</h2>' +
+      better.slice(0, 4).map(function (s) { return '<div class="logrow"><span>' + s + '</span></div>'; }).join("") +
+      '<p class="note">' + esc(d.alertNote) + '</p></div>';
+  }
+
+  function screenCardHtml(o, d) {
+    var url = "screen.html?id=" + encodeURIComponent(o.id || "");
+    return '<div class="card"><h2>' + esc(d.screenTitle) + '</h2>' +
+      '<p class="note">' + esc(d.screenNote) + '</p>' +
+      '<input type="text" readonly id="scrUrl" value="' + esc(url) + '" />' +
+      '<div class="actions"><button class="ghost" id="scrCopy">' + esc(d.screenCopy) + '</button>' +
+      '<button class="primary" id="scrOpen">' + esc(d.screenOpen) + '</button></div></div>';
+  }
+
   function dashHtml(d) {
     var o = state.office;
     var stale = o.updatedAt && (Date.now() - o.updatedAt) > OLD_MS;
@@ -323,7 +383,7 @@
 
     var logCard = '<div class="card"><h2>' + esc(d.secLog) + '</h2>' + logHtml + '</div>';
 
-    return head + data + prices + logCard;
+    return head + marketAlertHtml(o, d) + screenCardHtml(o, d) + data + prices + logCard;
   }
 
   function hm(ts) {
@@ -450,6 +510,23 @@
     state.vtry = ""; state.err = ""; state.step = 2;
     render();
   }
+
+  document.addEventListener("click", function (e) {
+    var tgt = e.target && e.target.closest ? e.target.closest("#scrCopy,#scrOpen") : null;
+    if (!tgt) return;
+    var inp = document.getElementById("scrUrl");
+    if (!inp) return;
+    var abs = location.origin + location.pathname.replace(/office\.html$/, "") + inp.value;
+    if (tgt.id === "scrOpen") { window.open(abs, "_blank"); return; }
+    var dd = t();
+    var restore = function () { tgt.textContent = dd.screenCopy; };
+    var done = function () { tgt.textContent = dd.screenCopied; setTimeout(restore, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(abs).then(done, function () { inp.select(); try { document.execCommand("copy"); } catch (er) {} done(); });
+    } else {
+      inp.select(); try { document.execCommand("copy"); } catch (er) {} done();
+    }
+  });
 
   state.step = 1;
   render();
