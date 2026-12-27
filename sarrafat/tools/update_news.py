@@ -285,6 +285,8 @@ IMPORTANT = {
 
 def score_item(it):
     t = str(it.get("title", ""))
+    if it.get("tag") in ("fx", "irq"):
+        return 6 if it.get("tag") == "fx" else 5
     sc = 0
     for k, words in IMPORTANT.items():
         if any(w in t for w in words):
@@ -292,10 +294,19 @@ def score_item(it):
     return sc
 
 
+IRAQ_WORDS = ("العراق", "العراقي", "بغداد", "أربيل", "البصرة", "النجف", "كربلاء", "الموصل",
+              "الكهرباء", "الموازنة", "الدينار", "الحشد", "الإقليم", "كردستان")
+
+
 def retag(it):
+    """وسم الخبر: الدولار أولاً، ثم أخبار العراق، وإلا اقتصاد عالمي."""
     t = str(it.get("title", ""))
     if any(w in t for w in ("الدينار", "سعر الدولار", "الدولار")):
         it["tag"] = "fx"
+    elif any(w in t for w in IRAQ_WORDS):
+        it["tag"] = "irq"
+    elif it.get("tag") not in ("ann", "mkt", "reg"):
+        it["tag"] = "eco"
     return it
 
 
@@ -348,7 +359,7 @@ def main():
     fresh = []
     fresh += sky_new(have, seen_titles, limit=5)
     fresh += asharq_new(have, seen_titles, limit=4)
-    fresh += ina_new(have, seen_titles, limit=4)
+    fresh += ina_new(have, seen_titles, limit=6)
     fresh += cnbc_new(have, seen_titles, limit=5)
     fresh += aljazeera_new(have, seen_titles, limit=4)
     fresh = [retag(i) for i in fresh]

@@ -28,6 +28,7 @@
   .tag.reg { color:#f6dd86; border-color:#5a4a1e; background:#1c1708; }
   .tag.fx  { color:#ffb870; border-color:#5c3d1e; background:#1e140a; }
   .tag.eco { color:#c9b8ff; border-color:#453a6b; background:#150f26; }
+  .tag.irq { color:#ffb3b3; border-color:#5c2424; background:#1e0c0c; }
   .date { font-size:11px; color:var(--muted); }
   /* بطاقة الخبر — غلاف كبير + عنوان */
   .news { display:block; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; margin-bottom:14px; cursor:pointer; }
@@ -46,6 +47,13 @@
   .nfoot { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px dashed #2a2416; padding-top:9px; }
   .nfoot .src { font-size:10.5px; color:#8b8b8b; font-weight:700; }
   .nfoot b { font-size:11.5px; color:var(--gold); font-weight:900; }
+  /* أهم خبر اليوم (Hero) */
+  .news.hero { border-color:#4a3c14; box-shadow:0 0 0 1px rgba(212,175,55,.18), 0 10px 30px rgba(0,0,0,.55); }
+  .news.hero .cover { height:250px; }
+  .news.hero .cover-src { font-size:21px; }
+  .news.hero .nttl { font-size:19px; line-height:1.65; }
+  .news.hero .nbody { padding:14px 15px 14px; }
+  .hero-pill { font-size:10.5px; font-weight:900; color:#1a1405; background:linear-gradient(180deg,#f0d179,#d4af37); border-radius:999px; padding:4px 11px; }
   .msg { text-align:center; color:var(--muted); font-size:13px; padding:30px 10px; }
   .foot { text-align:center; font-size:10.5px; color:#777; line-height:1.9; margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
   .stamp { color:var(--gold); font-weight:800; font-size:11px; }
@@ -80,15 +88,15 @@
 <script>
 (function () {
   "use strict";
-  var TAGS = { ann: "إعلان", mkt: "أخبار السوق", reg: "قرارات", eco: "اقتصاد عالمي", fx: "الدولار" };
-  var SHORT = { ann: "إعلان رسمي", mkt: "تقرير السوق", reg: "قرار هيئة", eco: "اقتصاد وأعمال", fx: "سعر الدولار" };
+  var TAGS = { irq: "أخبار العراق", fx: "الدولار", eco: "اقتصاد عالمي", ann: "إعلان", mkt: "أخبار السوق", reg: "قرارات" };
+  var SHORT = { irq: "اقتصاد العراق", fx: "سعر الدولار", eco: "اقتصاد وأعمال", ann: "إعلان رسمي", mkt: "تقرير السوق", reg: "قرار هيئة" };
   var items = [], filter = "all";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function fmt(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(iso); }
   function hhmm(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
   function hash(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  var PAL = { ann: ["#0d2130", "#122b3d", "#10202c"], mkt: ["#0c2417", "#12321f", "#0d2a1e"], reg: ["#241c09", "#2b2308", "#1f1a0c"], eco: ["#1d1233", "#241640", "#191330"], fx: ["#26180a", "#2e1e0b", "#221608"] };
+  var PAL = { ann: ["#0d2130", "#122b3d", "#10202c"], mkt: ["#0c2417", "#12321f", "#0d2a1e"], reg: ["#241c09", "#2b2308", "#1f1a0c"], eco: ["#1d1233", "#241640", "#191330"], fx: ["#26180a", "#2e1e0b", "#221608"], irq: ["#2a1210", "#33150f", "#1f0d0b"] };
   function coverBg(tag, seed) {
     var arr = PAL[tag] || ["#1a1a1a"], h = hash(seed);
     var base = arr[h % arr.length];
@@ -121,12 +129,13 @@
     var show = items.filter(function (i) { return filter === "all" || i.tag === filter; });
     document.getElementById("count").textContent = show.length ? show.length + " خبر" : "";
     if (!show.length) { list.innerHTML = '<div class="msg">لا أخبار بهذا التصنيف حالياً.</div>'; return; }
-    list.innerHTML = show.map(function (i) {
+    list.innerHTML = show.map(function (i, idx) {
       var logo = (i.image && i.imageMode === "logo") ? '<img class="cover-logo" src="' + esc(i.image) + '" alt="">' : '';
-      return '<div class="news" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
+      var hero = (idx === 0 && filter === "all");
+      return '<div class="news' + (hero ? " hero" : "") + '" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
         '<div class="cover' + (isPhoto(i) ? " photo" : "") + '" style="' + coverStyle(i) + '">' +
           '<div class="cover-top"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
-          '<span class="cover-date">' + fmt(i.date) + '</span></div>' +
+          (hero ? '<span class="hero-pill">أهم خبر اليوم</span>' : '<span class="cover-date">' + fmt(i.date) + '</span>') + '</div>' +
           '<div class="cover-bot">' + logo +
             '<div class="cover-src">' + esc(SHORT[i.tag] || "خبر") + '<em>' + esc(i.src || "—") + '</em></div>' +
           '</div>' +
