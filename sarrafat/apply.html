@@ -74,7 +74,7 @@
       errDenom: "اختر فئة واحدة على الأقل واكتب سعرها ضمن النطاق المسموح.",
       errDup: "هذا الاسم مسجّل بنفس المنطقة — تحقق من الاسم أو العنوان.",
       doneTitle: "وصل طلبك", done: "طلبك صار عند الإدارة — نراجعه ونرسل كود التفعيل على واتساب المكتب. ما تظهر بانتظار الموافقة.",
-      again: "إرسال طلب آخر", waSupport: "استفسر على واتساب", paid: "عندك كود تفعيل منّا؟ ادخل من هنا",
+      again: "إرسال طلب آخر", waSupport: "استفسر على واتساب", paid: "عندك كود تفعيل منّا؟ ادخل من هنا", waNotify: "إشعار الإدارة على واتساب",
       denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" }
     },
     ku: {
@@ -90,7 +90,7 @@
       errDenom: "لانیکەم یەک پلە هەڵبژێرە و نرخەکەی لە مەودای ڕێگەپێدراودا بنووسە.",
       errDup: "ئەم ناوە بە هەمان ناوچە تۆمارکراوە — ناو یان ناونیشان بپشکنە.",
       doneTitle: "داواکاریەکەت گەیشت", done: "داواکاریەکەت لای بەڕێوەبەرایەتیەیە — پێداچوونەوەی دەکەین و کۆدی چالاککردن بۆ واتساپی ئۆفیس دەنێرین. تا پەسەندکردن دەرناکەوێت.",
-      again: "داواکارییەکی تر بنێرە", waSupport: "لە واتساپ بپرسە", paid: "کۆدی چالاککردنت هەیە؟ لێرەوە بچۆ ژوورەوە",
+      again: "داواکارییەکی تر بنێرە", waSupport: "لە واتساپ بپرسە", paid: "کۆدی چالاککردنت هەیە؟ لێرەوە بچۆ ژوورەوە", waNotify: "ئاگادارکردنەوەی بەڕێوەبەرایەتی بە واتساپ",
       denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" }
     },
     en: {
@@ -106,14 +106,14 @@
       errDenom: "Pick at least one note and enter its price within the allowed range.",
       errDup: "This name is registered in the same area — check the name or address.",
       doneTitle: "Request received", done: "Your request is with the admin — we review it and send the activation code to the office WhatsApp. It stays hidden until approved.",
-      again: "Send another request", waSupport: "Ask on WhatsApp", paid: "Already have an activation code? Enter here",
+      again: "Send another request", waSupport: "Ask on WhatsApp", paid: "Already have an activation code? Enter here", waNotify: "Notify admin on WhatsApp",
       denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" }
     }
   };
 
   var WA_SUPPORT = "9647501700795";
   var BAD = /[^A-Za-z\u0600-\u06FF\u0750-\u077F\s.\-&']/g;
-  var state = { lang: "ar", done: false, owner: "", name: "", area: "", wa: "", plan: "", chosen: [], prices: {} };
+  var state = { lang: "ar", waMsg: "", done: false, owner: "", name: "", area: "", wa: "", plan: "", chosen: [], prices: {} };
 
   function t() { return T[state.lang]; }
   function esc(s) {
@@ -162,6 +162,18 @@
       !dupOffice(state.name, state.area) && pricesValid();
   }
 
+  function buildWa(rec) {
+    var pl = rec.plan === "yearly" ? "سنوي — 100$" : "شهري — 10$";
+    var lines = rec.entries.map(function (e) { return "• " + t().denom[e.d] + ": شراء " + e.buy + " / بيع " + e.sell; });
+    return "🔔 طلب تسجيل صيرفة جديد\n" +
+      "الصيرفة: " + rec.name.ar + "\n" +
+      "العنوان: " + rec.area.ar + "\n" +
+      "المالك: " + rec.owner + "\n" +
+      "الاشتراك: " + pl + "\n" +
+      "واتساب: " + rec.phone + "\n" +
+      "الأسعار:\n" + lines.join("\n");
+  }
+
   function submit() {
     if (!valid()) return;
     var now = Date.now();
@@ -179,7 +191,9 @@
     var list = loadList();
     list.push(rec);
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    state.waMsg = buildWa(rec);
     state.done = true;
+    try { window.open("https://wa.me/" + WA_SUPPORT + "?text=" + encodeURIComponent(state.waMsg), "_blank"); } catch (e) {}
     render();
   }
 
@@ -205,10 +219,12 @@
     if (state.done) {
       app.innerHTML = '<div class="card"><h2>' + esc(d.doneTitle) + '</h2>' +
         '<p class="ok">' + esc(d.done) + '</p>' +
-        '<div class="actions"><button type="button" class="ghost" id="apAgain">' + esc(d.again) + '</button>' +
+        '<div class="actions">' +
+        (state.waMsg ? '<a class="ghost" id="apWaNotify" style="font-weight:700" href="https://wa.me/' + WA_SUPPORT + '?text=' + encodeURIComponent(state.waMsg) + '" target="_blank" rel="noopener">' + esc(d.waNotify) + '</a>' : '') +
+        '<button type="button" class="ghost" id="apAgain">' + esc(d.again) + '</button>' +
         '<a class="ghost" href="https://wa.me/' + WA_SUPPORT + '" target="_blank" rel="noopener">' + esc(d.waSupport) + '</a></div></div>';
       document.getElementById("apAgain").addEventListener("click", function () {
-        state.done = false; state.name = ""; state.area = ""; state.wa = ""; state.chosen = []; state.prices = {};
+        state.done = false; state.waMsg = ""; state.name = ""; state.area = ""; state.wa = ""; state.chosen = []; state.prices = {};
         render();
       });
       return;
