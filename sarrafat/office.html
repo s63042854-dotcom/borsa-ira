@@ -458,8 +458,10 @@
       var entries = [], logAdd = [];
       for (var i = 0; i < chosen.length; i++) {
         var id = chosen[i], r = RANGES[id];
-        var b = num(draft.entries[id].buy), s = num(draft.entries[id].sell);
-        if (!isFinite(b) || !isFinite(s) || draft.entries[id].buy === "" || draft.entries[id].sell === "" || b <= 0 || s <= 0) {
+        var rawB = String(draft.entries[id].buy || "").trim(), rawS = String(draft.entries[id].sell || "").trim();
+        if (rawB === "" && rawS === "") continue; /* معلّمة بلا سعر = ما تنعرض */
+        var b = num(rawB), s = num(rawS);
+        if (!isFinite(b) || !isFinite(s) || rawB === "" || rawS === "" || b <= 0 || s <= 0) {
           err.textContent = d.denom[id] + ": " + d.errPrice;
           return;
         }
@@ -470,6 +472,7 @@
         entries.push({ d: id, buy: b, sell: s });
         logAdd.push({ d: id, buy: b, sell: s, at: Date.now() });
       }
+      if (entries.length === 0) { err.textContent = d.errNone; return; }
       var o = state.office;
       o.entries = entries;
       o.updatedAt = Date.now();
