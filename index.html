@@ -2226,7 +2226,8 @@ var SF_KEY=atob("QUl6YVN5QXQzVlo3TVFfWkxnZ0xyY2g1WWlVeVBVYzRHV2lhR2dr");
 var SF_APPKEY="tajone_db2943d55314c7186478117f6c0ca83387c0";
 var _sfPending=[], _sfOffices=[], _sfLoaded=false, _sfSeen=-1, _sfWatch=null;
 function sfEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
-function sfNewCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return "SP-"+s.slice(0,4)+"-"+s.slice(4);}
+function sfNewCode(plan){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return "SP-"+(plan==="monthly"?"M":"Y")+"-"+s.slice(0,4)+"-"+s.slice(4);}
+function sfPlanLabel(o){return o.plan==="monthly"?"شهري":(o.plan==="yearly"?"سنوي":"—");}
 function sfMoney(v){return Number(v).toLocaleString("en-US");}
 function sfDenName(d){return {"100":"\u0661\u0660\u0660$","50":"\u0665\u0660$","25":"\u0662\u0665$","10k":"\u0661\u0660\u066c\u0660\u0660\u0660 \u062f.\u0639","5k":"\u0665\u066c\u0660\u0660\u0660 \u062f.\u0639","25k":"\u0662\u0665\u066c\u0660\u0660\u0660 \u062f.\u0639"}[d]||d;}
 function sfPhone(o){return o.phone?("+"+String(o.phone).replace(/^\+/,"")):"\u2014";}
@@ -2276,11 +2277,13 @@ var t=o.requestedAt?new Date(o.requestedAt).toLocaleString("en-GB"):"—";
 return '<div style="background:#111;border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;text-align:right">'+
 '<div style="color:#FFD700;font-weight:900;font-size:14px">'+sfEsc(nm)+'</div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">'+sfEsc(ar)+' · '+sfEsc(sfPhone(o))+'</div>'+
+'<div style="color:#bbb;font-size:11px;margin-top:2px">المالك: '+sfEsc(o.owner||"—")+' · الاشتراك المطلوب: '+sfEsc(sfPlanLabel(o))+'</div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">أُرسل: '+sfEsc(t)+'</div>'+
 '<div style="color:#ccc;font-size:11px;margin-top:4px">'+sfEsc(ent)+'</div>'+
 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+
-'<button class="btn btn-green" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',true)">موافقة</button>'+
-'<button class="btn btn-red" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',false)">رفض</button>'+
+'<button class="btn btn-green" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',true,\'monthly\')">موافقة — كود شهري</button>'+
+'<button class="btn btn-green" style="padding:8px;font-size:12px" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',true,\'yearly\')">موافقة — كود سنوي</button>'+
+'<button class="btn btn-red" style="padding:8px;font-size:12px;grid-column:1/3" onclick="bubbleClick(event);sarrafatDecide(\''+o.id+'\',false)">رفض</button>'+
 '</div></div>';
 }).join("");
 }
@@ -2318,6 +2321,7 @@ return '<div style="background:#111;border:1px solid #444;border-radius:10px;pad
 '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div style="color:#FFD700;font-weight:900;font-size:14px">'+sfEsc(nm)+'</div>'+
 '<div style="font-size:10px;color:'+col+';font-weight:900;white-space:nowrap">'+st+(o.verified?' · ✓ موثّق':'')+'</div></div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">'+sfEsc(ar)+' · '+sfEsc(sfPhone(o))+'</div>'+
+'<div style="color:#bbb;font-size:11px;margin-top:2px">المالك: '+sfEsc(o.owner||"—")+' · الاشتراك: '+sfEsc(sfPlanLabel(o))+'</div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">الكود: '+sfEsc(o.code||"—")+' · حتى: '+sfEsc(sfDate(o.expiresAt))+'</div>'+
 '<div style="color:#ccc;font-size:11px;margin-top:4px">'+sfEsc(ent)+'</div>'+
 '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">'+
@@ -2369,14 +2373,14 @@ try{if(window.Notification&&Notification.permission==="default")Notification.req
 if(_sfWatch)return;
 _sfWatch=setInterval(function(){try{sfPollPending();}catch(e){}},45000);
 }
-function sarrafatDecide(id,ok){
+function sarrafatDecide(id,ok,plan){
 var rec=null;
 for(var i=0;i<_sfPending.length;i++){if(_sfPending[i].id===id){rec=_sfPending[i];break;}}
 if(!rec)return;
 if(!ok&&!confirm("رفض طلب «"+((rec.name&&rec.name.ar)||id)+"»؟"))return;
 var now=Date.now();
 rec.pending=false;
-if(ok){rec.rejected=false;rec.active=true;rec.code=sfNewCode();rec.expiresAt=now+365*864e5;rec.log=(rec.log||[]).concat((rec.entries||[]).map(function(e){return {d:e.d,buy:e.buy,sell:e.sell,at:now,by:"الإدارة"};})).concat([{d:"-",buy:0,sell:0,at:now,by:"الإدارة",note:"موافقة + كود"}]).slice(-50);}
+if(ok){rec.plan=plan||rec.plan||"yearly";rec.rejected=false;rec.active=true;rec.code=sfNewCode(rec.plan);rec.expiresAt=now+(rec.plan==="monthly"?30:365)*864e5;rec.log=(rec.log||[]).concat((rec.entries||[]).map(function(e){return {d:e.d,buy:e.buy,sell:e.sell,at:now,by:"الإدارة"};})).concat([{d:"-",buy:0,sell:0,at:now,by:"الإدارة",note:"موافقة + كود"}]).slice(-50);}
 else{rec.rejected=true;rec.log=(rec.log||[]).concat([{d:"-",buy:0,sell:0,at:now,by:"الإدارة",note:"رفض"}]).slice(-50);}
 sfSave(rec,ok?("تمت الموافقة — الكود "+rec.code):"تم رفض الطلب",null,function(){
 _sfPending=_sfPending.filter(function(x){return x.id!==id;});
