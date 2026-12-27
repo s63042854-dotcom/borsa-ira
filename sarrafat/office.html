@@ -330,12 +330,7 @@
   }
 
   function screenCardHtml(o, d) {
-    var url = "screen.html?id=" + encodeURIComponent(o.id || "");
-    return '<div class="card"><h2>' + esc(d.screenTitle) + '</h2>' +
-      '<p class="note">' + esc(d.screenNote) + '</p>' +
-      '<input type="text" readonly id="scrUrl" value="' + esc(url) + '" />' +
-      '<div class="actions"><button class="ghost" id="scrCopy">' + esc(d.screenCopy) + '</button>' +
-      '<button class="primary" id="scrOpen">' + esc(d.screenOpen) + '</button></div></div>';
+    return ""; /* أُلغي رابط شاشة التلفزيون بطلب الإدارة */
   }
 
   function dashHtml(d) {
