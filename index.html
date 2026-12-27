@@ -275,6 +275,8 @@ img,canvas,video{max-width:100%}
 <div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(0,255,136,0.3)">
 <div style="color:#00FF88;margin-bottom:6px;font-weight:900">&#127970; الصيرفات المسجّلة</div>
 <div id="sarrafatCounters" style="font-size:11px;color:#bbb;margin-bottom:8px;line-height:1.9">جاري التحميل...</div>
+<input id="sfOffSearch" type="text" placeholder="بحث: الاسم، المالك، الكود، الرقم" oninput="sfOffSetQuery(this.value)" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:12px;border-radius:10px;border:1px solid #444;background:#0d0d0d;color:#eee;text-align:right;margin-bottom:6px;outline:none">
+<div id="sfOffChips" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px"></div>
 <div id="sarrafatOfficesBox" style="font-size:12px;color:#aaa">جاري التحميل...</div>
 </div>
 <div class="glass-card" style="padding:14px;margin-bottom:12px">
@@ -2304,26 +2306,56 @@ if(c)c.innerHTML="الإجمالي: "+total+" · نشطة: "+act+" · موقوف
 var pc=document.getElementById("sarrafatPendingCount");
 if(pc)pc.textContent=_sfPending.length?("("+_sfPending.length+")"):"";
 }
+var sfOffQuery="", sfOffFilter="all", sfOffLimit=20, sfOffOpen={};
+function sfOffStatus(o,now){
+if(o.banned)return{t:"محظورة",c:"#ff4757",k:"banned"};
+if(o.active===false)return{t:"موقوفة",c:"#FFD700",k:"disabled"};
+if(o.expiresAt&&o.expiresAt<now)return{t:"منتهية",c:"#ff9f43",k:"expired"};
+if(o.expiresAt&&(o.expiresAt-now)<14*864e5)return{t:"تنتهي بعد "+Math.ceil((o.expiresAt-now)/864e5)+" يوم",c:"#FFD700",k:"soon"};
+return{t:"نشطة",c:"#00FF88",k:"active"};
+}
+function sfOffSetFilter(k){sfOffFilter=k;sfOffLimit=20;renderSarrafatOffices();}
+function sfOffSetQuery(v){sfOffQuery=v;sfOffLimit=20;renderSarrafatOffices();}
+function sfOffMore(){sfOffLimit+=20;renderSarrafatOffices();}
+function sfOffToggle(id){sfOffOpen[id]=!sfOffOpen[id];renderSarrafatOffices();}
 function renderSarrafatOffices(){
 renderSarrafatCounters();
 var box=document.getElementById("sarrafatOfficesBox");
 if(!box)return;
 if(!_sfOffices.length){box.innerHTML='<div style="color:#888">لا توجد صيرفات مسجّلة — بعد.</div>';return;}
 var now=Date.now();
-box.innerHTML=_sfOffices.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);}).map(function(o){
+var q=(sfOffQuery||"").trim().toLowerCase();
+var chips=[["all","الكل"],["active","نشطة"],["soon","تنتهي قريباً"],["expired","منتهية"],["disabled","موقوفة"]];
+var cbox=document.getElementById("sfOffChips");
+if(cbox){cbox.innerHTML=chips.map(function(c){
+return '<button type="button" onclick="sfOffSetFilter(\''+c[0]+'\')" style="padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid '+(sfOffFilter===c[0]?'#FFD700':'#444')+';background:'+(sfOffFilter===c[0]?'#2a2305':'#111')+';color:'+(sfOffFilter===c[0]?'#FFD700':'#bbb')+'">'+c[1]+'</button>';
+}).join("");}
+var rows=_sfOffices.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);}).filter(function(o){
+var st=sfOffStatus(o,now).k;
+if(sfOffFilter!=="all"&&st!==sfOffFilter)return false;
+if(!q)return true;
+var hay=(((o.name&&(o.name.ar||o.name.en))||"")+" "+((o.area&&(o.area.ar||o.area.en))||"")+" "+(o.owner||"")+" "+(o.code||"")+" "+(o.phone||"")).toLowerCase();
+return hay.indexOf(q)!==-1;
+});
+if(!rows.length){box.innerHTML='<div style="color:#888">لا نتائج مطابقة.</div>';return;}
+var shown=rows.slice(0,sfOffLimit);
+var html='<div style="color:#aaa;font-size:11px;margin-bottom:6px">عرض '+shown.length+' من '+rows.length+'</div>';
+html+=shown.map(function(o){
+var st=sfOffStatus(o,now);
 var nm=(o.name&&(o.name.ar||o.name.en))||"—";
 var ar=(o.area&&(o.area.ar||o.area.en))||"—";
-var st,col;
-if(o.banned){st="محظورة";col="#ff4757";}
-else if(o.active===false){st="موقوفة";col="#FFD700";}
-else if(o.expiresAt&&o.expiresAt<now){st="منتهية";col="#ff9f43";}
-else if(o.expiresAt&&(o.expiresAt-now)<14*864e5){st="تنتهي بعد "+Math.ceil((o.expiresAt-now)/864e5)+" يوم";col="#FFD700";}
-else{st="نشطة";col="#00FF88";}
+var open=!!sfOffOpen[o.id];
+var row='<div style="background:#111;border:1px solid #444;border-radius:10px;margin-bottom:6px;text-align:right">'+
+'<div onclick="sfOffToggle(\''+o.id+'\')" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 10px;cursor:pointer">'+
+'<div style="min-width:0;flex:1"><div style="color:#FFD700;font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sfEsc(nm)+'</div>'+
+'<div style="color:#aaa;font-size:10px;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sfEsc(o.code||"—")+' · '+sfEsc(sfPlanLabel(o))+' · '+sfEsc(sfDate(o.expiresAt))+'</div></div>'+
+'<div style="font-size:10px;color:'+st.c+';font-weight:900;white-space:nowrap">'+sfEsc(st.t)+(o.verified?' ✓':'')+'</div>'+
+'<div style="color:#777;font-size:11px">'+(open?"▾":"▸")+'</div>'+
+'</div>';
+if(open){
 var ent=(o.entries||[]).map(function(e){return sfDenName(e.d)+": "+sfMoney(e.buy)+" / "+sfMoney(e.sell);}).join(" — ")||"لا فئات";
-return '<div style="background:#111;border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;text-align:right">'+
-'<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div style="color:#FFD700;font-weight:900;font-size:14px">'+sfEsc(nm)+'</div>'+
-'<div style="font-size:10px;color:'+col+';font-weight:900;white-space:nowrap">'+st+(o.verified?' · ✓ موثّق':'')+'</div></div>'+
-'<div style="color:#bbb;font-size:11px;margin-top:2px">'+sfEsc(ar)+' · '+sfEsc(sfPhone(o))+'</div>'+
+row+='<div style="padding:0 10px 10px;border-top:1px solid #333">'+
+'<div style="color:#bbb;font-size:11px;margin-top:6px">'+sfEsc(ar)+' · '+sfEsc(sfPhone(o))+'</div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">المالك: '+sfEsc(o.owner||"—")+' · الاشتراك: '+sfEsc(sfPlanLabel(o))+'</div>'+
 '<div style="color:#bbb;font-size:11px;margin-top:2px">الكود: '+sfEsc(o.code||"—")+' · حتى: '+sfEsc(sfDate(o.expiresAt))+'</div>'+
 '<div style="color:#ccc;font-size:11px;margin-top:4px">'+sfEsc(ent)+'</div>'+
@@ -2332,7 +2364,11 @@ return '<div style="background:#111;border:1px solid #444;border-radius:10px;pad
 '<button class="btn btn-update" style="padding:7px;font-size:11px" onclick="bubbleClick(event);sfOfficeAct(\''+o.id+'\',\'verify\')">'+(o.verified?'سحب التوثيق':'توثيق')+'</button>'+
 '<button class="btn btn-red" style="padding:7px;font-size:11px" onclick="bubbleClick(event);sfOfficeAct(\''+o.id+'\',\'delete\')">حذف</button>'+
 '</div></div>';
+}
+return row+'</div>';
 }).join("");
+if(rows.length>shown.length)html+='<button class="btn btn-update" style="width:100%;padding:9px;font-size:12px;margin-top:4px" onclick="sfOffMore()">أظهر المزيد ('+(rows.length-shown.length)+' متبقي)</button>';
+box.innerHTML=html;
 }
 function sfOfficeAct(id,act){
 var rec=null;
