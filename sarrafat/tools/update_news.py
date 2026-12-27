@@ -105,7 +105,7 @@ def wsrv(src, out, width=800):
     return r.stdout.strip() == "200"
 
 
-def sky_new(have, limit=6):
+def sky_new(have, seen_titles, limit=6):
     """أخبار اقتصاد سكاي نيوز عربية مع صورها الحقيقية."""
     page = fetch("https://r.jina.ai/" + SKY_RSS, timeout=70)
     rows = re.findall(
@@ -117,9 +117,10 @@ def sky_new(have, limit=6):
         if not m:
             continue
         sid = "sky-" + m.group(1)
-        if sid in have:
+        if sid in have or norm_title(title) in seen_titles:
             continue
         have.add(sid)
+        seen_titles.add(norm_title(title))
         art = fetch("https://r.jina.ai/" + url, timeout=70)
         pm = re.search(r"Published Time:\s*([0-9٠-٩]{4})-([0-9٠-٩]{2})-([0-9٠-٩]{2})T([0-9٠-٩]{2}):([0-9٠-٩]{2})", art)
         if pm:
@@ -150,28 +151,41 @@ def sky_new(have, limit=6):
     return out
 
 
+def norm_title(t):
+    t = re.sub(r"[\u064B-\u0652]", "", str(t or ""))
+    t = t.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def main():
     os.makedirs(IMG_DIR, exist_ok=True)
     data = json.load(open(JSON_PATH, encoding="utf-8"))
     items = data.get("items", [])
+    # إزالة الشعار المكرر من أخبار السوق (كلها نفس الصورة) — الغلاف يصير مصمماً لكل خبر
+    for i in items:
+        if str(i.get("id", "")).startswith("isx-") and i.get("imageMode") == "logo":
+            i.pop("image", None)
+            i.pop("imageMode", None)
     have = {i["id"] for i in items}
+    seen_titles = {norm_title(i.get("title")) for i in items}
 
     fresh = []
     for method in ("getNewsStoryList", "getAnnouncmentStoryList"):
         for s in list_stories(method)[:12]:
             if s["id"] in have:
                 continue
+            if norm_title(s["title"]) in seen_titles:
+                continue
             have.add(s["id"])
+            seen_titles.add(norm_title(s["title"]))
             body, pdf = pdf_text(s["url"])
             s["body"] = body
             s["summary"] = (body.split("\n")[0][:300] if body else s["title"])
             if pdf:
                 s["pdf"] = pdf
-            s["image"] = "news-img/isx-logo.jpg"
-            s["imageMode"] = "logo"
             fresh.append(s)
 
-    fresh += sky_new(have, limit=6)
+    fresh += sky_new(have, seen_titles, limit=6)
 
     if fresh:
         items = fresh + items

@@ -87,10 +87,13 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function fmt(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(iso); }
   function hhmm(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
-  function coverBg(tag) {
-    var glow = "radial-gradient(circle at 15% 20%, rgba(212,175,55,.30), rgba(212,175,55,0) 55%)";
-    var base = { ann: "#0d2130", mkt: "#0c2417", reg: "#241c09", eco: "#1d1233", fx: "#26180a" }[tag] || "#1a1a1a";
-    return "linear-gradient(160deg," + base + ",#0b0b0b 85%)," + glow;
+  function hash(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  var PAL = { ann: ["#0d2130", "#122b3d", "#10202c"], mkt: ["#0c2417", "#12321f", "#0d2a1e"], reg: ["#241c09", "#2b2308", "#1f1a0c"], eco: ["#1d1233", "#241640", "#191330"], fx: ["#26180a", "#2e1e0b", "#221608"] };
+  function coverBg(tag, seed) {
+    var arr = PAL[tag] || ["#1a1a1a"], h = hash(seed);
+    var base = arr[h % arr.length];
+    var gx = [15, 82, 50][h % 3], gy = [20, 85, 45][(h >> 2) % 3];
+    return "radial-gradient(circle at " + gx + "% " + gy + "%, rgba(212,175,55,.26), rgba(212,175,55,0) 55%),linear-gradient(160deg," + base + ",#0b0b0b 85%)";
   }
   function isPhoto(i) { return !!(i.image && i.imageMode === "photo"); }
   function coverStyle(i) {
@@ -98,7 +101,7 @@
       return "background-image:linear-gradient(180deg,rgba(11,11,11,.20),rgba(11,11,11,.55) 55%,rgba(11,11,11,.92)),url('" +
         String(i.image).replace(/'/g, "%27").replace(/"/g, "%22") + "');background-size:cover;background-position:center;";
     }
-    return "background:" + coverBg(i.tag) + ";";
+    return "background:" + coverBg(i.tag, i.id + i.title) + ";";
   }
 
   function chips() {
