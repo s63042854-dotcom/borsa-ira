@@ -104,10 +104,14 @@
     var x = new Date(ts), p = function (n) { return (n < 10 ? "0" : "") + n; };
     return p(x.getDate()) + "/" + p(x.getMonth() + 1) + "/" + x.getFullYear();
   }
-  function randCode() {
+  function randCode(plan) {
     var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
     for (var i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)];
-    return "SP-" + s.slice(0, 4) + "-" + s.slice(4);
+    return "SP-" + (plan === "monthly" ? "M" : "Y") + "-" + s.slice(0, 4) + "-" + s.slice(4);
+  }
+  function planLabel(o) {
+    if (!o.plan) return "—";
+    return o.plan === "monthly" ? "شهري" : "سنوي";
   }
   function num(v) { return parseFloat(String(v).replace(/[,\s]/g, "")) || 0; }
 
@@ -166,10 +170,12 @@
       return '<div class="card">' +
         '<div class="row"><div><b>' + esc(name) + '</b><div class="sub">' + esc(area) + ' · +' + esc(o.phone || "—") + '</div></div>' +
         '<div><span class="badge off">بانتظار الموافقة</span></div></div>' +
+        '<div class="sub">المالك: ' + esc(o.owner || "—") + ' · الاشتراك المطلوب: ' + esc(planLabel(o)) + '</div>' +
         '<div class="sub">أُرسل: ' + esc(o.requestedAt ? hm(o.requestedAt) : "—") + '</div>' +
         '<div class="sub">' + esc(ent) + '</div>' +
         '<div class="btns">' +
-        '<button type="button" class="on" data-act="approve" data-id="' + esc(o.id) + '">موافقة</button>' +
+        '<button type="button" class="on" data-act="approveM" data-id="' + esc(o.id) + '">موافقة — كود شهري</button>' +
+        '<button type="button" class="on" data-act="approveY" data-id="' + esc(o.id) + '">موافقة — كود سنوي</button>' +
         '<button type="button" class="danger" data-act="reject" data-id="' + esc(o.id) + '">رفض</button>' +
         '</div></div>';
     }).join("");
@@ -199,6 +205,7 @@
       return '<div class="card">' +
         '<div class="row"><div><b>' + esc(name) + '</b><div class="sub">' + esc(area) + ' · +' + esc(o.phone || "—") + '</div></div>' +
         '<div><span class="badge ' + st.c + '">' + esc(st.t) + '</span>' + (o.verified ? ' <span class="badge">✓ موثّق</span>' : '') + '</div></div>' +
+        '<div class="sub">المالك: ' + esc(o.owner || "—") + ' · الاشتراك: ' + esc(planLabel(o)) + '</div>' +
         '<div class="sub">الكود: ' + esc(o.code || "—") + '<br>آخر تحديث سعر: ' + esc(o.updatedAt ? hm(o.updatedAt) : "—") +
         '<br>الاشتراك حتى: ' + esc(o.expiresAt ? dt(o.expiresAt) : "—") + ' · جهاز مربوط: ' + (o.deviceId ? "نعم" : "لا") + '</div>' +
         '<div class="sub">' + esc(ent) + '</div>' +
@@ -237,16 +244,17 @@
         else if (act === "toggleBan") { o.banned = !o.banned; alogAdd(name + ": " + (o.banned ? "حظر نهائي" : "رفع الحظر")); }
         else if (act === "toggleVerify") { o.verified = !o.verified; alogAdd(name + ": " + (o.verified ? "منح موثّق" : "سحب التوثيق")); }
         else if (act === "extend") { var base = Math.max(Date.now(), o.expiresAt || Date.now()); o.expiresAt = base + 365 * 864e5; alogAdd(name + ": تمديد سنة"); }
-        else if (act === "reissue") { o.code = randCode(); o.deviceId = null; alogAdd(name + ": كود جديد " + o.code); }
+        else if (act === "reissue") { o.code = randCode(o.plan); o.deviceId = null; alogAdd(name + ": كود جديد " + o.code); }
         else if (act === "unbind") { o.deviceId = null; alogAdd(name + ": فكّ ربط الجهاز"); }
         else if (act === "remove") { o.deleted = true; alogAdd(name + ": حذف"); }
-        else if (act === "approve") {
+        else if (act === "approveM" || act === "approveY") {
+          o.plan = act === "approveM" ? "monthly" : "yearly";
           o.pending = false; o.rejected = false; o.active = true;
-          o.code = randCode();
-          o.expiresAt = Date.now() + 365 * 864e5;
+          o.code = randCode(o.plan);
+          o.expiresAt = Date.now() + (o.plan === "monthly" ? 30 : 365) * 864e5;
           o.updatedAt = Date.now();
           o.log = (o.log || []).concat((o.entries || []).map(function (e) { return { d: e.d, buy: e.buy, sell: e.sell, at: Date.now(), by: "الإدارة" }; })).slice(-50);
-          alogAdd(name + ": موافقة + كود " + o.code);
+          alogAdd(name + ": موافقة " + planLabel(o) + " + كود " + o.code);
         }
         else if (act === "reject") { o.pending = false; o.rejected = true; alogAdd(name + ": رفض الطلب"); }
         else if (act === "restore") { o.deleted = false; alogAdd(name + ": استعادة"); }

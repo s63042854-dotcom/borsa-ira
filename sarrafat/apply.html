@@ -64,7 +64,8 @@
     ar: {
       title: "أضف صيرفتك", back: "← الصيرفات",
       lead: "املأ البيانات وأرسلها — نراجعها ونرسل لك كود التفعيل على واتساب، وبعدها تعدّل أسعارك بنفسك من لوحة المكتب.",
-      hOffice: "بيانات المكتب", name: "اسم الصيرفة (٣٠ حرف كحد أقصى)", area: "العنوان / المنطقة (٤٠ حرف كحد أقصى)",
+      hOffice: "بيانات المكتب", owner: "اسم المالك الكامل", name: "اسم الصيرفة (٣٠ حرف كحد أقصى)", area: "العنوان / المنطقة (٤٠ حرف كحد أقصى)",
+      plan: "نوع الاشتراك", monthly: "شهري — 10$", yearly: "سنوي — 100$", errOwner: "اكتب اسم المالك الكامل (٥ أحرف على الأقل).",
       wa: "واتساب المكتب (07XX XXX XXXX)",
       hPrices: "الفئات والأسعار", hint: "اختر الفئات اللي عندك فقط واكتب سعر كل فئة.",
       buy: "يشتري منك", sell: "يبيع لك", rng: "المسموح: ",
@@ -79,7 +80,8 @@
     ku: {
       title: "سەرافەکەت زیاد بکە", back: "← سەرافەکان",
       lead: "زانیاریەکان پڕبکەرەوە و بنێرە — پێداچوونەوەی بۆ دەکەین و کۆدی چالاککردن بۆ واتساپت دەنێرین، پاشان خۆت نرخەکانت لە پانێڵی ئۆفیس دەگۆڕیت.",
-      hOffice: "زانیاری ئۆفیس", name: "ناوی سەرافە (٣٠ پیت)", area: "ناونیشان / ناوچە (٤٠ پیت)",
+      hOffice: "زانیاری ئۆفیس", owner: "ناوی تەواوی خاوەن", name: "ناوی سەرافە (٣٠ پیت)", area: "ناونیشان / ناوچە (٤٠ پیت)",
+      plan: "جۆری بەشداری", monthly: "مانگانە — 10$", yearly: "ساڵانە — 100$", errOwner: "ناوی تەواوی خاوەن بنووسە (لانیکەم ٥ پیت).",
       wa: "واتساپی سەرافە (07XX XXX XXXX)",
       hPrices: "پلەکان و نرخ", hint: "تەنها ئەو پلانانە هەڵبژێرە کە هەتە و نرخی هەر یەکەیان بنووسە.",
       buy: "لە تۆ دەکڕێت", sell: "بە تۆ دەفرۆشێت", rng: "ڕێگەپێدراو: ",
@@ -94,7 +96,8 @@
     en: {
       title: "Add your exchange", back: "← Exchanges",
       lead: "Fill the details and send — we review it and send you the activation code on WhatsApp; after that you edit your prices yourself from the office dashboard.",
-      hOffice: "Office details", name: "Exchange name (max 30 chars)", area: "Address / area (max 40 chars)",
+      hOffice: "Office details", owner: "Owner full name", name: "Exchange name (max 30 chars)", area: "Address / area (max 40 chars)",
+      plan: "Subscription", monthly: "Monthly — $10", yearly: "Yearly — $100", errOwner: "Enter the owner full name (at least 5 chars).",
       wa: "Office WhatsApp (07XX XXX XXXX)",
       hPrices: "Notes and prices", hint: "Pick only the notes you carry and enter the price for each.",
       buy: "Buys from you", sell: "Sells to you", rng: "Allowed: ",
@@ -110,7 +113,7 @@
 
   var WA_SUPPORT = "9647501700795";
   var BAD = /[^A-Za-z\u0600-\u06FF\u0750-\u077F\s.\-&']/g;
-  var state = { lang: "ar", done: false, name: "", area: "", wa: "", chosen: [], prices: {} };
+  var state = { lang: "ar", done: false, owner: "", name: "", area: "", wa: "", plan: "", chosen: [], prices: {} };
 
   function t() { return T[state.lang]; }
   function esc(s) {
@@ -153,8 +156,9 @@
       return b >= r[0] && b <= r[1] && s >= r[0] && s <= r[1] && s >= b;
     });
   }
+  function okOwner(v) { return cleanText(v || "").trim().length >= 5 && cleanText(v || "").trim().length <= 60; }
   function valid() {
-    return okName(state.name) && okAddr(state.area) && digits(state.wa).length >= 10 &&
+    return okOwner(state.owner) && !!state.plan && okName(state.name) && okAddr(state.area) && digits(state.wa).length >= 10 &&
       !dupOffice(state.name, state.area) && pricesValid();
   }
 
@@ -164,6 +168,7 @@
     var rec = {
       id: "r" + now, pending: true, verified: false, active: true, code: "",
       phone: toIntlWa(state.wa),
+      owner: cleanText(state.owner).trim(), plan: state.plan,
       name: { ar: state.name.trim(), ku: state.name.trim(), en: state.name.trim() },
       area: { ar: state.area.trim(), ku: state.area.trim(), en: state.area.trim() },
       entries: state.chosen.map(function (id) {
@@ -224,9 +229,13 @@
     app.innerHTML =
       '<p class="note">' + esc(d.lead) + '</p>' +
       '<div class="card"><h2>' + esc(d.hOffice) + '</h2>' +
+      '<label>' + esc(d.owner) + '</label><input id="apOwner" type="text" maxlength="60" autocomplete="off" value="' + esc(state.owner) + '" />' +
       '<label>' + esc(d.name) + '</label><input id="apName" type="text" maxlength="30" autocomplete="off" value="' + esc(state.name) + '" />' +
       '<label>' + esc(d.area) + '</label><input id="apArea" type="text" maxlength="40" autocomplete="off" value="' + esc(state.area) + '" />' +
-      '<label>' + esc(d.wa) + '</label><input id="apWa" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" value="' + esc(state.wa) + '" /></div>' +
+      '<label>' + esc(d.wa) + '</label><input id="apWa" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" value="' + esc(state.wa) + '" />' +
+      '<label>' + esc(d.plan) + '</label><div class="chips" id="apPlan">' +
+      '<button type="button" data-plan="monthly"' + (state.plan === "monthly" ? ' class="on"' : '') + '>' + esc(d.monthly) + '</button>' +
+      '<button type="button" data-plan="yearly"' + (state.plan === "yearly" ? ' class="on"' : '') + '>' + esc(d.yearly) + '</button></div></div>' +
       '<div class="card"><h2>' + esc(d.hPrices) + '</h2><p class="note">' + esc(d.hint) + '</p>' +
       '<div class="chips" id="apChips">' + chips + '</div>' + rows + '</div>' +
       '<div class="err" id="apErr"></div>' +
@@ -238,6 +247,12 @@
 
   function bind() {
     var g = function (id) { return document.getElementById(id); };
+    if (g("apOwner")) g("apOwner").addEventListener("input", function (e) {
+      e.target.value = cleanText(e.target.value).slice(0, 60); state.owner = e.target.value; refresh();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#apPlan button"), function (b) {
+      b.addEventListener("click", function () { state.plan = b.getAttribute("data-plan"); render(); });
+    });
     if (g("apName")) g("apName").addEventListener("input", function (e) {
       e.target.value = cleanText(e.target.value).slice(0, 30); state.name = e.target.value; refresh();
     });
