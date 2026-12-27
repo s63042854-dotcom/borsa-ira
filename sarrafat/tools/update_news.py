@@ -157,6 +157,90 @@ def norm_title(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
+AR_MONTHS = {"يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "مايو": 5, "يونيو": 6,
+             "يونية": 6, "يوليو": 7, "أغسطس": 8, "اغسطس": 8, "سبتمبر": 9, "أكتوبر": 10,
+             "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12}
+
+
+def asharq_new(have, seen_titles, limit=4):
+    """الشرق بلومبرغ — آخر الأخبار الاقتصادية مع صورها."""
+    page = fetch("https://r.jina.ai/https://www.asharqbusiness.com/latest-news/", timeout=70)
+    rows = re.findall(
+        r"(\d{1,2})\s+(\S+)\s+(\d{4})\s+(\d{2}):(\d{2})\s*\n+\s*\[(.+?)\]\((https://asharqbusiness\.com/[^)]+)\)"
+        r"\s*\n+\s*\[!\[Image \d+: (.+?)\]\((https://assets\.asharqbusiness\.com/[^)]+)\)",
+        page, re.S)
+    out = []
+    for dd, mon, yy, hh, mm, txt, url, alt, img in rows:
+        m = re.search(r"/(\d+)/", url)
+        if not m or mon not in AR_MONTHS:
+            continue
+        sid = "ash-" + m.group(1)
+        title = strip_tags(alt)
+        if sid in have or norm_title(title) in seen_titles:
+            continue
+        have.add(sid)
+        seen_titles.add(norm_title(title))
+        summ = strip_tags(txt).replace("المزيد", "").strip()
+        pic = ""
+        fn = sid + ".jpg"
+        if wsrv(img, os.path.join(IMG_DIR, fn)):
+            pic = "news-img/" + fn
+        out.append({
+            "id": sid, "tag": "eco",
+            "date": f"{yy}-{AR_MONTHS[mon]:02d}-{int(dd):02d}", "time": f"{hh}:{mm}",
+            "title": title, "url": url, "src": "الشرق بلومبرغ",
+            "summary": summ[:400],
+            "image": pic, "imageMode": "photo" if pic else "",
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def ina_new(have, seen_titles, limit=4):
+    """وكالة الأنباء العراقية (واع) — قسم الاقتصاد مع صور الأخبار."""
+    page = fetch("https://r.jina.ai/https://ina.iq/ar/economie/", timeout=70)
+    out = []
+    today = datetime.date.today()
+    for b in re.split(r"(?=!\[Image \d+:)", page):
+        im = re.match(r"!\[Image \d+: (.+?)\]\((https://ina\.iq/uploads/[^)]+)\)", b)
+        lk = re.search(r"\]\((https://ina\.iq/ar/economie/[^)\s]+)", b)
+        tm = re.search(r"(\d{2}):(\d{2})\]\(", b)
+        if not (im and lk and tm):
+            continue
+        m = re.search(r"/(\d+)-", lk.group(1))
+        if not m:
+            continue
+        sid = "ina-" + m.group(1)
+        title = strip_tags(im.group(1))
+        if sid in have or norm_title(title) in seen_titles:
+            continue
+        head = b[:tm.start()]
+        dm = re.search(r"(\d{2})-(\d{2})-(\d{4})", head)
+        if dm and 2025 <= int(dm.group(3)) <= 2027:
+            date = f"{dm.group(3)}-{dm.group(2)}-{dm.group(1)}"
+        elif dm:
+            date = today.isoformat()
+        elif "أمس" in head:
+            date = (today - datetime.timedelta(days=1)).isoformat()
+        else:
+            date = today.isoformat()
+        have.add(sid)
+        seen_titles.add(norm_title(title))
+        pic = ""
+        fn = sid + ".jpg"
+        if wsrv(im.group(2), os.path.join(IMG_DIR, fn)):
+            pic = "news-img/" + fn
+        out.append({
+            "id": sid, "tag": "eco",
+            "date": date, "time": f"{tm.group(1)}:{tm.group(2)}",
+            "title": title, "url": lk.group(1), "src": "وكالة الأنباء العراقية (واع)",
+            "summary": title, "image": pic, "imageMode": "photo" if pic else "",
+        })
+        if len(out) >= limit:
+            break
+    return out
+
 def main():
     os.makedirs(IMG_DIR, exist_ok=True)
     data = json.load(open(JSON_PATH, encoding="utf-8"))
@@ -186,6 +270,8 @@ def main():
             fresh.append(s)
 
     fresh += sky_new(have, seen_titles, limit=6)
+    fresh += asharq_new(have, seen_titles, limit=4)
+    fresh += ina_new(have, seen_titles, limit=4)
 
     if fresh:
         items = fresh + items
