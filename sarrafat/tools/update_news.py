@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""تحديث sarrafat/news.json تلقائياً من موقع سوق العراق للأوراق المالية (isx-iq.net).
+"""تحديث sarrafat/news.json تلقائياً:
 
-- يقرأ قائمتي «الإعلانات» و«الأخبار» من نقطتي methodName=getAnnouncmentStoryList و getNewsStoryList.
-- لكل خبر جديد: يجلب صفحة الخبر، ينزّل ملف PDF المرفق، يستخرج نصه (pypdf) ليُعرض داخل التطبيق.
-- يحتفظ ببقية الأخبار الموجودة (المصادر الأخرى) ولا يكرر القديمة.
-- الصور: شعار سوق العراق الرسمي (news-img/isx-logo.jpg) لأن صفحات السوق إعلانات نصية بلا صور.
+1) سوق العراق للأوراق المالية (isx-iq.net): قائمتا الإعلانات والأخبار الرسميتان، مع تنزيل
+   PDF كل إعلان واستخراج نصه (pypdf) وتجاهل الملفات المشوّهة. غلافها شعار السوق.
+2) سكاي نيوز عربية — اقتصاد (RSS): آخر الأخبار الاقتصادية مع صورها الحقيقية
+   (تُقرأ الصفحة عبر r.jina.ai وتُنزّل الصورة عبر wsrv.nl إلى news-img/).
 
-يمكن تشغيله يدوياً أو من GitHub Actions (update-news.yml).
+يحتفظ بالقديم ولا يكرر، ويُشغَّل من مهمة «تحديث أخبار البورصة تلقائياً» أو يدوياً.
 """
 import datetime
 import html
@@ -16,13 +16,20 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMG_DIR = os.path.join(BASE, "news-img")
 JSON_PATH = os.path.join(BASE, "news.json")
 PORTAL = "http://www.isx-iq.net/isxportal/portal/"
 SRC = "سوق العراق للأوراق المالية"
+SKY_RSS = "https://www.skynewsarabia.com/rss/business.xml"
+SKY_SRC = "سكاي نيوز عربية"
 MAX_ITEMS = 60
 UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/125 Mobile Safari/537.36"
+DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+SKY_IMG_RE = re.compile(
+    r"https://images\.skynewsarabia\.com/images/[^\s\)\"']+?\.(?:jpg|jpeg|png|webp)", re.I)
 
 
 def fetch(url, binary=False, timeout=40):
@@ -78,7 +85,6 @@ def pdf_text(story_url):
         txt = "\n".join((p.extract_text() or "") for p in reader.pages[:6])
     except Exception:
         return "", link
-    # تنظيف: سطور فارغة متعددة → سطر واحد، وحذف الأسطر القصيرة جداً (ترويسات)
     lines = [re.sub(r"\s+", " ", x).strip() for x in txt.splitlines()]
     lines = [x for x in lines if len(x) > 2]
     out = "\n".join(lines)[:4000]
@@ -91,7 +97,61 @@ def pdf_text(story_url):
     return out, link
 
 
+def wsrv(src, out, width=800):
+    q = urllib.parse.quote(src, safe="")
+    url = f"https://wsrv.nl/?url={q}&w={width}&output=jpg&q=80"
+    r = subprocess.run(["curl", "-s", "-L", "-m", "60", "-o", out, "-w", "%{http_code}", url],
+                       capture_output=True, text=True)
+    return r.stdout.strip() == "200"
+
+
+def sky_new(have, limit=6):
+    """أخبار اقتصاد سكاي نيوز عربية مع صورها الحقيقية."""
+    page = fetch("https://r.jina.ai/" + SKY_RSS, timeout=70)
+    rows = re.findall(
+        r"###\s+\[(.+?)\]\((https?://www\.skynewsarabia\.com/business/[^)]+)\)\s*\n+\s*([^\n\[]+)",
+        page)
+    out = []
+    for title, url, summ in rows:
+        m = re.search(r"/business/(\d+)-", url)
+        if not m:
+            continue
+        sid = "sky-" + m.group(1)
+        if sid in have:
+            continue
+        have.add(sid)
+        art = fetch("https://r.jina.ai/" + url, timeout=70)
+        pm = re.search(r"Published Time:\s*([0-9٠-٩]{4})-([0-9٠-٩]{2})-([0-9٠-٩]{2})T([0-9٠-٩]{2}):([0-9٠-٩]{2})", art)
+        if pm:
+            g = [x.translate(DIGITS) for x in pm.groups()]
+            date, time_ = f"{g[0]}-{g[1]}-{g[2]}", f"{g[3]}:{g[4]}"
+        else:
+            date, time_ = datetime.date.today().isoformat(), ""
+        img = ""
+        im = SKY_IMG_RE.search(art)
+        if im:
+            fn = sid + ".jpg"
+            if wsrv(im.group(0), os.path.join(IMG_DIR, fn)):
+                img = "news-img/" + fn
+        out.append({
+            "id": sid,
+            "tag": "eco",
+            "date": date,
+            "time": time_,
+            "title": strip_tags(title),
+            "url": url,
+            "src": SKY_SRC,
+            "summary": strip_tags(summ)[:400],
+            "image": img,
+            "imageMode": "photo" if img else "",
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
 def main():
+    os.makedirs(IMG_DIR, exist_ok=True)
     data = json.load(open(JSON_PATH, encoding="utf-8"))
     items = data.get("items", [])
     have = {i["id"] for i in items}
@@ -110,6 +170,8 @@ def main():
             s["image"] = "news-img/isx-logo.jpg"
             s["imageMode"] = "logo"
             fresh.append(s)
+
+    fresh += sky_new(have, limit=6)
 
     if fresh:
         items = fresh + items
