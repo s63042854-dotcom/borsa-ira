@@ -19,8 +19,8 @@
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:0 0 auto; border:1px solid var(--line); background:#101010; color:#cfc7b0; font-family:inherit; font-size:12px; font-weight:800; padding:7px 13px; border-radius:999px; cursor:pointer; }
   .chip.on { border-color:var(--gold); background:linear-gradient(180deg,#2a2410,#161206); color:#f6dd86; }
-  .sect { display:flex; align-items:baseline; justify-content:space-between; margin:6px 2px 8px; }
-  .sect h2 { font-size:14.5px; margin:0; font-weight:900; color:var(--gold); }
+  .sect { display:flex; align-items:baseline; justify-content:space-between; margin:6px 2px 10px; }
+  .sect h2 { font-size:15px; margin:0; font-weight:900; color:var(--gold); }
   .sect small { font-size:10.5px; color:var(--muted); font-weight:700; }
   .tag { font-size:10.5px; font-weight:900; border-radius:999px; padding:3px 9px; border:1px solid; white-space:nowrap; }
   .tag.ann { color:#8fd3ff; border-color:#274a63; background:#0e1c26; }
@@ -28,23 +28,20 @@
   .tag.reg { color:#f6dd86; border-color:#5a4a1e; background:#1c1708; }
   .tag.fx  { color:#ffb870; border-color:#5c3d1e; background:#1e140a; }
   .date { font-size:11px; color:var(--muted); }
-  /* الشريط الأفقي */
-  .slider { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding:2px 2px 12px; scrollbar-width:none; }
-  .slider::-webkit-scrollbar { display:none; }
-  .slide { flex:0 0 84%; scroll-snap-align:center; min-height:176px; border:1px solid var(--line); border-radius:18px; padding:13px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; cursor:pointer; background:var(--card); }
-  .slide:active { transform:scale(.985); }
-  .slide .meta { display:flex; align-items:center; gap:8px; }
-  .slide .date { margin-inline-start:auto; }
-  .slide-ttl { font-size:16.5px; font-weight:900; line-height:1.7; color:#fff; }
-  .slide-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#8b8b8b; font-weight:700; border-top:1px dashed #2a2416; padding-top:8px; }
-  .slide-foot b { color:var(--gold); font-size:11.5px; }
-  /* القائمة العمودية */
-  .row { display:flex; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:10px; cursor:pointer; }
-  .row:active { transform:scale(.99); }
-  .thumb { flex:0 0 74px; height:74px; border-radius:12px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:11px; font-weight:900; color:#f6dd86; border:1px solid var(--line); padding:4px; }
-  .row-txt { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
-  .row-ttl { font-size:13.5px; font-weight:800; line-height:1.65; margin-bottom:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .row-meta { display:flex; align-items:center; gap:8px; margin-top:auto; }
+  /* بطاقة الخبر — غلاف كبير + عنوان */
+  .news { display:block; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; margin-bottom:14px; cursor:pointer; }
+  .news:active { transform:scale(.99); }
+  .cover { position:relative; height:150px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; border-bottom:1px solid var(--line); }
+  .cover::after { content:""; position:absolute; inset:0; background:radial-gradient(circle at 18% 88%, rgba(212,175,55,.20), rgba(212,175,55,0) 60%); pointer-events:none; }
+  .cover-top { display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:1; }
+  .cover-date { font-size:10.5px; color:#bdb49b; font-weight:700; }
+  .cover-src { position:relative; z-index:1; font-size:17px; font-weight:900; color:#fff; line-height:1.6; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .cover-src em { display:block; font-style:normal; font-size:10.5px; font-weight:800; color:var(--gold); margin-top:2px; letter-spacing:.3px; }
+  .nbody { padding:12px 13px 12px; }
+  .nttl { font-size:15.5px; font-weight:900; line-height:1.75; color:#fff; margin:0 0 10px; }
+  .nfoot { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px dashed #2a2416; padding-top:9px; }
+  .nfoot .src { font-size:10.5px; color:#8b8b8b; font-weight:700; }
+  .nfoot b { font-size:11.5px; color:var(--gold); font-weight:900; }
   .msg { text-align:center; color:var(--muted); font-size:13px; padding:30px 10px; }
   .foot { text-align:center; font-size:10.5px; color:#777; line-height:1.9; margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
   .stamp { color:var(--gold); font-weight:800; font-size:11px; }
@@ -64,11 +61,8 @@
 
   <div id="listView">
     <h1>أخبار البورصة</h1>
-    <p class="sub">إعلانات وإفصاحات سوق العراق للأوراق المالية وقرارات الهيئة — اسحب الشريط يميناً ويساراً، واضغط أي خبر ليُفتح نصه كاملاً داخل التطبيق.</p>
+    <p class="sub">إعلانات وإفصاحات سوق العراق للأوراق المالية وقرارات الهيئة — اضغط أي بطاقة ليُفتح نص الخبر كاملاً داخل التطبيق.</p>
     <div class="chips" id="chips"></div>
-
-    <div class="sect"><h2>آخر الأخبار</h2><small>اسحب ← →</small></div>
-    <div class="slider" id="slider"></div>
 
     <div class="sect"><h2>الأحدث</h2><small id="count"></small></div>
     <div id="list"><div class="msg">جاري التحميل…</div></div>
@@ -81,17 +75,17 @@
 (function () {
   "use strict";
   var TAGS = { ann: "إعلان", mkt: "أخبار السوق", reg: "قرارات", fx: "الدولار" };
+  var SHORT = { ann: "إعلان رسمي", mkt: "تقرير السوق", reg: "قرار هيئة", fx: "سعر الدولار" };
   var items = [], filter = "all";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function fmt(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(iso); }
   function hhmm(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
-  function bg(tag) {
-    var glow = "radial-gradient(circle at 88% 12%, rgba(212,175,55,.28), rgba(212,175,55,0) 58%)";
-    var base = { ann: "#0d1c26", mkt: "#0c1d14", reg: "#1d1708", fx: "#1f1409" }[tag] || "#141414";
-    return glow + ",linear-gradient(140deg," + base + ",#0b0b0b 72%)";
+  function coverBg(tag) {
+    var glow = "radial-gradient(circle at 15% 20%, rgba(212,175,55,.30), rgba(212,175,55,0) 55%)";
+    var base = { ann: "#0d2130", mkt: "#0c2417", reg: "#241c09", fx: "#26180a" }[tag] || "#1a1a1a";
+    return "linear-gradient(160deg," + base + ",#0b0b0b 85%)," + glow;
   }
-  function thumbBg(tag) { return "linear-gradient(140deg," + ({ ann: "#12293a", mkt: "#0f2a1b", reg: "#2a2109", fx: "#2a1a0a" }[tag] || "#1a1a1a") + ",#101010)"; }
 
   function chips() {
     var box = document.getElementById("chips");
@@ -100,52 +94,32 @@
       return '<button type="button" class="chip' + (filter === k ? " on" : "") + '" data-k="' + k + '">' + (k === "all" ? "الكل" : TAGS[k]) + '</button>';
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (b) {
-      b.addEventListener("click", function () { filter = b.getAttribute("data-k"); renderAll(); });
+      b.addEventListener("click", function () { filter = b.getAttribute("data-k"); renderList(); });
     });
   }
 
-  function bindOpen(root, sel) {
-    Array.prototype.forEach.call(root.querySelectorAll(sel), function (c) {
-      c.addEventListener("click", function () { window.openDetail(c.getAttribute("data-id")); });
-      c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.openDetail(c.getAttribute("data-id")); } });
-    });
-  }
-
-  function renderSlider(show) {
-    var box = document.getElementById("slider");
-    var top = show.slice(0, 10);
-    if (!top.length) { box.innerHTML = '<div class="msg">لا أخبار بهذا التصنيف حالياً.</div>'; return; }
-    box.innerHTML = top.map(function (i) {
-      return '<div class="slide" role="button" tabindex="0" data-id="' + esc(i.id) + '" style="background:' + bg(i.tag) + '">' +
-        '<div class="meta"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
-        '<span class="date">' + fmt(i.date) + '</span></div>' +
-        '<div class="slide-ttl">' + esc(i.title) + '</div>' +
-        '<div class="slide-foot"><span>' + esc(i.src || "—") + '</span><b>اقرأ الخبر ›</b></div></div>';
-    }).join("");
-    bindOpen(box, ".slide");
-  }
-
-  function renderList(show) {
+  function renderList() {
+    chips();
     var list = document.getElementById("list");
+    var show = items.filter(function (i) { return filter === "all" || i.tag === filter; });
     document.getElementById("count").textContent = show.length ? show.length + " خبر" : "";
     if (!show.length) { list.innerHTML = '<div class="msg">لا أخبار بهذا التصنيف حالياً.</div>'; return; }
     list.innerHTML = show.map(function (i) {
-      return '<div class="row" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
-        '<div class="thumb" style="background:' + thumbBg(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</div>' +
-        '<div class="row-txt">' +
-          '<div class="row-ttl">' + esc(i.title) + '</div>' +
-          '<div class="row-meta"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
-          '<span class="date">' + fmt(i.date) + '</span></div>' +
+      return '<div class="news" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
+        '<div class="cover" style="background:' + coverBg(i.tag) + '">' +
+          '<div class="cover-top"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
+          '<span class="cover-date">' + fmt(i.date) + '</span></div>' +
+          '<div class="cover-src">' + esc(SHORT[i.tag] || "خبر") + '<em>' + esc(i.src || "—") + '</em></div>' +
+        '</div>' +
+        '<div class="nbody">' +
+          '<div class="nttl">' + esc(i.title) + '</div>' +
+          '<div class="nfoot"><span class="src">' + esc(i.src || "—") + '</span><b>اقرأ الخبر ›</b></div>' +
         '</div></div>';
     }).join("");
-    bindOpen(list, ".row");
-  }
-
-  function renderAll() {
-    chips();
-    var show = items.filter(function (i) { return filter === "all" || i.tag === filter; });
-    renderSlider(show);
-    renderList(show);
+    Array.prototype.forEach.call(list.querySelectorAll(".news"), function (c) {
+      c.addEventListener("click", function () { window.openDetail(c.getAttribute("data-id")); });
+      c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.openDetail(c.getAttribute("data-id")); } });
+    });
   }
 
   function renderDetail(id) {
@@ -185,7 +159,7 @@
       if (!j || !Array.isArray(j.items)) throw new Error("bad");
       items = j.items.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       document.getElementById("stamp").textContent = "آخر تحديث: " + hhmm(new Date());
-      renderAll();
+      renderList();
       showList();
     })
     .catch(function () { document.getElementById("list").innerHTML = '<div class="msg">تعذّر تحميل الأخبار الآن — تحقق من الاتصال وأعد المحاولة.</div>'; });
