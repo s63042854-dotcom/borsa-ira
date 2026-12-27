@@ -134,6 +134,7 @@
     <div class="langs" id="langs"></div>
   </div>
   <p class="sub" id="sub"></p>
+  <a class="hometop" href="office.html" id="officeTop" style="margin:0 0 12px"></a>
 
   <section class="card spark" id="sparkCard">
     <div class="shead"><span id="sparkLbl"></span><span class="sright"><i id="sparkChg"></i><b id="sparkVal">--</b></span></div>
@@ -722,6 +723,7 @@
     document.getElementById("navGold").textContent = d.navGold;
     document.getElementById("applyLink").textContent = d.applyLink;
     document.getElementById("officeLink").textContent = d.officeLink;
+    var _ot = document.getElementById("officeTop"); if (_ot) _ot.textContent = "\uD83D\uDD11 " + d.officeLink;
     document.getElementById("navAbout").textContent = d.navAbout;
     document.getElementById("aboutTitle").textContent = d.aboutTitle;
     document.getElementById("aboutLead").textContent = d.aboutLead;

@@ -412,15 +412,7 @@
     if (g("lgBack")) g("lgBack").addEventListener("click", function () { state.step = 1; state.vtry = ""; state.err = ""; render(); });
     if (g("lgNext")) g("lgNext").addEventListener("click", function () {
       state.err = "";
-      if (state.step !== 2) return checkLogin();
-      if (digits(state.vtry) !== state.vcode) { state.err = d.errV; render(); return; }
-      var o = state.pending;
-      o.deviceId = deviceId();
-      persist(o);
-      state.office = o;
-      resetDraft();
-      state.msg = "";
-      render();
+      return checkLogin();
     });
     if (g("lgOut")) g("lgOut").addEventListener("click", function () {
       state.office = null; state.step = 1; state.code = ""; state.wa = ""; state.vtry = ""; state.err = ""; render();
@@ -505,9 +497,13 @@
     if (o.active === false) { state.err = d.errDisabled; render(); return; }
     if (o.expiresAt && o.expiresAt < Date.now()) { state.err = d.errExpired; render(); return; }
     if (o.deviceId && o.deviceId !== deviceId()) { state.err = d.errDevice; render(); return; }
+    o.deviceId = deviceId();
+    persist(o);
     state.pending = o;
-    state.vcode = String(Math.floor(1000 + Math.random() * 9000));
-    state.vtry = ""; state.err = ""; state.step = 2;
+    state.office = o;
+    state.err = "";
+    resetDraft();
+    state.msg = "";
     render();
   }
 
