@@ -13,6 +13,7 @@
 يحتفظ بالقديم ولا يكرر، ويُشغَّل من مهمة «تحديث أخبار البورصة تلقائياً» أو يدوياً.
 """
 import datetime
+import hashlib
 import html
 import io
 import json
@@ -229,6 +230,75 @@ def cnbc_new(have, seen_titles, limit=5):
     return out
 
 
+AJ_SRC = "الجزيرة نت"
+AJ_URL = re.compile(r"^https?://www\.aljazeera\.net/ebusiness/(\d{4})/(\d{1,2})/(\d{1,2})/")
+AJ_IMG = re.compile(r"!\[Image \d+[^\]]*\]\((https://www\.aljazeera\.net/wp-content/uploads/[^)]+)\)")
+
+
+def aljazeera_new(have, seen_titles, limit=4):
+    """الجزيرة نت — اقتصاد (تحليلات وتقارير اقتصادية مهمة) مع صورها."""
+    page = fetch("https://r.jina.ai/https://www.aljazeera.net/ebusiness", timeout=70)
+    heads = list(re.finditer(r"###\s+\[(.+?)\]\((https?://[^)]+)\)", page))
+    out = []
+    for n, h in enumerate(heads):
+        title, url = strip_tags(h.group(1)), h.group(2)
+        m = AJ_URL.match(url)
+        if not m or "فيديو" in title:
+            continue
+        end = heads[n + 1].start() if n + 1 < len(heads) else len(page)
+        chunk = page[h.end():end]
+        im = AJ_IMG.search(chunk)
+        if not im:
+            prev = page[max(0, h.start() - 700):h.start()]
+            im = AJ_IMG.search(prev)
+        if not im:
+            continue
+        sid = "aj-" + hashlib.md5(url.encode("utf-8")).hexdigest()[:10]
+        if sid in have or norm_title(title) in seen_titles:
+            continue
+        have.add(sid)
+        seen_titles.add(norm_title(title))
+        pic = ""
+        fn = sid + ".jpg"
+        if wsrv(im.group(1).split("?")[0], os.path.join(IMG_DIR, fn)):
+            pic = "news-img/" + fn
+        out.append({
+            "id": sid, "tag": "eco",
+            "date": f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}", "time": "",
+            "title": title, "url": url, "src": AJ_SRC,
+            "summary": title, "image": pic, "imageMode": "photo" if pic else "",
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+# كلمات تجعل الخبر مهماً للعراقي (الدولار، النفط، الذهب، الاقتصاد العراقي، الفائدة الأميركية)
+IMPORTANT = {
+    3: ("الدينار", "سعر الدولار", "الدولار في", "العراق", "بغداد", "أربيل", "البصرة",
+        "الكهرباء", "الموازنة", "النفط", "أوبك", "أوبك+", "خام البصرة", "الغاز"),
+    2: ("الذهب", "الفدرالي", "الفائدة", "التضخم", "الأسهم", "البورصة", "الأسواق",
+        "الصين", "أميركا", "واشنطن", "اليورو", "البيتكوين", "الطيران"),
+    1: ("اقتصاد", "استثمار", "شركة", "الطاقة", "تجارة", "الأسعار"),
+}
+
+
+def score_item(it):
+    t = str(it.get("title", ""))
+    sc = 0
+    for k, words in IMPORTANT.items():
+        if any(w in t for w in words):
+            sc = max(sc, k)
+    return sc
+
+
+def retag(it):
+    t = str(it.get("title", ""))
+    if any(w in t for w in ("الدينار", "سعر الدولار", "الدولار")):
+        it["tag"] = "fx"
+    return it
+
+
 STOP_LINES = ("تابعونا على منصات", "الأكثر قراءة", "الأكثر تداولاً", "أخبار ذات صلة",
               "اقرأ أيضاً", "اقرأ أيضا", "مواضيع ذات صلة", "العلامات")
 
@@ -280,15 +350,19 @@ def main():
     fresh += asharq_new(have, seen_titles, limit=4)
     fresh += ina_new(have, seen_titles, limit=4)
     fresh += cnbc_new(have, seen_titles, limit=5)
+    fresh += aljazeera_new(have, seen_titles, limit=4)
+    fresh = [retag(i) for i in fresh]
 
     # نص الخبر الكامل للجديد فقط (أول 8 أخبار) — يُقرأ داخل التطبيق
     for it in fresh[:8]:
         if not it.get("body"):
             it["body"] = article_text(it.get("url", ""), it.get("title", ""))
 
+    items = [retag(i) for i in items]
     if fresh:
         items = fresh + items
-        items.sort(key=lambda i: (i.get("date", ""), i.get("time", "")), reverse=True)
+        items.sort(key=lambda i: (i.get("date", ""), score_item(i), i.get("time", "")),
+                   reverse=True)
         data["items"] = items[:MAX_ITEMS]
     else:
         data["items"] = items
