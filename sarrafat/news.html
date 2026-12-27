@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>أخبار البورصة</title>
 <style>
   :root { --gold:#d4af37; --gold-dim:#8a6f26; --bg:#0b0b0b; --card:#141414; --line:#2a2416; --txt:#f1efe9; --muted:#9a9a9a; }
@@ -51,10 +53,10 @@
 
   <div id="listView">
     <h1>أخبار البورصة</h1>
-    <p class="sub">إعلانات وإفصاحات سوق العراق للأوراق المالية وقرارات الهيئة — اضغط الخبر ليُفتح كاملاً داخل التطبيق، ولكل خبر رابطه الرسمي.</p>
+    <p class="sub">إعلانات وإفصاحات سوق العراق للأوراق المالية وقرارات الهيئة — اضغط أي خبر ليُفتح نصه كاملاً داخل التطبيق.</p>
     <div class="chips" id="chips"></div>
     <div id="list"><div class="msg">جاري التحميل…</div></div>
-    <div class="foot">المصادر: سوق العراق للأوراق المالية · هيئة الأوراق المالية · Iraqi News · Iraq Business News<br>العناوين تُنقل وتربط بمصدرها — التفاصيل الكاملة في صفحة المصدر.</div>
+    <div class="foot">المصادر: سوق العراق للأوراق المالية · هيئة الأوراق المالية · Iraqi News · Iraq Business News<br>كل الأخبار تُعرض نصوصها داخل التطبيق — لا روابط تخرجك إلى المتصفح.</div>
   </div>
 
   <div id="detailView" style="display:none"></div>
@@ -103,14 +105,12 @@
     if (!it) { showList(); return; }
     var paras = String(it.body || it.summary || "").split("\n").filter(function (x) { return x.trim(); })
       .map(function (x) { return '<p class="dbody">' + esc(x) + '</p>'; }).join("");
-    var safe = /^https:\/\//.test(it.url || "");
     document.getElementById("detailView").innerHTML =
       '<button type="button" class="back" id="backBtn">‹ كل الأخبار</button>' +
       '<div class="dmeta"><span class="tag ' + esc(it.tag) + '">' + esc(TAGS[it.tag] || it.tag) + '</span>' +
       '<span class="date">' + fmt(it.date) + '</span></div>' +
       '<h1 class="dtitle">' + esc(it.title) + '</h1>' +
-      (paras || '<p class="dbody">التفاصيل متاحة عبر رابط المصدر.</p>') +
-      (safe ? '<div class="dbtns"><a class="dbtn main" href="' + esc(it.url) + '" target="_blank" rel="noopener">فتح الخبر في المصدر ↗</a></div>' : '') +
+      (paras || '<p class="dbody">تفاصيل الخبر غير متاحة حالياً.</p>') +
       '<div class="dsrc">المصدر: ' + esc(it.src || "—") + (it.body ? ' · نص الإعلان الرسمي' : ' · ملخص من إعداد التطبيق') + '</div>';
   }
 
