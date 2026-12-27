@@ -7,7 +7,7 @@
 <style>
   :root { --gold:#d4af37; --gold2:#f3d67a; --gold3:#9a7418; --green:#d4af37; --green-dark:#e8c66a; --bg:#050505; --card:#0c0c0c; --line:rgba(212,175,55,.28); --text:#f4efe2; --muted:#a39a82; --up:#00ff88; --down:#ff4757; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; background: radial-gradient(900px 420px at 50% -90px, rgba(212,175,55,.20), transparent 60%), radial-gradient(520px 320px at 100% 100%, rgba(212,175,55,.07), transparent 70%), var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif; min-height:100vh; }
+  body { margin:0; overflow-x:hidden; background: radial-gradient(900px 420px at 50% -90px, rgba(212,175,55,.20), transparent 60%), radial-gradient(520px 320px at 100% 100%, rgba(212,175,55,.07), transparent 70%), var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,Arial,sans-serif; min-height:100vh; }
   body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.5; background-image:linear-gradient(rgba(212,175,55,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,.05) 1px, transparent 1px); background-size:28px 28px; }
   .wrap { position:relative; max-width:520px; margin:0 auto; padding:14px 14px 96px; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -72,7 +72,8 @@
   .demoCard .dname { font-size:14px; font-weight:800; color:#f6efdc; }
   .demoCard .darea { font-size:11px; color:var(--muted); margin:3px 0 10px; }
   .demoCard .dwa { display:inline-block; font-size:12px; font-weight:800; padding:7px 12px; border-radius:10px; background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.3); color:var(--gold2); }
-  .cta { position:fixed; bottom:0; left:0; right:0; background:rgba(8,8,8,.92); border-top:1px solid rgba(212,175,55,.25); padding:10px 14px; display:flex; justify-content:center; }
+  .cta { position:fixed; bottom:0; left:0; right:0; background:rgba(8,8,8,.92); border-top:1px solid rgba(212,175,55,.25); padding:10px 14px; display:flex; justify-content:center; gap:8px; }
+  .cta .cta-office { flex:0 0 auto; display:flex; align-items:center; justify-content:center; padding:0 12px; border-radius:12px; border:1px solid rgba(212,175,55,.45); background:#141414; color:#f3d67a; font-size:12px; font-weight:900; text-decoration:none; white-space:nowrap; }
   .cta button { max-width:520px; width:100%; background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border:0; border-radius:12px; padding:13px; font-size:14px; font-weight:900; font-family:inherit; cursor:pointer; box-shadow:0 0 24px rgba(212,175,55,.25); }
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:flex-end; justify-content:center; z-index:10; }
   .sheet.open { display:flex; }
@@ -97,8 +98,8 @@
   .summary { font-size:13px; line-height:2; color:#d8cfb8; }
   .note { font-size:11px; color:var(--muted); line-height:1.7; }
   .demo { text-align:center; font-size:10px; color:#7d745f; margin-top:16px; }
-  .navtabs { display:flex; gap:6px; margin-bottom:12px; }
-  .navtabs a { flex:1; text-align:center; font-size:12px; font-weight:800; padding:9px 6px; border-radius:10px; text-decoration:none; background:#131313; color:#b8ad92; border:1px solid rgba(212,175,55,.18); }
+  .navtabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .navtabs a { flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; font-size:12px; font-weight:800; padding:9px 6px; border-radius:10px; text-decoration:none; background:#131313; color:#b8ad92; border:1px solid rgba(212,175,55,.18); }
   .navtabs a.on { background:linear-gradient(180deg,var(--gold2),#c69d2e); color:#1a1405; border-color:var(--gold2); box-shadow:0 0 18px rgba(212,175,55,.3); }
   .gap h3 { font-size:14px; margin:0 0 8px; font-weight:800; color:var(--gold2); }
   .gap .gaprow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(212,175,55,.18); font-size:12px; color:#d8cfb8; }
@@ -124,7 +125,6 @@
     <a class="on" href="index.html" id="navEx"></a>
     <a href="mohawwil.html" id="navConv"></a>
     <a href="gold.html" id="navGold"></a>
-    <a href="office.html" id="navOffice" style="color:#FFD700;font-weight:700"></a>
     <a href="#about" id="navAbout"></a>
   </div>
   <div class="top">
@@ -135,7 +135,6 @@
     <div class="langs" id="langs"></div>
   </div>
   <p class="sub" id="sub"></p>
-  <a class="hometop" href="office.html" id="officeTop" style="margin:0 0 12px"></a>
 
   <section class="card spark" id="sparkCard">
     <div class="shead"><span id="sparkLbl"></span><span class="sright"><i id="sparkChg"></i><b id="sparkVal">--</b></span></div>
@@ -172,7 +171,7 @@
   <div class="demo" id="demoNote"></div>
 </div>
 
-<div class="cta"><button id="openSignup"></button></div>
+<div class="cta"><button id="openSignup"></button><a class="cta-office" href="office.html" id="ctaOffice"></a></div>
 
 <div class="sheet" id="sheet">
   <div class="panel">
@@ -724,8 +723,7 @@
     document.getElementById("navGold").textContent = d.navGold;
     document.getElementById("applyLink").textContent = d.applyLink;
     document.getElementById("officeLink").textContent = d.officeLink;
-    var _ot = document.getElementById("officeTop"); if (_ot) _ot.textContent = "\uD83D\uDD11 " + d.officeLink;
-    var _no = document.getElementById("navOffice"); if (_no) _no.textContent = d.navOffice;
+    var _co = document.getElementById("ctaOffice"); if (_co) _co.textContent = "\uD83D\uDD11 " + d.officeLink;
     document.getElementById("navAbout").textContent = d.navAbout;
     document.getElementById("aboutTitle").textContent = d.aboutTitle;
     document.getElementById("aboutLead").textContent = d.aboutLead;
