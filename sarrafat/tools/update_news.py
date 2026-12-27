@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""تحديث sarrafat/news.json تلقائياً:
+"""تحديث sarrafat/news.json تلقائياً من مصادر أخبار حقيقية متعددة (بصور الخبر الأصلية):
 
-1) سوق العراق للأوراق المالية (isx-iq.net): قائمتا الإعلانات والأخبار الرسميتان، مع تنزيل
-   PDF كل إعلان واستخراج نصه (pypdf) وتجاهل الملفات المشوّهة. غلافها شعار السوق.
-2) سكاي نيوز عربية — اقتصاد (RSS): آخر الأخبار الاقتصادية مع صورها الحقيقية
-   (تُقرأ الصفحة عبر r.jina.ai وتُنزّل الصورة عبر wsrv.nl إلى news-img/).
+1) سكاي نيوز عربية — اقتصاد (RSS + صفحة الخبر).
+2) الشرق بلومبرغ — آخر الأخبار الاقتصادية.
+3) وكالة الأنباء العراقية (واع) — قسم الاقتصاد.
+4) CNBC عربية — آخر الأخبار المالية والاقتصادية (مع أخبار أميركا والعالم).
+
+كل الأخبار تُقرأ صفحتها عبر r.jina.ai، وتُنزّل صورتها عبر wsrv.nl إلى news-img/،
+ويُستخرج نص الخبر (body) ليُقرأ داخل التطبيق بدون فتح المتصفح.
+لا تُجلب أخبار سوق العراق (إعلاناتها تتكرر) — الأخبار هنا إخبارية اقتصادية فقط.
 
 يحتفظ بالقديم ولا يكرر، ويُشغَّل من مهمة «تحديث أخبار البورصة تلقائياً» أو يدوياً.
 """
@@ -21,8 +25,6 @@ import urllib.parse
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(BASE, "news-img")
 JSON_PATH = os.path.join(BASE, "news.json")
-PORTAL = "http://www.isx-iq.net/isxportal/portal/"
-SRC = "سوق العراق للأوراق المالية"
 SKY_RSS = "https://www.skynewsarabia.com/rss/business.xml"
 SKY_SRC = "سكاي نيوز عربية"
 MAX_ITEMS = 60
@@ -42,59 +44,6 @@ def fetch(url, binary=False, timeout=40):
 
 def strip_tags(s):
     return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s))).strip()
-
-
-ROW_RE = re.compile(
-    r'<td class="table-newsdata">\s*(\d{2}/\d{2}/\d{4})\s+(\d{2}:\d{2}).*?'
-    r'href="storyDetails\.html\?[^"]*storyId=(\d+)&(?:amp;)?type=(\d+)"[^>]*>(.*?)</a>',
-    re.S)
-
-
-def list_stories(method):
-    page = fetch(PORTAL + "storyList.html?methodName=" + method)
-    out = []
-    for d, t, sid, typ, title in ROW_RE.findall(page):
-        dd, mm, yy = d.split("/")
-        out.append({
-            "id": "isx-" + sid,
-            "tag": "ann" if typ == "1" else "mkt",
-            "date": f"{yy}-{mm}-{dd}",
-            "time": t,
-            "title": strip_tags(title),
-            "url": f"{PORTAL}storyDetails.html?storyId={sid}&type={typ}",
-            "src": SRC,
-        })
-    return out
-
-
-def pdf_text(story_url):
-    page = fetch(story_url)
-    m = re.search(r'href="(/isxportal/files/[^"]+\.pdf)"', page, re.I)
-    if not m:
-        return "", ""
-    link = "http://www.isx-iq.net" + html.unescape(m.group(1))
-    raw = fetch(link, binary=True)
-    if not raw or not raw.startswith(b"%PDF"):
-        return "", link
-    try:
-        from pypdf import PdfReader
-    except ImportError:
-        return "", link
-    try:
-        reader = PdfReader(io.BytesIO(raw))
-        txt = "\n".join((p.extract_text() or "") for p in reader.pages[:6])
-    except Exception:
-        return "", link
-    lines = [re.sub(r"\s+", " ", x).strip() for x in txt.splitlines()]
-    lines = [x for x in lines if len(x) > 2]
-    out = "\n".join(lines)[:4000]
-    # بعض ملفات PDF العربية تُستخرج مشوّهة (خطوط قديمة) — نتجاهلها بدل عرض رموز
-    letters = re.sub(r"\s+", "", out)
-    if letters:
-        arabic = sum(1 for ch in letters if "\u0600" <= ch <= "\u06FF")
-        if arabic / len(letters) < 0.35:
-            return "", link
-    return out, link
 
 
 def wsrv(src, out, width=800):
@@ -241,45 +190,111 @@ def ina_new(have, seen_titles, limit=4):
             break
     return out
 
+CNBC_SRC = "CNBC عربية"
+CNBC_IMG = re.compile(
+    r"\[!\[Image \d+: [^\]]*\]\((https://www\.cnbcarabia\.com/_next/image\?url=[^)]+)\)[^\]]*\]"
+    r"\((https://www\.cnbcarabia\.com/(\d+)/(\d{4})/(\d{2})/(\d{2})/[^)]+)\)"
+    r"\s*\n+\s*####\s*\[(.+?)\]\(", re.S)
+
+
+def cnbc_new(have, seen_titles, limit=5):
+    """CNBC عربية — آخر الأخبار المالية والاقتصادية (عالمية وأميركية وعربية) مع صورها."""
+    page = fetch("https://r.jina.ai/https://www.cnbcarabia.com/news", timeout=70)
+    out = []
+    seen_url = set()
+    for img, url, aid, yy, dd, mm, title in CNBC_IMG.findall(page):
+        if url in seen_url:
+            continue
+        seen_url.add(url)
+        sid = "cnbc-" + aid
+        pic_url = urllib.parse.unquote(urllib.parse.parse_qs(
+            urllib.parse.urlparse(img).query).get("url", [""])[0])
+        ttl = strip_tags(title)
+        if sid in have or norm_title(ttl) in seen_titles or not pic_url:
+            continue
+        have.add(sid)
+        seen_titles.add(norm_title(ttl))
+        pic = ""
+        fn = sid + ".jpg"
+        if wsrv(pic_url, os.path.join(IMG_DIR, fn)):
+            pic = "news-img/" + fn
+        out.append({
+            "id": sid, "tag": "eco",
+            "date": f"{yy}-{mm}-{dd}", "time": "",
+            "title": ttl, "url": url, "src": CNBC_SRC,
+            "summary": ttl, "image": pic, "imageMode": "photo" if pic else "",
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+STOP_LINES = ("تابعونا على منصات", "الأكثر قراءة", "الأكثر تداولاً", "أخبار ذات صلة",
+              "اقرأ أيضاً", "اقرأ أيضا", "مواضيع ذات صلة", "العلامات")
+
+
+def article_text(url, title=""):
+    """نص الخبر الكامل من صفحة المصدر (عبر r.jina.ai) ليُقرأ داخل التطبيق."""
+    page = fetch("https://r.jina.ai/" + url, timeout=70)
+    if not page:
+        return ""
+    page = page.split("Markdown Content:", 1)[-1]
+    paras, started = [], False
+    for raw in page.splitlines():
+        ln = raw.strip()
+        if not ln:
+            continue
+        if any(k in ln for k in STOP_LINES):
+            if started:
+                break
+            continue
+        if ln.startswith(("*", "#", "!", "[", "|", "-", ">")) or "](" in ln:
+            continue
+        if "نشر" in ln and "2026" in ln and len(ln) < 80:
+            continue
+        txt = strip_tags(ln)
+        if len(txt) < 45:
+            continue
+        ar = sum(1 for ch in txt if "\u0600" <= ch <= "\u06FF")
+        if ar / max(1, len(txt)) < 0.5:
+            continue
+        if norm_title(txt)[:40] == norm_title(title)[:40]:
+            started = True
+            continue
+        started = True
+        paras.append(txt)
+        if sum(len(x) for x in paras) > 1400:
+            break
+    return "\n".join(paras)[:1800]
+
+
 def main():
     os.makedirs(IMG_DIR, exist_ok=True)
     data = json.load(open(JSON_PATH, encoding="utf-8"))
-    items = data.get("items", [])
-    # إزالة الشعار المكرر من أخبار السوق (كلها نفس الصورة) — الغلاف يصير مصمماً لكل خبر
-    for i in items:
-        if str(i.get("id", "")).startswith("isx-") and i.get("imageMode") == "logo":
-            i.pop("image", None)
-            i.pop("imageMode", None)
+    items = [i for i in data.get("items", []) if not str(i.get("id", "")).startswith("isx-")]
     have = {i["id"] for i in items}
     seen_titles = {norm_title(i.get("title")) for i in items}
 
     fresh = []
-    for method in ("getNewsStoryList", "getAnnouncmentStoryList"):
-        for s in list_stories(method)[:12]:
-            if s["id"] in have:
-                continue
-            if norm_title(s["title"]) in seen_titles:
-                continue
-            have.add(s["id"])
-            seen_titles.add(norm_title(s["title"]))
-            body, pdf = pdf_text(s["url"])
-            s["body"] = body
-            s["summary"] = (body.split("\n")[0][:300] if body else s["title"])
-            if pdf:
-                s["pdf"] = pdf
-            fresh.append(s)
-
-    fresh += sky_new(have, seen_titles, limit=6)
+    fresh += sky_new(have, seen_titles, limit=5)
     fresh += asharq_new(have, seen_titles, limit=4)
     fresh += ina_new(have, seen_titles, limit=4)
+    fresh += cnbc_new(have, seen_titles, limit=5)
+
+    # نص الخبر الكامل للجديد فقط (أول 8 أخبار) — يُقرأ داخل التطبيق
+    for it in fresh[:8]:
+        if not it.get("body"):
+            it["body"] = article_text(it.get("url", ""), it.get("title", ""))
 
     if fresh:
         items = fresh + items
         items.sort(key=lambda i: (i.get("date", ""), i.get("time", "")), reverse=True)
         data["items"] = items[:MAX_ITEMS]
-        data["updated"] = datetime.date.today().isoformat()
-        open(JSON_PATH, "w", encoding="utf-8").write(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    else:
+        data["items"] = items
+    data["updated"] = datetime.date.today().isoformat()
+    open(JSON_PATH, "w", encoding="utf-8").write(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(f"added={len(fresh)} total={len(data.get('items', []))}")
     return 0
 
