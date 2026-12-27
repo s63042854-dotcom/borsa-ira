@@ -194,7 +194,7 @@
       denom: { "100": "فئة ١٠٠$", "50": "فئة ٥٠$", "25": "فئة ٢٥$", "10k": "فئة ١٠٬٠٠٠ د.ع", "5k": "فئة ٥٬٠٠٠ د.ع", "25k": "فئة ٢٥٬٠٠٠ د.ع" },
       sort: "الترتيب:", best: "أفضل سعر", newest: "الأحدث",
       buys: "يشتري منك", sells: "يبيع لك", verified: "✓ موثّق",
-      last: "آخر تحديث:", wa: "واتساب المكتب",
+      last: "آخر تحديث:", wa: "واتساب المكتب", myOffice: "🔑 غيّر سعرك من هنا ←",
       empty: "لا يوجد مكتب عنده هذه الفئة بهذا البحث.",
       emptyAll: "أعلن صيرفتك هنا — اشترك معنا وستظهر صيرفتك أمام الجميع بأسعار البيع والشراء لكل الفئات التي تعرضها.",
       staleBadge: "قديم", report: "بلّغ عن سعر", reported: "وصلنا البلاغ — شكراً",
@@ -263,7 +263,7 @@
       denom: { "100": "پلەی ١٠٠ دۆلار", "50": "پلەی ٥٠ دۆلار", "25": "پلەی ٢٥ دۆلار", "10k": "پلەی ١٠٬٠٠٠ دینار", "5k": "پلەی ٥٬٠٠٠ دینار", "25k": "پلەی ٢٥٬٠٠٠ دینار" },
       sort: "ڕیزکردن:", best: "باشترین نرخ", newest: "نوێترین",
       buys: "لە تۆ دەکڕێت", sells: "بە تۆ دەفرۆشێت", verified: "✓ پشتڕاستکراوە",
-      last: "دوایین نوێکردنەوە:", wa: "واتساپی ئۆفیس",
+      last: "دوایین نوێکردنەوە:", wa: "واتساپی ئۆفیس", myOffice: "🔑 نرخەکەت لێرە بگۆڕە ←",
       empty: "هیچ ئۆفیسێک ئەم پلەیەی نییە.",
       emptyAll: "سەرافەکەت لێرە ڕابگەیەنە — بەشداربە لەگەڵمان و سەرافەکەت لەبەردەم هەمووان دەردەکەوێت بە نرخی کڕین و فرۆشتن بۆ هەموو ئەو پلانانەی کە پێشکەشی دەکەیت.",
       staleBadge: "کۆن", report: "نرخەکە ڕاپۆرت بکە", reported: "ڕاپۆرت گەیشت — سوپاس",
@@ -332,7 +332,7 @@
       denom: { "100": "100$ note", "50": "50$ note", "25": "25$ note", "10k": "10,000 IQD note", "5k": "5,000 IQD note", "25k": "25,000 IQD note" },
       sort: "Sort:", best: "Best price", newest: "Newest",
       buys: "Buys from you", sells: "Sells to you", verified: "✓ Verified",
-      last: "Last update:", wa: "WhatsApp the office",
+      last: "Last update:", wa: "WhatsApp the office", myOffice: "🔑 Change your price here ←",
       empty: "No office has this note in this search.",
       emptyAll: "Advertise your exchange here — subscribe with us and your exchange appears to everyone with buy and sell rates for every denomination you offer.",
       staleBadge: "Stale", report: "Report price", reported: "Report received — thanks",
@@ -797,6 +797,7 @@
         (o.verified ? '<div class="badge">' + esc(d.verified) + "</div>" : "") + "</div>" +
         '</div><div class="area">' + esc(o.area[state.lang]) + "</div>" + dens +
         '<div class="foot"><div class="upd">' + esc(d.last) + " " + esc(ago(o.updatedAt)) + "</div>" +
+        '<a class="rep" style="color:#FFD700;text-decoration:none" href="office.html">' + esc(d.myOffice) + "</a>" +
         '<button type="button" class="rep" data-report="' + esc(o.id) + '">' + esc(d.report) + "</button>" +
         (wa ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + esc(d.wa) + "</a>"
             : '<button type="button" class="wa off" disabled aria-disabled="true">' + esc(d.wa) + "</button>") +
@@ -869,8 +870,8 @@
       return s.chosen.every(function (id) {
         var p = s.prices[id];
         if (!p || String(p.buy).trim() === "" || String(p.sell).trim() === "") return false;
-        var r = RANGES[id], b = num(p.buy), sl = num(p.sell);
-        return b >= r[0] && b <= r[1] && sl >= r[0] && sl <= r[1] && sl >= b;
+        var b = num(p.buy), sl = num(p.sell);
+        return b > 0 && sl > 0 && sl >= b;
       });
     }
     return true;
@@ -975,7 +976,7 @@
         return '<div class="den"><div class="dl">' + esc(d.denom[id]) + "</div><div class=\"row2\">" +
           '<div><div class="cap">' + esc(d.buys) + '</div><input data-d="' + id + '" data-f="buy" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.buy) + '" /></div>' +
           '<div><div class="cap">' + esc(d.sells) + '</div><input data-d="' + id + '" data-f="sell" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.sell) + '" /></div>' +
-          '</div><div class="rng">' + esc(RANGES[id][0].toLocaleString("en-US") + " – " + RANGES[id][1].toLocaleString("en-US")) + "</div></div>";
+          '</div></div>';
       }).join("");
       var cor = s.corridors.map(function (c, i) {
         var on = (s.hawalaPick || []).indexOf(i) !== -1;

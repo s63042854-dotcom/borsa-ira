@@ -100,7 +100,7 @@
       errAddr: "العنوان لازم ٢ إلى ٤٠ حرفاً بلا رموز أو أرقام هواتف.",
       secPrices: "الفئات والأسعار", have: "عندي",
       buy: "يشتري منك", sell: "يبيع لك",
-      update: "حدّث الأسعار", updated: "تم تحديث الأسعار", errNone: "اختر فئة واحدة على الأقل.",
+      update: "حدّث الأسعار", updated: "تم تحديث الأسعار", errNone: "اختر فئة واحدة على الأقل.", errPrice: "اكتب سعراً صحيحاً",
       secLog: "آخر التغييرات", noLog: "لا توجد تغييرات بعد.",
       exp: "الاشتراك حتى", oldTag: "قديم", lastUpd: "آخر تحديث", notSet: "—",
       demo: "نسخة تجريبية — البيانات محفوظة على هذا الجهاز فقط",
@@ -131,7 +131,7 @@
       errAddr: "ناونیشان دەبێت ٢ بۆ ٤٠ پیت بێت بێ هێما یان ژمارەی مۆبایل.",
       secPrices: "پلەکان و نرخ", have: "هەیە",
       buy: "لە تۆ دەکڕێت", sell: "بە تۆ دەفرۆشێت",
-      update: "نرخ نوێ بکەرەوە", updated: "نرخ نوێکرایەوە", errNone: "لانیکەم یەک پلە هەڵبژێرە.",
+      update: "نرخ نوێ بکەرەوە", updated: "نرخ نوێکرایەوە", errNone: "لانیکەم یەک پلە هەڵبژێرە.", errPrice: "نرخێکی دروست بنووسە",
       secLog: "دوایین گۆڕانکاریەکان", noLog: "هیچ گۆڕانکاریەک نییە.",
       exp: "بەشداری تا", oldTag: "کۆن", lastUpd: "دوایین نوێکردنەوە", notSet: "—",
       demo: "وەشانی تاقیکاری — داتا تەنها لەم ئامێرەدایە",
@@ -162,7 +162,7 @@
       errAddr: "Address must be 2–40 chars, no symbols or phone numbers.",
       secPrices: "Notes and prices", have: "I have",
       buy: "Buys from you", sell: "Sells to you",
-      update: "Update prices", updated: "Prices updated", errNone: "Pick at least one note.",
+      update: "Update prices", updated: "Prices updated", errNone: "Pick at least one note.", errPrice: "Enter a valid price",
       secLog: "Recent changes", noLog: "No changes yet.",
       exp: "Subscription until", oldTag: "Stale", lastUpd: "Last update", notSet: "—",
       demo: "Demo build — data stored on this device only",
@@ -369,7 +369,7 @@
         '<input data-b="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(e.buy) + '"' + (on ? "" : " disabled") + ' /></div>' +
         '<div><div class="cap">' + esc(d.sell) + '</div>' +
         '<input data-s="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(e.sell) + '"' + (on ? "" : " disabled") + ' /></div></div>' +
-        '<div class="rng">' + esc(rangeText(id)) + '</div></div>';
+        '</div>';
     }).join("");
 
     var prices = '<div class="card"><h2>' + esc(d.secPrices) + '</h2>' + rows +
@@ -459,12 +459,8 @@
       for (var i = 0; i < chosen.length; i++) {
         var id = chosen[i], r = RANGES[id];
         var b = num(draft.entries[id].buy), s = num(draft.entries[id].sell);
-        if (!isFinite(b) || !isFinite(s) || draft.entries[id].buy === "" || draft.entries[id].sell === "") {
-          err.textContent = d.denom[id] + ": " + d.rng + r[0] + " – " + r[1];
-          return;
-        }
-        if (b < r[0] || b > r[1] || s < r[0] || s > r[1]) {
-          err.textContent = d.denom[id] + ": " + d.rng + r[0] + " – " + r[1];
+        if (!isFinite(b) || !isFinite(s) || draft.entries[id].buy === "" || draft.entries[id].sell === "" || b <= 0 || s <= 0) {
+          err.textContent = d.denom[id] + ": " + d.errPrice;
           return;
         }
         if (s < b) {

@@ -155,8 +155,8 @@
     return state.chosen.every(function (id) {
       var p = state.prices[id];
       if (!p || String(p.buy).trim() === "" || String(p.sell).trim() === "") return false;
-      var r = RANGES[id], b = num(p.buy), s = num(p.sell);
-      return b >= r[0] && b <= r[1] && s >= r[0] && s <= r[1] && s >= b;
+      var b = num(p.buy), s = num(p.sell);
+      return b > 0 && s > 0 && s >= b;
     });
   }
   function okOwner(v) { return cleanText(v || "").trim().length >= 5 && cleanText(v || "").trim().length <= 60; }
@@ -242,7 +242,7 @@
       return '<div class="den"><div class="dl">' + esc(d.denom[id]) + '</div><div class="row2">' +
         '<div><div class="cap">' + esc(d.buy) + '</div><input data-d="' + id + '" data-f="buy" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.buy) + '" /></div>' +
         '<div><div class="cap">' + esc(d.sell) + '</div><input data-d="' + id + '" data-f="sell" type="text" inputmode="decimal" autocomplete="off" value="' + esc(p.sell) + '" /></div>' +
-        '</div><div class="rng">' + esc(d.rng + RANGES[id][0].toLocaleString("en-US") + " – " + RANGES[id][1].toLocaleString("en-US")) + '</div></div>';
+        '</div></div>';
     }).join("");
 
     app.innerHTML =
