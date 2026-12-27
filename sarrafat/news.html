@@ -172,16 +172,28 @@
   }
   window.openDetail = showDetail;
 
-  fetch("news.json", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      if (!j || !Array.isArray(j.items)) throw new Error("bad");
-      items = j.items.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-      document.getElementById("stamp").textContent = "آخر تحديث: " + hhmm(new Date());
-      renderList();
-      showList();
-    })
-    .catch(function () { document.getElementById("list").innerHTML = '<div class="msg">تعذّر تحميل الأخبار الآن — تحقق من الاتصال وأعد المحاولة.</div>'; });
+  var lastRaw = "", first = true;
+  function load() {
+    fetch("news.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.items)) throw new Error("bad");
+        var raw = JSON.stringify(j.items);
+        if (raw === lastRaw) return;
+        lastRaw = raw;
+        items = j.items.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        document.getElementById("stamp").textContent = "آخر تحديث: " + hhmm(new Date());
+        renderList();
+        if (first) { first = false; showList(); }
+      })
+      .catch(function () {
+        if (first) document.getElementById("list").innerHTML = '<div class="msg">تعذّر تحميل الأخبار الآن — تحقق من الاتصال وأعد المحاولة.</div>';
+      });
+  }
+  load();
+  setInterval(function () {
+    if (document.getElementById("listView").style.display !== "none") load();
+  }, 60000);
 })();
 </script>
 </body>
