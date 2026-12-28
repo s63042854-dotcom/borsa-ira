@@ -2447,5 +2447,40 @@ renderSarrafatPending();renderSarrafatOffices();
 </script>
 
 <div style="text-align:center;padding:18px 10px 90px;font-size:12px;color:#9aa0a6"><a href="./privacy.html" style="color:#FFD700;text-decoration:none;margin:0 8px">سياسة الخصوصية</a>·<a href="./about.html" style="color:#FFD700;text-decoration:none;margin:0 8px">من نحن</a><div style="margin-top:6px">تطبيق خاص مستقل من تطوير <bdi dir="ltr">TAJ ONE</bdi> — الأسعار للاطلاع فقط</div></div>
+<script>
+(function(){
+try{
+if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+var VAPID='BEJOZlpJtT26dqmafz-QUZoZf4wxzw7mUu4P9M74DGMe9ZJDTR-XKYmiSTJdZ8pIB9DVBn0Q_riiuv2guyRFDBc';
+var FSURL='https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents/push_subs';
+var KEY='tajone_db2943d55314c7186478117f6c0ca83387c0';
+function b64ToU8(s){var p='===='.slice(0,(4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+var btn=document.createElement('button');
+btn.id='pushBell';btn.type='button';
+btn.style.cssText='position:fixed;bottom:78px;left:12px;z-index:9999;padding:10px 12px;border-radius:30px;border:1.5px solid rgba(255,215,0,.7);background:rgba(0,0,0,.85);color:#FFD700;font-weight:900;font-size:13px;display:none';
+btn.textContent='🔔 تنبيهات السعر';
+document.body.appendChild(btn);
+function setOn(){btn.textContent='🔔 التنبيهات مفعّلة';btn.style.color='#00FF88';btn.style.borderColor='rgba(0,255,136,.6)';}
+navigator.serviceWorker.register('./sw.js').then(function(){
+btn.style.display='block';
+navigator.serviceWorker.ready.then(function(reg){reg.pushManager.getSubscription().then(function(s){if(s)setOn();});});
+}).catch(function(){});
+btn.onclick=function(){
+if(Notification.permission==='denied'){alert('الإشعارات محجوبة — فعّلها من إعدادات المتصفح');return;}
+Notification.requestPermission().then(function(p){
+if(p!=='granted')return;
+navigator.serviceWorker.ready.then(function(reg){
+reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID)}).then(function(sub){
+var j=sub.toJSON();
+var id='s'+Math.abs((j.endpoint||'').split('').reduce(function(a,c){return (a*31+c.charCodeAt(0))|0;},7)).toString(36);
+var body={fields:{appKey:{stringValue:KEY},sub:{stringValue:JSON.stringify(j)},ts:{integerValue:String(Date.now())}}};
+return fetch(FSURL+'/'+id+'?key='+KEY,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(){setOn();});
+}).catch(function(e){alert('تعذّر تفعيل التنبيهات: '+e.message);});
+});
+});
+};
+}catch(e){}
+})();
+</script>
 </body>
 </html>

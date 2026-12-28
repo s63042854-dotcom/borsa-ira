@@ -62,6 +62,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // اشتراكات إشعارات السعر (push_subs/{id}) — الكتابة بشرط appKey.
+    match /push_subs/{sid} {
+      allow get, list: if true;
+      allow create, update: if deviceSecretOk();
+      allow delete: if false;
+    }
+
     // كل ما تبقّى مغلق.
     match /{document=**} {
       allow read, write: if false;
