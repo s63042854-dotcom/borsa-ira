@@ -25,7 +25,19 @@ service cloud.firestore {
     // مسح بيانات التطبيق لا يمحو هذا السجل.
     match /devices/{deviceId} {
       allow get: if true;                        // يُقرأ بالمعرّف الدقيق فقط
-      allow create, update: if deviceSecretOk();
+
+      // الإنشاء: لا يُقبل سجل جهاز بلا تاريخ بدء تجربة واضح، إلا وثيقة عدّاد التنزيلات.
+      allow create: if deviceSecretOk()
+                    && (deviceId == 'app_install_stats'
+                        || (request.resource.data.trialStart is string
+                            && request.resource.data.trialStart.size() == 24));
+
+      // التعديل: تاريخ بدء التجربة غير قابل للتغيير ولا للإضافة لاحقاً،
+      // حتى لا يُعاد فتح التجربة لجهاز انتهت تجربته.
+      allow update: if deviceSecretOk()
+                    && request.resource.data.get('trialStart', '')
+                       == resource.data.get('trialStart', '');
+
       allow list, delete: if false;
     }
 
