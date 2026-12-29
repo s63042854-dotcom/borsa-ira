@@ -76,6 +76,7 @@
   <div id="listView">
     <h1>أخبار البورصة</h1>
     <p class="sub">أخبار اقتصادية ومالية بصورها الحقيقية من مصادر متعددة — اضغط أي بطاقة ليُفتح الخبر داخل التطبيق.</p>
+    <div id="staleNote" style="display:none;margin:0 2px 10px;padding:8px 11px;border:1px solid #5a4a1e;border-radius:12px;background:#1c1708;color:#f6dd86;font-size:11.5px;font-weight:800;line-height:1.8;"></div>
     <div class="chips" id="chips"></div>
 
     <div class="sect"><h2>الأحدث</h2><small id="count"></small></div>
@@ -95,6 +96,20 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function fmt(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(iso); }
   function hhmm(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function dayDiff(iso) {
+    var p = String(iso || "").split("-");
+    if (p.length !== 3) return 9999;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
+    var t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((t - d) / 86400000);
+  }
+  function rel(iso) {
+    var k = dayDiff(iso);
+    if (k <= 0) return "اليوم";
+    if (k === 1) return "أمس";
+    if (k <= 7) return "قبل " + k + " أيام";
+    return fmt(iso);
+  }
   function hash(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   var PAL = { ann: ["#0d2130", "#122b3d", "#10202c"], mkt: ["#0c2417", "#12321f", "#0d2a1e"], reg: ["#241c09", "#2b2308", "#1f1a0c"], eco: ["#1d1233", "#241640", "#191330"], fx: ["#26180a", "#2e1e0b", "#221608"], irq: ["#2a1210", "#33150f", "#1f0d0b"] };
   function coverBg(tag, seed) {
@@ -135,7 +150,7 @@
       return '<div class="news' + (hero ? " hero" : "") + '" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
         '<div class="cover' + (isPhoto(i) ? " photo" : "") + '" style="' + coverStyle(i) + '">' +
           '<div class="cover-top"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
-          (hero ? '<span class="hero-pill">أهم خبر اليوم</span>' : '<span class="cover-date">' + fmt(i.date) + '</span>') + '</div>' +
+          (hero ? '<span class="hero-pill">' + (dayDiff(i.date) <= 0 ? 'أهم خبر اليوم' : 'أهم الأخبار · ' + rel(i.date)) + '</span>' : '<span class="cover-date">' + rel(i.date) + '</span>') + '</div>' +
           '<div class="cover-bot">' + logo +
             '<div class="cover-src">' + esc(SHORT[i.tag] || "خبر") + '<em>' + esc(i.src || "—") + '</em></div>' +
           '</div>' +
@@ -161,7 +176,7 @@
     document.getElementById("detailView").innerHTML =
       '<button type="button" class="back" id="backBtn">‹ كل الأخبار</button>' +
       '<div class="dmeta"><span class="tag ' + esc(it.tag) + '">' + esc(TAGS[it.tag] || it.tag) + '</span>' +
-      '<span class="date">' + fmt(it.date) + '</span></div>' +
+      '<span class="date">' + rel(it.date) + (dayDiff(it.date) > 0 ? ' · ' + fmt(it.date) : '') + '</span></div>' +
       img +
       '<h1 class="dtitle">' + esc(it.title) + '</h1>' +
       (paras || '<p class="dbody">تفاصيل الخبر غير متاحة حالياً.</p>') +
@@ -195,7 +210,14 @@
         if (raw === lastRaw) return;
         lastRaw = raw;
         items = j.items.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-        document.getElementById("stamp").textContent = "آخر تحديث: " + hhmm(new Date());
+        var newest = items[0] ? items[0].date : j.updated;
+        document.getElementById("stamp").textContent = "آخر تحديث: " + rel(newest) + " · " + fmt(newest);
+        var nb = document.getElementById("staleNote");
+        if (nb) {
+          var stale = dayDiff(newest) >= 1;
+          nb.style.display = stale ? "block" : "none";
+          nb.textContent = stale ? "أحدث الأخبار بتاريخ " + fmt(newest) + " (" + rel(newest) + ") — يتم التحديث تلقائياً." : "";
+        }
         renderList();
         if (first) { first = false; showList(); }
       })
