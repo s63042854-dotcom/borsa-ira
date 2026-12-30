@@ -85,9 +85,13 @@
         updatedAt: { integerValue: String(Date.now()) }
       }
     });
+    var hdr = { 'Content-Type': 'application/json' };
+    var tk = '';
+    try { tk = localStorage.getItem('sarrafat_uid_token') || ''; } catch (e) {}
+    if (tk) hdr['Authorization'] = 'Bearer ' + tk;
     fetch(COL_URL + '/' + docId(o.id) + Q, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: hdr,
       body: body
     }).then(function (r) { if (cb) cb(r.ok); }).catch(function () { if (cb) cb(false); });
   }

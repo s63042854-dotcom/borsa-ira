@@ -132,12 +132,47 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // مكاتب الصيرفات — كل مكتب وثيقة مستقلة (sarrafat_offices/{id})
-    // القراءة عامة للدليل والأفضل، والكتابة لمن يحمل appKey.
+    // هل الجهاز مسجّل ومربوط بهذا المكتب؟
+    function isOfficeOwner(officeId) {
+      return request.auth != null
+             && exists(/databases/$(database)/documents/office_bind/$(officeId))
+             && get(/databases/$(database)/documents/office_bind/$(officeId)).data.uid == request.auth.uid;
+    }
+
+    // التحقق من اسم المستخدم والرقم السري (من مجموعة خاصة لا تُقرأ).
+    function officeCredOk(uname, pin, officeId) {
+      return uname is string && pin is string
+             && exists(/databases/$(database)/documents/office_auth/$(uname))
+             && get(/databases/$(database)/documents/office_auth/$(uname)).data.pin == pin
+             && get(/databases/$(database)/documents/office_auth/$(uname)).data.officeId == officeId
+             && get(/databases/$(database)/documents/office_auth/$(uname)).data.active == true;
+    }
+
+    // مكاتب الصيرفات — القراءة عامة، والكتابة للإدارة أو لصاحب المكتب المربوط بجهازه.
+    // الإنشاء (طلب تسجيل جديد) يبقى مفتوحاً لمن يحمل appKey.
     match /sarrafat_offices/{officeId} {
       allow get, list: if true;
-      allow create, update: if deviceSecretOk();
-      allow delete: if false;
+      allow create: if deviceSecretOk();
+      allow update: if isAdmin() || isOfficeOwner(officeId);
+      allow delete: if isAdmin();
+    }
+
+    // بيانات دخول المكاتب (اسم المستخدم → الرقم السري). لا تُقرأ من العميل إطلاقاً.
+    match /office_auth/{uname} {
+      allow read: if false;
+      allow write: if isAdmin();
+    }
+
+    // ربط المكتب بجهاز صاحبه (Anonymous Auth).
+    // الإنشاء/التحديث مسموح فقط لمن يثبت الرقم السري الصحيح، ولا يمكن قراءته.
+    match /office_bind/{officeId} {
+      allow read: if false;
+      allow create, update: if request.auth != null
+                            && request.resource.data.uid == request.auth.uid
+                            && officeCredOk(request.resource.data.uname,
+                                            request.resource.data.pin,
+                                            officeId);
+      allow delete: if isAdmin();
     }
 
     // اشتراكات إشعارات السعر (push_subs/{id}) — الكتابة بشرط appKey.

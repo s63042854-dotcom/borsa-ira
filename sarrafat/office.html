@@ -92,7 +92,7 @@
   var T = {
     ar: {
       title: "لوحة الصيرفة",
-      login: "دخول المكتب",
+      login: "دخول المكتب", unameLbl: "اسم المستخدم", pinLbl: "الرقم السري",
       code: "كود التفعيل", wa: "رقم واتساب المكتب",
       verify: "تحقق", back: "رجوع", logout: "خروج",
       vTitle: "رمز التحقق", vHint: "أرسلنا ٤ أرقام على واتساب المكتب.", vDemo: "رمز التجربة: ",
@@ -123,7 +123,7 @@
     },
     ku: {
       title: "پانێڵی سەرافەی",
-      login: "چوونەژوورەوەی ئۆفیس",
+      login: "چوونەژوورەوەی ئۆفیس", unameLbl: "ناوی بەکارهێنەر", pinLbl: "ژمارەی نهێنی",
       code: "کۆدی چالاککردن", wa: "ژمارەی واتساپی ئۆفیس",
       verify: "پشکنین", back: "گەڕانەوە", logout: "چوونەدەرەوە",
       vTitle: "کۆدی دڵنیابوونەوە", vHint: "٤ ژمارەمان بۆ واتساپی ئۆفیس نارد.", vDemo: "کۆدی تاقیکردنەوە: ",
@@ -154,7 +154,7 @@
     },
     en: {
       title: "Office dashboard",
-      login: "Office login",
+      login: "Office login", unameLbl: "Username", pinLbl: "PIN",
       code: "Activation code", wa: "Office WhatsApp number",
       verify: "Verify", back: "Back", logout: "Log out",
       vTitle: "Verification code", vHint: "We sent 4 digits to the office WhatsApp.", vDemo: "Demo code: ",
@@ -285,10 +285,10 @@
 
     if (state.step !== 2) {
       return '<div class="card"><h2>' + esc(d.login) + '</h2>' + steps +
-        '<label>' + esc(d.code) + '</label>' +
-        '<input id="lgCode" type="text" autocomplete="off" placeholder="SP-XXXX-XXXX" value="' + esc(state.code) + '" />' +
-        '<label>' + esc(d.wa) + '</label>' +
-        '<input id="lgWa" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" value="' + esc(state.wa) + '" />' +
+        '<label>' + esc(d.unameLbl || "اسم المستخدم") + '</label>' +
+        '<input id="lgCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="SFXXXXXX" value="' + esc(state.code) + '" />' +
+        '<label>' + esc(d.pinLbl || "الرقم السري") + '</label>' +
+        '<input id="lgWa" type="text" autocomplete="off" autocapitalize="characters" placeholder="0000-0000" value="' + esc(state.wa) + '" />' +
         '<div class="err" id="lgErr">' + esc(state.err) + '</div>' +
         '<div class="actions"><button class="primary" id="lgNext">' + esc(d.verify) + '</button></div></div>';
     }
@@ -489,25 +489,57 @@
     });
   }
 
+  var SF_API = "AIzaSyAt3VZ7MQ_ZLggLrch5YiUyPUc4GWiaGgk";
+  var SF_DOCS = "https://firestore.googleapis.com/v1/projects/iraq-stock-b3561-6e5df/databases/(default)/documents";
+  function sfDocId(id) { return String(id).replace(/[^A-Za-z0-9_-]/g, "_"); }
+  function sfAnonToken() {
+    var t = localStorage.getItem("sarrafat_uid_token"), u = localStorage.getItem("sarrafat_uid");
+    if (t && u) return Promise.resolve({ token: t, uid: u });
+    return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + SF_API, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.idToken || !j.localId) throw new Error("auth");
+      localStorage.setItem("sarrafat_uid_token", j.idToken);
+      localStorage.setItem("sarrafat_uid", j.localId);
+      return { token: j.idToken, uid: j.localId };
+    });
+  }
+  function sfBindOffice(o, uname, pin) {
+    return sfAnonToken().then(function (a) {
+      var url = SF_DOCS + "/office_bind/" + encodeURIComponent(sfDocId(o.id)) + "?key=" + SF_API;
+      var body = JSON.stringify({ fields: {
+        uname: { stringValue: uname },
+        pin: { stringValue: pin },
+        uid: { stringValue: a.uid }
+      } });
+      return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + a.token }, body: body })
+        .then(function (r) { if (!r.ok) throw new Error("bind"); return true; });
+    });
+  }
   function checkLogin() {
     var d = t();
-    var code = state.code.trim().toUpperCase();
-    var wa = digits(state.wa).replace(/^00964/, "").replace(/^0/, "");
-    var o = merged().filter(function (x) { return (x.code || "").toUpperCase() === code; })[0];
-    var isDemo = /^SP-DEMO-/.test(code);
-    if (!o || (!isDemo && digits(o.phone).slice(-9) !== wa.slice(-9))) { state.err = d.errNotFound; render(); return; }
+    var uname = (state.code || "").trim().toUpperCase();
+    var pin = (state.wa || "").trim().toUpperCase();
+    if (!uname || !pin) { state.err = d.errNotFound; render(); return; }
+    var o = merged().filter(function (x) { return (x.uname || "").toUpperCase() === uname; })[0];
+    if (!o) { state.err = d.errNotFound; render(); return; }
     if (o.banned) { state.err = d.errBanned; render(); return; }
     if (o.active === false) { state.err = d.errDisabled; render(); return; }
     if (o.expiresAt && o.expiresAt < Date.now()) { state.err = d.errExpired; render(); return; }
-    if (o.deviceId && o.deviceId !== deviceId()) { state.err = d.errDevice; render(); return; }
-    o.deviceId = deviceId();
-    persist(o);
-    state.pending = o;
-    state.office = o;
-    state.err = "";
-    resetDraft();
-    state.msg = "";
-    render();
+    sfBindOffice(o, uname, pin).then(function () {
+      o.deviceId = deviceId();
+      persist(o);
+      state.pending = o;
+      state.office = o;
+      state.err = "";
+      resetDraft();
+      state.msg = "";
+      render();
+    }).catch(function () {
+      state.err = d.errV || d.errNotFound;
+      render();
+    });
   }
 
   document.addEventListener("click", function (e) {
