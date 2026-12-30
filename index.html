@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{background:radial-gradient(circle at 20% 30%,#0a0a2a,#000000);color:#fff;font-family:'Kufam',sans-serif;padding-bottom:70px;overflow-x:hidden}
 body:lang(en){direction:ltr}
 body:lang(ar){direction:rtl}
@@ -213,11 +214,12 @@ img,canvas,video{max-width:100%}
 <div id="proStatusBox" style="text-align:center;margin-bottom:15px"></div>
 <div class="glass-card" style="padding:15px;margin-bottom:15px">
 <div style="color:#00FF88;margin-bottom:10px">&#128273; لديك كود تفعيل؟</div>
-<input type="text" id="proCodeInput" class="pro-code-input" placeholder="VIP-ALL-M-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" onfocus="this.select()" onclick="this.focus();this.select()" style="min-height:56px">
+<input type="text" id="proCodeInput" class="pro-code-input" placeholder="VIP-ALL-M-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();activateProCode();}" style="min-height:56px">
 <div style="display:flex;gap:8px">
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);pasteProCode()">📋 لصق الكود</button>
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);activateProCode()">تفعيل</button>
 </div>
+<div style="font-size:11px;color:#8a8a8a;margin-top:8px;text-align:center;line-height:1.7">إذا ما اشتغل زر اللصق: اضغط مطوّل داخل المستطيل واختر «لصق»</div>
 </div>
 <div class="pro-plan-card featured" id="planAll" style="margin:10px 0;padding:16px 12px">
 <div style="display:inline-block;background:#00FF88;color:#000;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:900">سنة كاملة — باقة واحدة فقط</div>
@@ -1797,41 +1799,105 @@ renderFibAccount();
 applyNativeProMode();
 document.getElementById('proModal').style.display='block';
 document.getElementById('overlay').style.display='block';
+setTimeout(autoFillProCodeFromClipboard,300);
 }
 
+// ==== كود التفعيل: تنظيف + لصق موثوق ====
+function cleanProCode(s){
+return String(s||'').replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').replace(/\s+/g,'').replace(/[^A-Za-z0-9\-]/g,'').toUpperCase();
+}
+function guessCodeIn(s){
+var t=String(s||'');
+var m=t.match(/VIP[-A-Za-z0-9]{4,}/i)||t.match(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+){2,}/);
+return cleanProCode(m?m[0]:'');
+}
+function fillProCode(val,autoActivate){
+var inp=document.getElementById('proCodeInput');
+if(!inp||!val)return;
+inp.value=cleanProCode(val);
+if(autoActivate)activateProCode();
+}
+function readClipboard(cb){
+try{
+if(navigator.clipboard&&navigator.clipboard.readText){
+navigator.clipboard.readText().then(function(t){cb(t||'')}).catch(function(){cb(null)});
+return;
+}
+}catch(e){}
+cb(null);
+}
+function nativePasteInto(inp){
+try{
+inp.focus();
+var ok=false;
+try{ok=document.execCommand('paste');}catch(e){}
+if(ok&&inp.value.trim())return true;
+}catch(e){}
+return false;
+}
 // Auto-activate on paste + paste button
 document.addEventListener('DOMContentLoaded',function(){
-let inp=document.getElementById('proCodeInput');
+var inp=document.getElementById('proCodeInput');
 if(inp){
 inp.addEventListener('paste',function(e){
 setTimeout(function(){
-let val=inp.value.trim().toUpperCase();
+var val=cleanProCode(inp.value);
 if(val.length>=8){
 inp.value=val;
 activateProCode();
 }
-},200);
+},150);
 });
-// Also auto-uppercase on input
-inp.addEventListener('input',function(e){
-let pos=inp.selectionStart;
-inp.value=inp.value.toUpperCase();
-inp.setSelectionRange(pos,pos);
+// رفع الحروف الكبيرة بدون إفساد المؤشر
+inp.addEventListener('input',function(){
+var v=inp.value;
+var u=v.toUpperCase();
+if(v!==u){
+var pos=inp.selectionStart;
+inp.value=u;
+try{inp.setSelectionRange(pos,pos);}catch(e){}
+}
 });
 }
 });
 
 function pasteProCode(){
-navigator.clipboard.readText().then(function(text){
-let val=text.trim().toUpperCase();
-if(val.length>=8){
-document.getElementById('proCodeInput').value=val;
-activateProCode();
-}else{
-showBubble('لا يوجد كود صالح في الحافظة',2000);
+var inp=document.getElementById('proCodeInput');
+if(!inp)return;
+showBubble('📋 أقرأ الحافظة...',1200);
+readClipboard(function(text){
+if(text===null){
+// لا صلاحية للحافظة (داخل التطبيق) → نجرب اللصق الأصلي ثم نرشد المستخدم
+if(nativePasteInto(inp)){
+var v1=cleanProCode(inp.value);
+if(v1.length>=8){activateProCode();return;}
 }
-}).catch(function(){
-showBubble('الصق الكود يدوياً في المستطيل',2000);
+inp.focus();
+try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(e){}
+showBubble('اضغط مطولاً داخل المستطيل واختر «لصق»',4000);
+return;
+}
+var code=guessCodeIn(text)||cleanProCode(text);
+if(code&&code.length>=8){
+fillProCode(code,true);
+}else{
+inp.focus();
+showBubble('لا يوجد كود في الحافظة — انسخه أولاً',2500);
+}
+});
+}
+
+// عند فتح نافذة الباقات: جرّب جلب الكود من الحافظة تلقائياً
+function autoFillProCodeFromClipboard(){
+var inp=document.getElementById('proCodeInput');
+if(!inp||inp.value.trim())return;
+readClipboard(function(text){
+if(!text)return;
+var code=guessCodeIn(text);
+if(code&&code.length>=8&&!inp.value.trim()){
+inp.value=code;
+showBubble('✅ لصقنا الكود من الحافظة — اضغط «تفعيل»',2800);
+}
 });
 }
 
