@@ -1558,16 +1558,28 @@ else if(++t>15){clearInterval(iv);res(deviceKey())}
 },100);
 });
 }
-/* ===== عدّاد تنزيلات التطبيق: يُزاد مرة واحدة لكل جهاز أندرويد يفتح التطبيق أول مرة ===== */
+/* ===== عدّاد تنزيلات التطبيق: يُزاد مرة واحدة لكل جهاز أندرويد =====
+   الطريقة: نحاول إنشاء وثيقة علْم باسم الجهاز (app_installs/{deviceId}).
+   نجح الإنشاء = أول مرة لهذا الجهاز ⇒ نزيد العدّاد.
+   فشل (الوثيقة موجودة) = محسوب من قبل ⇒ لا زيادة. */
 var INSTALL_STATS_DOC='app_install_stats';
+var INSTALL_MARK_COL='app_installs';
 function bumpInstallCounter(){
 if(!db||!isNativeApp())return;
 try{
-db.collection('devices').doc(INSTALL_STATS_DOC).set({
+var key='';
+try{key=deviceKey()}catch(e){}
+if(!key)return;
+db.collection(INSTALL_MARK_COL).doc(key).set({
+appKey: APP_SECRET,
+at: firebase.firestore.FieldValue.serverTimestamp()
+}).then(function(){
+return db.collection('devices').doc(INSTALL_STATS_DOC).set({
 installs: firebase.firestore.FieldValue.increment(1),
 appKey: APP_SECRET,
 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-},{merge:true}).catch(function(){});
+},{merge:true});
+}).catch(function(){});
 }catch(e){}
 }
 function loadInstallCounter(){
@@ -1637,8 +1649,8 @@ payload.plan=pp.plan||'monthly';
 payload.code=localStorage.getItem('activated_code')||null;
 }
 deviceWrite(payload);
-bumpInstallCounter();
 }
+try{bumpInstallCounter()}catch(e){}
 renderProStatus();
 }catch(e){}
 }

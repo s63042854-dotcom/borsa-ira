@@ -87,10 +87,18 @@ service cloud.firestore {
     // عدّاد التنزيلات: حقول محدودة فقط.
     match /devices/app_install_stats {
       allow get: if true;
-      allow create, update: if deviceSecretOk()
-                            && request.resource.data.diff(resource.data).affectedKeys()
-                                 .hasOnly(['installs', 'appKey', 'updatedAt']);
+      allow create: if deviceSecretOk();
+      allow update: if deviceSecretOk()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['installs', 'appKey', 'updatedAt']);
       allow list, delete: if false;
+    }
+
+    // علامة «هذا الجهاز عُدّ في عدّاد التنزيلات» — إنشاء فقط.
+    // نجاح الإنشاء = أول مرة لهذا الجهاز، وفشله (موجودة) = محسوب مسبقاً.
+    match /app_installs/{deviceId} {
+      allow create: if deviceSecretOk();
+      allow read, update, delete: if false;
     }
 
     // فهرس أسعار الدولار المشترك (يُكتب من العملاء): حقول محدودة فقط.
