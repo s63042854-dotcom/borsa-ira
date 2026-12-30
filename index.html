@@ -2264,6 +2264,15 @@ function sfPhone(o){return o.phone?("+"+String(o.phone).replace(/^\+/,"")):"\u20
 function sfDate(ts){return ts?new Date(ts).toLocaleDateString("en-GB"):"\u2014";}
 function sfSave(rec,okMsg,failMsg,cb){
 var now=Date.now();rec.updatedAt=now;rec._sync=now;
+/* الإدارة المسجّلة تكتب عبر Firebase SDK (تحمل هويتها) — REST احتياطي فقط */
+try{
+if(window.db&&window.firebase&&firebase.auth&&firebase.auth().currentUser){
+db.collection('sarrafat_offices').doc(String(rec.id).replace(/[^A-Za-z0-9_-]/g,"_")).set({data:JSON.stringify(rec),appKey:SF_APPKEY,updatedAt:now},{merge:true})
+.then(function(){if(cb)cb();try{if(okMsg)showBubble(okMsg,3000);}catch(e){}})
+.catch(function(){try{showBubble(failMsg||"فشل الحفظ — تحقق من الاتصال",2500);}catch(e){}});
+return;
+}
+}catch(e){}
 var body=JSON.stringify({fields:{data:{stringValue:JSON.stringify(rec)},appKey:{stringValue:SF_APPKEY},updatedAt:{integerValue:String(now)}}});
 fetch(SF_COL+"/"+encodeURIComponent(String(rec.id).replace(/[^A-Za-z0-9_-]/g,"_"))+"?key="+SF_KEY,{method:"PATCH",headers:{"Content-Type":"application/json"},body:body})
 .then(function(r){if(!r.ok)throw new Error("fail");if(cb)cb();try{if(okMsg)showBubble(okMsg,3000);}catch(e){}})
@@ -2388,7 +2397,9 @@ row+='<div style="padding:0 10px 10px;border-top:1px solid #333">'+
 '<button class="btn '+(o.active===false?'btn-green':'btn-yellow')+'" style="padding:7px;font-size:11px" onclick="bubbleClick(event);sfOfficeAct(\''+o.id+'\',\'active\')">'+(o.active===false?'تفعيل':'تعطيل')+'</button>'+
 '<button class="btn btn-update" style="padding:7px;font-size:11px" onclick="bubbleClick(event);sfOfficeAct(\''+o.id+'\',\'verify\')">'+(o.verified?'سحب التوثيق':'توثيق')+'</button>'+
 '<button class="btn btn-red" style="padding:7px;font-size:11px" onclick="bubbleClick(event);sfOfficeAct(\''+o.id+'\',\'delete\')">حذف</button>'+
-'</div></div>';
+'</div>'+
+'<button class="btn btn-update" style="width:100%;padding:7px;font-size:11px;margin-top:6px" onclick="bubbleClick(event);sfOfficeLogin(\''+o.id+'\')">بيانات دخول المكتب'+(o.uname?' ('+sfEsc(o.uname)+')':'')+'</button>'+
+'</div>';
 }
 return row+'</div>';
 }).join("");
@@ -2417,6 +2428,25 @@ if(!confirm("حذف «"+nm+"» من الظهور نهائياً؟"))return;
 rec.deleted=true;rec.active=false;sfNote("حذف");
 sfSave(rec,"تم حذف "+nm,null,function(){_sfOffices=_sfOffices.filter(function(x){return x.id!==id;});renderSarrafatOffices();});
 }
+}
+function sfOfficeLogin(id){
+var rec=null;
+for(var i=0;i<_sfOffices.length;i++){if(_sfOffices[i].id===id){rec=_sfOffices[i];break;}}
+if(!rec)return;
+if(!(window.db&&window.firebase&&firebase.auth&&firebase.auth().currentUser)){alert('سجّل الدخول بحساب الإدارة أولاً.');return;}
+var nm=(rec.name&&rec.name.ar)||id;
+var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function rnd(n,set){var t='';for(var k=0;k<n;k++)t+=set.charAt(Math.floor(Math.random()*set.length));return t;}
+var uname='SF'+rnd(6,chars);
+var pin=rnd(4,'0123456789')+'-'+rnd(4,'0123456789');
+if(!confirm('إصدار بيانات دخول جديدة لـ «'+nm+'»؟\nاسم المستخدم: '+uname+'\nالرقم السري: '+pin+'\n\n(إن كان للمكتب بيانات سابقة ستُستبدل)'))return;
+db.collection('office_auth').doc(uname).set({pin:pin,officeId:id,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+.then(function(){
+rec.uname=uname;
+sfSave(rec,'تم إصدار بيانات الدخول',null,renderSarrafatOffices);
+alert('بيانات دخول المكتب:\n\nاسم المستخدم: '+uname+'\nالرقم السري: '+pin+'\n\nأرسلها لصاحب المكتب على الواتساب — لا تُنشر عامة.');
+})
+.catch(function(){alert('فشل إصدار البيانات — تحقق من الاتصال.');});
 }
 function sfNotify(txt){
 try{showBubble(txt,3500);}catch(e){}
