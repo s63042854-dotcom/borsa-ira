@@ -455,17 +455,40 @@ try{var _cu=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');if(_cu&&_
 const ZAIN_DEFAULT='+9647501700795';
 /* لوحة الإدارة: الدخول عبر Firebase Authentication فقط — لا كلمة سر ثابتة في الكود */
 const ADMIN_EMAIL='salahcyber2026@gmail.com';
+function _askCode(cb){
+try{
+var old=document.getElementById('admAskBox');if(old&&old.parentNode)old.parentNode.removeChild(old);
+var w=document.createElement('div');
+w.id='admAskBox';
+w.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl';
+w.innerHTML='<div style="background:#101010;border:1px solid #FFD700;border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center">'
++'<div style="color:#FFD700;font-weight:900;font-size:15px;margin-bottom:10px">\u0627\u0644\u0631\u0645\u0632</div>'
++'<input id="admAskIn" type="text" inputmode="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border-radius:9px;border:1px solid #444;background:#000;color:#fff;font-size:16px;text-align:center" />'
++'<div style="display:flex;gap:8px;margin-top:12px">'
++'<button id="admAskNo" type="button" style="flex:1;padding:10px;border-radius:9px;border:1px solid #444;background:#222;color:#ccc;font-weight:800">\u0625\u0644\u063a\u0627\u0621</button>'
++'<button id="admAskOk" type="button" style="flex:1;padding:10px;border-radius:9px;border:none;background:#FFD700;color:#111;font-weight:900">\u0645\u0648\u0627\u0641\u0642</button>'
++'</div></div>';
+document.body.appendChild(w);
+var inp=document.getElementById('admAskIn');
+setTimeout(function(){try{inp.focus();}catch(e){}},120);
+function done(v){try{w.parentNode.removeChild(w);}catch(e){}cb(v);}
+document.getElementById('admAskNo').onclick=function(){done(null);};
+document.getElementById('admAskOk').onclick=function(){done(inp.value||'');};
+inp.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();done(inp.value||'');}};
+}catch(e){cb(null);}
+}
 function _adminGate(show){
 try{
 if(!window.firebase||!firebase.auth){show();return;}
 var a=firebase.auth();
 if(a.currentUser&&a.currentUser.email===ADMIN_EMAIL){show();return;}
-var p2=prompt('\u0627\u0644\u0631\u0645\u0632');
+_askCode(function(p2){
 if(p2===null){show();return;}
 a.signInWithEmailAndPassword(ADMIN_EMAIL,p2).then(function(){show();}).catch(function(e){
 var c=(e&&e.code)||'';
 if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found'||c==='auth/api-key-not-valid.'||c==='auth/invalid-api-key'){show();return;}
 alert('\u0627\u0644\u0631\u0645\u0632 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d');
+});
 });
 }catch(e){show();}
 }
