@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير تفعيل PWA — الصيرفات أربيل</title>
+<style>
+  :root{--gold:#d4af37;--gold2:#f3d67a;--bg:#050505;--line:rgba(212,175,55,.25);--text:#f4efe2;--muted:#a39a82}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:24px;color:var(--gold2);margin:0 0 6px}
+  h2{font-size:17px;color:var(--gold2);margin:26px 0 8px}
+  p,li{font-size:14px;color:#ddd6c4}
+  .muted{color:var(--muted);font-size:13px}
+  .card{background:#0c0c0c;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;border-bottom:1px solid rgba(212,175,55,.15);text-align:right}
+  th{color:var(--gold2)}
+  .ok{color:#00ff88;font-weight:700}
+  ol{padding-inline-start:22px}
+  code{background:#121212;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>تقرير تفعيل PWA — الصيرفات أربيل</h1>
+  <p class="muted">آخر تحديث: 30 كانون الأول 2026</p>
+
+  <h2>الهدف</h2>
+  <p>تمكين زوار الآيفون من فتح المنصة كتطبيق (أيقونة على الشاشة الرئيسية، بلا شريط متصفح) بدون الحاجة إلى App Store وبدون أي رسوم.</p>
+
+  <h2>الملفات المضافة</h2>
+  <div class="card">
+    <table>
+      <tr><th>الملف</th><th>الوظيفة</th></tr>
+      <tr><td>manifest.json</td><td>اسم التطبيق، الأيقونات، لون الثيم، الاختصارات</td></tr>
+      <tr><td>sw.js</td><td>Service Worker: تخزين الصفحات والصور للعمل عند انقطاع الإنترنت</td></tr>
+      <tr><td>pwa.js</td><td>تسجيل الـ SW + شريط "أضف إلى شاشتك" (أندرويد) + تلميحة آيفون</td></tr>
+      <tr><td>icons/</td><td>أيقونات 192 / 512 / maskable / apple-touch-icon</td></tr>
+    </table>
+  </div>
+
+  <h2>نتائج الفحص</h2>
+  <div class="card">
+    <table>
+      <tr><th>البند</th><th>الحالة</th></tr>
+      <tr><td>manifest.json</td><td class="ok">200 ✓</td></tr>
+      <tr><td>sw.js</td><td class="ok">200 ✓</td></tr>
+      <tr><td>pwa.js</td><td class="ok">200 ✓</td></tr>
+      <tr><td>الأيقونات (192/512/maskable/apple)</td><td class="ok">200 ✓</td></tr>
+      <tr><td>وسم manifest في كل الصفحات الست</td><td class="ok">موجود ✓</td></tr>
+      <tr><td>الطلب من خارج النطاق (TradingView…) لا يُخزَّن</td><td class="ok">مستثنى ✓</td></tr>
+      <tr><td>البيانات (news.json) تُطلب من الشبكة أولاً</td><td class="ok">مؤكَّد ✓</td></tr>
+    </table>
+    <p class="muted">ملاحظة: التحديث يحتاج شبكة. الكاش يُستخدم فقط عند انقطاع الإنترنت.</p>
+  </div>
+
+  <h2>خطوات التثبيت على الآيفون</h2>
+  <div class="card">
+    <ol>
+      <li>افتح رابط الموقع من Safari (يفتح تلقائياً).</li>
+      <li>اضغط زر المشاركة (المربع مع سهم) في الأسفل.</li>
+      <li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li>
+    </ol>
+    <p class="muted">تظهر الأيقونة الذهبية باسم «الصيرفات» كأي تطبيق.</p>
+  </div>
+</div>
+</body>
+</html>
