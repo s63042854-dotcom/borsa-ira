@@ -148,7 +148,7 @@
       return '<div class="news' + (hero ? " hero" : "") + '" role="button" tabindex="0" data-id="' + esc(i.id) + '">' +
         '<div class="cover' + (isPhoto(i) ? " photo" : "") + '" style="' + coverStyle(i) + '">' +
           '<div class="cover-top"><span class="tag ' + esc(i.tag) + '">' + esc(TAGS[i.tag] || i.tag) + '</span>' +
-          (hero ? '<span class="hero-pill">' + (dayDiff(i.date) <= 0 ? 'أهم خبر اليوم' : 'أهم الأخبار · ' + rel(i.date)) + '</span>' : '<span class="cover-date">' + rel(i.date) + '</span>') + '</div>' +
+          (hero ? '<span class="hero-pill">أهم الأخبار</span>' : '') + '</div>' +
           '<div class="cover-bot">' + logo +
             '<div class="cover-src">' + esc(SHORT[i.tag] || "خبر") + '<em>' + esc(i.src || "—") + '</em></div>' +
           '</div>' +
@@ -174,7 +174,7 @@
     document.getElementById("detailView").innerHTML =
       '<button type="button" class="back" id="backBtn">‹ كل الأخبار</button>' +
       '<div class="dmeta"><span class="tag ' + esc(it.tag) + '">' + esc(TAGS[it.tag] || it.tag) + '</span>' +
-      '<span class="date">' + rel(it.date) + (dayDiff(it.date) > 0 ? ' · ' + fmt(it.date) : '') + '</span></div>' +
+      '</div>' +
       img +
       '<h1 class="dtitle">' + esc(it.title) + '</h1>' +
       (paras || '<p class="dbody">تفاصيل الخبر غير متاحة حالياً.</p>') +
