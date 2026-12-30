@@ -214,12 +214,12 @@ img,canvas,video{max-width:100%}
 <div id="proStatusBox" style="text-align:center;margin-bottom:15px"></div>
 <div class="glass-card" style="padding:15px;margin-bottom:15px">
 <div style="color:#00FF88;margin-bottom:10px">&#128273; لديك كود تفعيل؟</div>
-<input type="text" id="proCodeInput" class="pro-code-input" placeholder="VIP-ALL-M-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();activateProCode();}" style="min-height:56px">
+<input type="text" id="proCodeInput" class="pro-code-input" placeholder="KQ7M-4X9T" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();activateProCode();}" style="min-height:56px">
 <div style="display:flex;gap:8px">
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);pasteProCode()">📋 لصق الكود</button>
 <button class="btn btn-green" style="flex:1" onclick="bubbleClick(event);activateProCode()">تفعيل</button>
 </div>
-<div style="font-size:11px;color:#8a8a8a;margin-top:8px;text-align:center;line-height:1.7">إذا ما اشتغل زر اللصق: اضغط مطوّل داخل المستطيل واختر «لصق»</div>
+<div style="font-size:11px;color:#8a8a8a;margin-top:8px;text-align:center;line-height:1.7">الكود 8 خانات فقط (مثال KQ7M-4X9T) — اكتبه بإيدك، والشرطة تنزل تلقائياً</div>
 </div>
 <div class="pro-plan-card featured" id="planAll" style="margin:10px 0;padding:16px 12px">
 <div style="display:inline-block;background:#00FF88;color:#000;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:900">سنة كاملة — باقة واحدة فقط</div>
@@ -1380,9 +1380,8 @@ let duration=document.getElementById('codeDurationSelect').value;
 let chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 let r="";
 for(let i=0;i<8;i++)r+=chars.charAt(Math.floor(Math.random()*chars.length));
-let prefix=type==='calc'?'CALC':type==='ai'?'AI':type==='ads'?'ADS':'ALL';
-let durPrefix=duration==='yearly'?'Y':'M';
-let code='VIP-'+prefix+'-'+durPrefix+'-'+r.slice(0,4)+'-'+r.slice(4);
+/* كود قصير سهل الكتابة: 4 خانات - 4 خانات (بلا أحرف ملتبسة I/O/0/1) */
+let code=r.slice(0,4)+'-'+r.slice(4);
 document.getElementById('genCodeText').textContent=code;
 document.getElementById('genCodeResult').style.display='block';
 let codes=getGeneratedCodes();
@@ -1808,7 +1807,8 @@ return String(s||'').replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').replace(/\
 }
 function guessCodeIn(s){
 var t=String(s||'');
-var m=t.match(/VIP[-A-Za-z0-9]{4,}/i)||t.match(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+){2,}/);
+var m=t.match(/VIP[-A-Za-z0-9]{4,}/i)||t.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9]{4})-([A-Za-z0-9]{4})(?:[^A-Za-z0-9]|$)/)||t.match(/[A-Za-z0-9]+(?:-[A-Za-z0-9]+){2,}/);
+if(m&&m[1]&&m[2])return (m[1]+'-'+m[2]).toUpperCase();
 return cleanProCode(m?m[0]:'');
 }
 function fillProCode(val,autoActivate){
@@ -1850,12 +1850,16 @@ activateProCode();
 });
 // رفع الحروف الكبيرة بدون إفساد المؤشر
 inp.addEventListener('input',function(){
-var v=inp.value;
-var u=v.toUpperCase();
-if(v!==u){
-var pos=inp.selectionStart;
+var raw=inp.value;
+var u=raw.toUpperCase();
+// إدخال الشرطة تلقائياً للكود القصير (8 خانات): KQ7M-4X9T
+if(!/^VIP/i.test(u)){
+var plain=u.replace(/[^A-Z0-9]/g,'').slice(0,8);
+u=plain.length>4?plain.slice(0,4)+'-'+plain.slice(4):plain;
+}
+if(raw!==u){
 inp.value=u;
-try{inp.setSelectionRange(pos,pos);}catch(e){}
+try{inp.setSelectionRange(u.length,u.length);}catch(e){}
 }
 });
 }
@@ -1934,7 +1938,8 @@ box.innerHTML='<div style="font-size:13px;color:#aaa;margin-bottom:10px">'+activ
 }
 
 function activateProCode(){
-let code=document.getElementById('proCodeInput').value.trim().toUpperCase();
+let code=document.getElementById('proCodeInput').value.trim().toUpperCase().replace(/\s+/g,'');
+if(/^[A-Z0-9]{8}$/.test(code))code=code.slice(0,4)+'-'+code.slice(4);
 if(!code){showBubble('أدخل الكود',1500);return}
 showBubble('⏳ جاري التحقق من السحابة...',2000);
 if(db){
