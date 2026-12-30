@@ -94,9 +94,8 @@ service cloud.firestore {
     // فهرس أسعار الدولار المشترك (يُكتب من العملاء): حقول محدودة فقط.
     match /devices/usd_rates_cache {
       allow get: if true;
-      allow create, update: if deviceSecretOk()
-                            && request.resource.data.diff(resource.data).affectedKeys()
-                                 .hasOnly(['data', 'appKey', 'updatedAt']);
+      // القراءة فقط للعملاء — الكتابة للإدارة (أو مصدر موثوق) حتى لا يُزوَّر السعر.
+      allow create, update: if isAdmin();
       allow list, delete: if false;
     }
 
@@ -127,7 +126,15 @@ service cloud.firestore {
                     && request.resource.data.deviceId.size() >= 8
                     && request.resource.data.diff(resource.data)
                          .affectedKeys()
-                         .hasOnly(['status', 'deviceId', 'activatedAt', 'expiresAt']);
+                         .hasOnly(['status', 'deviceId', 'activatedAt', 'expiresAt'])
+                    && request.resource.data.activatedAt == request.time
+                    && request.resource.data.expiresAt is timestamp
+                    && ((resource.data.duration == 'yearly'
+                         && request.resource.data.expiresAt >= request.time + duration.value(363, 'd')
+                         && request.resource.data.expiresAt <= request.time + duration.value(367, 'd'))
+                        || (resource.data.duration != 'yearly'
+                            && request.resource.data.expiresAt >= request.time + duration.value(28, 'd')
+                            && request.resource.data.expiresAt <= request.time + duration.value(32, 'd')));
 
       allow delete: if isAdmin();
     }
@@ -152,7 +159,9 @@ service cloud.firestore {
     // الإنشاء (طلب تسجيل جديد) يبقى مفتوحاً لمن يحمل appKey.
     match /sarrafat_offices/{officeId} {
       allow get, list: if true;
-      allow create: if deviceSecretOk();
+      // الإنشاء: طلب تسجيل جديد فقط (pending=true) — لا تُنشأ صيرفة معتمدة مباشرة.
+      allow create: if isAdmin()
+                    || (deviceSecretOk() && request.resource.data.get('pending', false) == true);
       allow update: if isAdmin() || isOfficeOwner(officeId);
       allow delete: if isAdmin();
     }

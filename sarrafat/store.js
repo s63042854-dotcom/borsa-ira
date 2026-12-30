@@ -81,6 +81,7 @@
     var body = JSON.stringify({
       fields: {
         data: { stringValue: JSON.stringify(o) },
+        pending: { booleanValue: o.pending === true },
         appKey: { stringValue: APP_KEY },
         updatedAt: { integerValue: String(Date.now()) }
       }

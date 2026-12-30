@@ -457,6 +457,8 @@ try{var _cu=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');if(_cu&&_
 const ZAIN_DEFAULT='+9647501700795';
 /* لوحة الإدارة: الدخول عبر Firebase Authentication فقط — لا كلمة سر ثابتة في الكود */
 const ADMIN_EMAIL='salahcyber2026@gmail.com';
+function _tsMs(v){try{if(!v)return 0;if(typeof v.toMillis==='function')return v.toMillis();if(v.seconds)return v.seconds*1000;var t=new Date(v).getTime();return isNaN(t)?0:t;}catch(e){return 0;}}
+function _tsFromIso(iso){try{return iso?firebase.firestore.Timestamp.fromDate(new Date(iso)):null;}catch(e){return null;}}
 function _askCode(cb){
 try{
 var old=document.getElementById('admAskBox');if(old&&old.parentNode)old.parentNode.removeChild(old);
@@ -1570,7 +1572,7 @@ renderProStatus();
 function pushDevicePlan(code){
 var p=getProData();
 deviceWrite({
-proExpiresAt:p.expiresAt||null,
+proExpiresAt:_tsFromIso(p.expiresAt),
 plan:p.plan||'monthly',
 code:code||localStorage.getItem('activated_code')||null,
 platform:isNativeApp()?'android':'web',
@@ -1594,7 +1596,7 @@ if(!trial||!trial.startDate||cs<trial.startDate){
 localStorage.setItem('trialData',JSON.stringify({startDate:cs,endDate:cs+(TRIAL_DAYS*24*60*60*1000),active:true,fromCloud:true}));
 }
 }
-var pe=d.proExpiresAt?new Date(d.proExpiresAt).getTime():0;
+var pe=_tsMs(d.proExpiresAt);
 if(pe>Date.now()){
 var pro=getProData();
 if(!pro.all||pro.all<pe){grantLocalPro(pe,d.plan,d.code||null)}
@@ -1606,7 +1608,7 @@ var t=initTrial();
 var payload={trialStart:new Date(t.startDate).toISOString(),trialEnd:new Date(t.endDate).toISOString(),platform:isNativeApp()?'android':'web',appVersion:appVersionTag(),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
 var pp=getProData();
 if(pp.all&&pp.all>Date.now()&&pp.expiresAt){
-payload.proExpiresAt=pp.expiresAt;
+payload.proExpiresAt=_tsFromIso(pp.expiresAt);
 payload.plan=pp.plan||'monthly';
 payload.code=localStorage.getItem('activated_code')||null;
 }
@@ -1626,7 +1628,7 @@ let data=doc.data();
 if(data.status==='used'){
 let dev=deviceKey();
 if(data.deviceId&&data.deviceId!==dev){localStorage.removeItem('activated_code');return}
-let expiresAt=data.expiresAt?new Date(data.expiresAt).getTime():0;
+let expiresAt=_tsMs(data.expiresAt);
 if(expiresAt&&expiresAt>Date.now()){
 let pro=getProData();
 if(!pro.all||pro.all<expiresAt){
@@ -1879,7 +1881,7 @@ showBubble('❌ هذا الكود مفعّل على جهاز آخر',2800);retur
 }
 if(data.status==='used'){
 /* same device, same code: restore the remaining time, never add new time */
-let prev=data.expiresAt?new Date(data.expiresAt).getTime():0;
+let prev=_tsMs(data.expiresAt);
 if(prev>Date.now()){
 grantLocalPro(prev,data.duration,code);
 showBubble('✅ الكود مفعّل على هذا الجهاز حتى '+formatDay(new Date(prev).toISOString()),3500);
@@ -1897,7 +1899,7 @@ db.collection('codes').doc(code).update({
 status:'used',
 deviceId:dev,
 activatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-expiresAt:expiresAt.toISOString()
+expiresAt:firebase.firestore.Timestamp.fromDate(expiresAt)
 }).then(()=>{
 grantLocalPro(expiresAt.getTime(),data.duration,code);
 showBubble('✅ تم تفعيل الباقة '+(getProData().plan==='yearly'?'السنوية':'الشهرية')+' حتى '+formatDay(expiresAt.toISOString()),3500);
