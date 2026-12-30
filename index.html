@@ -284,7 +284,7 @@ img,canvas,video{max-width:100%}
 <div class="glass-card" style="padding:14px;margin-bottom:12px;border:1.5px solid rgba(0,255,136,0.3)">
 <div style="color:#00FF88;margin-bottom:6px;font-weight:900">&#127970; الصيرفات المسجّلة</div>
 <div id="sarrafatCounters" style="font-size:11px;color:#bbb;margin-bottom:8px;line-height:1.9">جاري التحميل...</div>
-<input id="sfOffSearch" type="text" placeholder="بحث: الاسم، المالك، الكود، الرقم" oninput="sfOffSetQuery(this.value)" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:12px;border-radius:10px;border:1px solid #444;background:#0d0d0d;color:#eee;text-align:right;margin-bottom:6px;outline:none">
+<input id="sfOffSearch" type="text" placeholder="بحث: الاسم، المالك، الكود، الرقم" oninput="sfOffSetQuery(this.value)" onchange="sfOffSetQuery(this.value)" onkeyup="sfOffSetQuery(this.value)" onpaste="var _t=this;setTimeout(function(){sfOffSetQuery(_t.value);},50)" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:12px;border-radius:10px;border:1px solid #444;background:#0d0d0d;color:#eee;text-align:right;margin-bottom:6px;outline:none">
 <div id="sfOffChips" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px"></div>
 <div id="sarrafatOfficesBox" style="font-size:12px;color:#aaa">جاري التحميل...</div>
 </div>
@@ -2349,6 +2349,17 @@ if(o.expiresAt&&(o.expiresAt-now)<14*864e5)return{t:"تنتهي بعد "+Math.ce
 return{t:"نشطة",c:"#00FF88",k:"active"};
 }
 function sfOffSetFilter(k){sfOffFilter=k;sfOffLimit=20;renderSarrafatOffices();}
+function sfNorm(s){
+try{
+s=String(s||"").toLowerCase();
+s=s.replace(/[\u064B-\u0652\u0640\u0670]/g,"");
+s=s.replace(/[\u0623\u0625\u0622\u0671]/g,"\u0627");
+s=s.replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647").replace(/\u0626/g,"\u064A").replace(/\u0624/g,"\u0648");
+s=s.replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);});
+s=s.replace(/[^\w\u0600-\u06FF]+/g,"");
+return s;
+}catch(e){return String(s||"");}
+}
 function sfOffSetQuery(v){sfOffQuery=v;sfOffLimit=20;renderSarrafatOffices();}
 function sfOffMore(){sfOffLimit+=20;renderSarrafatOffices();}
 function sfOffToggle(id){sfOffOpen[id]=!sfOffOpen[id];renderSarrafatOffices();}
@@ -2358,7 +2369,7 @@ var box=document.getElementById("sarrafatOfficesBox");
 if(!box)return;
 if(!_sfOffices.length){box.innerHTML='<div style="color:#888">لا توجد صيرفات مسجّلة — بعد.</div>';return;}
 var now=Date.now();
-var q=(sfOffQuery||"").trim().toLowerCase();
+var q=sfNorm(sfOffQuery||"");
 var chips=[["all","الكل"],["active","نشطة"],["soon","تنتهي قريباً"],["expired","منتهية"],["disabled","موقوفة"]];
 var cbox=document.getElementById("sfOffChips");
 if(cbox){cbox.innerHTML=chips.map(function(c){
@@ -2368,7 +2379,7 @@ var rows=_sfOffices.slice().sort(function(a,b){return (b.updatedAt||0)-(a.update
 var st=sfOffStatus(o,now).k;
 if(sfOffFilter!=="all"&&st!==sfOffFilter)return false;
 if(!q)return true;
-var hay=(((o.name&&(o.name.ar||o.name.en))||"")+" "+((o.area&&(o.area.ar||o.area.en))||"")+" "+(o.owner||"")+" "+(o.code||"")+" "+(o.phone||"")).toLowerCase();
+var hay=sfNorm(((o.name&&(o.name.ar||o.name.ku||o.name.en))||"")+" "+((o.area&&(o.area.ar||o.area.ku||o.area.en))||"")+" "+(o.owner||"")+" "+(o.code||"")+" "+(o.phone||"")+" "+(o.uname||""));
 return hay.indexOf(q)!==-1;
 });
 if(!rows.length){box.innerHTML='<div style="color:#888">لا نتائج مطابقة.</div>';return;}
