@@ -111,19 +111,7 @@ function networkFirst(request, cacheName, key, asData) {
     });
   }).catch(function () {
     return caches.match(key || request, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return new Response(
-        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
-        '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-        '<title>لا يوجد اتصال</title></head>' +
-        '<body style="margin:0;background:#050505;color:#f4efe2;font-family:Tahoma,Arial,sans-serif;' +
-        'display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px">' +
-        '<div><div style="font-size:44px;color:#d4af37">⚡</div>' +
-        '<h2 style="color:#f3d67a;margin:10px 0">لا يوجد اتصال بالإنترنت</h2>' +
-        '<p style="color:#a39a82;line-height:1.8">افتح الصفحة مرة أخرى عندما يعود الاتصال — الأسعار تحتاج إنترنت مباشر.</p>' +
-        '</div></body></html>',
-        { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
+      return hit || offlineResponse(asData);
     });
   });
 }
@@ -158,7 +146,7 @@ self.addEventListener('fetch', function (event) {
   // فتح الصفحات (تنقّل)
   if (req.mode === 'navigate') {
     event.respondWith(
-      networkFirst(req, SHELL).then(function (res) {
+      networkFirst(req, SHELL, req).then(function (res) {
         if (res) return res;
         return caches.match('./index.html');
       })
@@ -168,7 +156,14 @@ self.addEventListener('fetch', function (event) {
 
   // ملفات البيانات (news.json وأشباهها): طازجة دائماً، والكاش عند الانقطاع
   if (isData(url)) {
-    event.respondWith(networkFirst(req, DATA, url.origin + url.pathname));
+    event.respondWith(networkFirst(req, DATA, url.origin + url.pathname, true));
+    return;
+  }
+
+  // طلبات HTML عبر fetch (غير التنقل)
+  var accept = req.headers.get('accept') || '';
+  if (accept.indexOf('text/html') !== -1) {
+    event.respondWith(networkFirst(req, SHELL, req));
     return;
   }
 
