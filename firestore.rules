@@ -79,7 +79,9 @@ service cloud.firestore {
                           == resource.data.get('proExpiresAt', null)
                         || proMatchesCode(deviceId, request.resource.data.get('code', null)));
 
-      allow list, delete: if false;
+      // سرد الأجهزة — للإدارة فقط (عدّ المشتركين الحقيقي من اللوحة).
+      allow list: if isAdmin();
+      allow delete: if false;
     }
 
     // عدّاد التنزيلات: حقول محدودة فقط.

@@ -1453,6 +1453,8 @@ showBubble('تم الحذف',1000);
 function renderSubscribersList(){
 let host=document.getElementById('subscribersList');
 if(!host)return;
+let cntEl=document.getElementById('proUsersCount');
+function localFallback(){
 let pro=getProData();
 let count=0;
 let items=[];
@@ -1460,12 +1462,27 @@ if(pro.all&&Date.now()<pro.all){
 count=1;
 items.push('<div style="color:#00FF88;font-size:11px;padding:4px">⭐ باقة PRO الكاملة - '+Math.ceil((pro.all-Date.now())/(24*60*60*1000))+' يوم</div>');
 }
-document.getElementById('proUsersCount').innerText=count;
-if(items.length===0){
-host.innerHTML='<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد مشتركون</div>';
-return;
+if(cntEl)cntEl.innerText=count;
+host.innerHTML=items.length?items.join(''):'<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد مشتركون</div>';
 }
-host.innerHTML=items.join('');
+if(!db||!window.firebase){localFallback();return;}
+host.innerHTML='<div style="color:#777;font-size:10px;text-align:center;padding:5px">جاري القراءة من السحابة...</div>';
+try{
+db.collection('devices').where('proExpiresAt','>',firebase.firestore.Timestamp.now()).get().then(function(snap){
+let n=0,items=[];
+snap.forEach(function(d){
+let x=d.data()||{};
+if(!x.proExpiresAt)return;
+let ms=_tsMs(x.proExpiresAt);
+if(ms<=Date.now())return;
+n++;
+let days=Math.ceil((ms-Date.now())/(24*60*60*1000));
+items.push('<div style="color:#00FF88;font-size:11px;padding:4px">⭐ '+(x.plan==='yearly'?'سنوي':'شهري')+' — '+(x.platform==='android'?'أندرويد':'ويب')+' — متبقي '+days+' يوم</div>');
+});
+if(cntEl)cntEl.innerText=n;
+host.innerHTML=items.length?items.join(''):'<div style="color:#777;font-size:10px;text-align:center;padding:5px">لا يوجد مشتركون</div>';
+}).catch(function(){localFallback();});
+}catch(e){localFallback();}
 }
 
 function closeTrialExpired(){
