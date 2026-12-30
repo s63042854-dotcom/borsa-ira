@@ -3,13 +3,13 @@ rules_version = '2';
 // ============================================================
 //  تطبيق البورصة العراقية العالمية — قواعد Firestore
 //  انشرها من: Firebase Console > Firestore Database > Rules
-//  لا تعمل حماية التجربة إلا بعد نشر هذه القواعد.
 //
-//  ملاحظة أمنية (تحديث 30/12/2026):
-//  - عمليات الإدارة (توليد/حذف الأكواد، وكتابة الإعدادات العامة) لم تعد
-//    تعتمد على مفتاح مكتوب داخل الصفحة، بل على حساب إدارة مسجّل الدخول
-//    عبر Firebase Authentication (Email/Password).
-//  - مفتاح الجهاز (deviceSecretOk) باقٍ كما هو حتى لا تتأثر النسخ المثبتة.
+//  تحديث 30/12/2026 (بعد تدقيق أمني):
+//  - عمليات الإدارة (الأكواد، الإعدادات العامة) للحساب المسجّل فقط.
+//  - سجل الجهاز: العميل لا يستطيع تعديل trialStart ولا منح نفسه PRO؛
+//    كتابة proExpiresAt مسموحة فقط إذا طابقت انتهاء كود مستخدم
+//    مربوط بنفس الجهاز.
+//  - وثيقة عدّاد التنزيلات وفهارس أسعار الدولار تبقى بحقول محدودة.
 // ============================================================
 
 service cloud.firestore {
@@ -32,26 +32,71 @@ service cloud.firestore {
              && request.resource.data.appKey == 'tajone_db2943d55314c7186478117f6c0ca83387c0';
     }
 
+    // هل الكود مستخدم ومرتبط بهذا الجهاز؟
+    function codeOkForDevice(codeId, dev) {
+      return codeId is string
+             && codeId.size() > 0 && codeId.size() < 80
+             && exists(/databases/$(database)/documents/codes/$(codeId))
+             && get(/databases/$(database)/documents/codes/$(codeId)).data.status == 'used'
+             && get(/databases/$(database)/documents/codes/$(codeId)).data.deviceId == dev;
+    }
+
+    // كتابة proExpiresAt مسموحة فقط إذا طابقت انتهاء كود مستخدم لنفس الجهاز.
+    function proMatchesCode(dev, codeId) {
+      return codeOkForDevice(codeId, dev)
+             && request.resource.data.proExpiresAt
+                == get(/databases/$(database)/documents/codes/$(codeId)).data.expiresAt;
+    }
+
     // سجل الجهاز: التجربة والاشتراك مربوطان بالجهاز نفسه.
     // مسح بيانات التطبيق لا يمحو هذا السجل.
     match /devices/{deviceId} {
       allow get: if true;                        // يُقرأ بالمعرّف الدقيق فقط
 
-      // الإنشاء: لا يُقبل سجل جهاز بلا تاريخ بدء تجربة واضح، إلا وثيقة عدّاد التنزيلات.
-      // وثيقة الإعدادات العامة (app_public_settings) لها قاعدة مستقلة أدناه.
+      // الإنشاء: لا يُقبل سجل جهاز بلا تاريخ بدء تجربة واضح.
+      // أي proExpiresAt مكتوب هنا يجب أن يستند إلى كود مستخدم لنفس الجهاز.
       allow create: if deviceId != 'app_public_settings'
+                    && deviceId != 'app_install_stats'
+                    && deviceId != 'usd_rates_cache'
                     && deviceSecretOk()
-                    && (deviceId == 'app_install_stats'
-                        || (request.resource.data.trialStart is string
-                            && request.resource.data.trialStart.size() == 24));
+                    && request.resource.data.trialStart is string
+                    && request.resource.data.trialStart.size() == 24
+                    && (request.resource.data.get('proExpiresAt', null) == null
+                        || proMatchesCode(deviceId, request.resource.data.get('code', null)));
 
-      // التعديل: تاريخ بدء التجربة غير قابل للتغيير ولا للإضافة لاحقاً،
-      // حتى لا يُعاد فتح التجربة لجهاز انتهت تجربته.
+      // التعديل: تاريخ بدء التجربة ثابت، والحقول القابلة للكتابة من العميل محدودة.
+      // منح PRO يتطلب كوداً مستخدماً مربوطاً بنفس الجهاز ومطابقاً للانتهاء.
       allow update: if deviceId != 'app_public_settings'
+                    && deviceId != 'app_install_stats'
+                    && deviceId != 'usd_rates_cache'
                     && deviceSecretOk()
                     && request.resource.data.get('trialStart', '')
-                       == resource.data.get('trialStart', '');
+                       == resource.data.get('trialStart', '')
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['platform', 'appVersion', 'lastSeen', 'appKey',
+                                   'proExpiresAt', 'plan', 'code'])
+                    && (request.resource.data.get('proExpiresAt', null)
+                          == resource.data.get('proExpiresAt', null)
+                        || proMatchesCode(deviceId, request.resource.data.get('code', null)));
 
+      allow list, delete: if false;
+    }
+
+    // عدّاد التنزيلات: حقول محدودة فقط.
+    match /devices/app_install_stats {
+      allow get: if true;
+      allow create, update: if deviceSecretOk()
+                            && request.resource.data.diff(resource.data).affectedKeys()
+                                 .hasOnly(['installs', 'appKey', 'updatedAt']);
+      allow list, delete: if false;
+    }
+
+    // فهرس أسعار الدولار المشترك (يُكتب من العملاء): حقول محدودة فقط.
+    match /devices/usd_rates_cache {
+      allow get: if true;
+      allow create, update: if deviceSecretOk()
+                            && request.resource.data.diff(resource.data).affectedKeys()
+                                 .hasOnly(['data', 'appKey', 'updatedAt']);
       allow list, delete: if false;
     }
 
