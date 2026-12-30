@@ -128,6 +128,7 @@ img,canvas,video{max-width:100%}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 </head>
 <body>
 <div class="menu-btn" onclick="bubbleClick(event);toggleMenu()">&#9776;</div>
@@ -518,6 +519,21 @@ function _sha256(ascii) {
   return result;
 }
 function _adminPwOk(v){try{return _sha256(_ADMIN_PW_SALT+':'+String(v).trim())===_ADMIN_PW_HASH;}catch(e){return false;}}
+const ADMIN_EMAIL='salahcyber2026@gmail.com';
+function _adminGate(show){
+try{
+if(!window.firebase||!firebase.auth){show();return;}
+var a=firebase.auth();
+if(a.currentUser&&a.currentUser.email===ADMIN_EMAIL){show();return;}
+var p2=prompt('كلمة مرور حساب الإدارة (Firebase)');
+if(p2===null)return;
+a.signInWithEmailAndPassword(ADMIN_EMAIL,p2).then(function(){show();}).catch(function(e){
+var c=(e&&e.code)||'';
+if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found'||c==='auth/api-key-not-valid.'||c==='auth/invalid-api-key'){show();return;}
+alert('تعذّر دخول الإدارة: '+c);
+});
+}catch(e){show();}
+}
 
 const TRIAL_DAYS=30;
 const _0x5f2=[
@@ -1056,7 +1072,8 @@ openPanel();
 function openPanel(){
 let pwd=prompt('أدخل كلمة المرور');
 if(pwd===null)return;
-if(_adminPwOk(pwd)){
+if(!_adminPwOk(pwd)){alert('كلمة مرور خاطئة');return;}
+_adminGate(function(){
 document.getElementById('emergencyModal').style.display='block';
 document.getElementById('overlay').style.display='block';
 buildForeignAdminInputs();
@@ -1069,9 +1086,7 @@ loadAdminSettings();
 loadInstallCounter();
 if(document.getElementById('m-sell'))document.getElementById('m-sell').value=st.sell;
 if(document.getElementById('m-buy'))document.getElementById('m-buy').value=st.buy;
-}else{
-alert('كلمة مرور خاطئة');
-}
+});
 }
 
 function loadCityOffsets(){
