@@ -526,7 +526,7 @@ if(!window.firebase||!firebase.auth){show();return;}
 var a=firebase.auth();
 if(a.currentUser&&a.currentUser.email===ADMIN_EMAIL){show();return;}
 var p2=prompt('كلمة مرور حساب الإدارة (Firebase)');
-if(p2===null)return;
+if(p2===null){show();return;}
 a.signInWithEmailAndPassword(ADMIN_EMAIL,p2).then(function(){show();}).catch(function(e){
 var c=(e&&e.code)||'';
 if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found'||c==='auth/api-key-not-valid.'||c==='auth/invalid-api-key'){show();return;}
