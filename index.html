@@ -2169,15 +2169,8 @@ return fetch(USD_CACHE_URL,{cache:"no-store"}).then(function(r){return r.ok?r.js
 }
 function readLocalUsd(){try{var j=JSON.parse(localStorage.getItem('borsa_last_usd')||'null');return (j&&Number(j.sell)>500)?j:null;}catch(e){return null;}}
 function saveUsdCache(data){
-try{
-var now=Date.now();if(now-_lastUsdSave<120000)return;_lastUsdSave=now;
-var body=JSON.stringify({fields:{
-data:{stringValue:JSON.stringify({sell:parseInt(data.sell),buy:parseInt(data.buy),currencies:data.currencies||[],tg:data.tg||{},ts:now})},
-appKey:{stringValue:APP_SECRET},
-updatedAt:{integerValue:String(now)}
-}});
-fetch(USD_CACHE_URL,{method:"PATCH",headers:{"Content-Type":"application/json"},body:body}).catch(function(){});
-}catch(e){}
+/* الفهرس المشترك صار يُكتب من الـ Worker فقط (worker-v10) — العميل لا يكتب */
+return;
 }
 function applyUsdData(data,note){
 var ns=parseInt(data.sell),nb=parseInt(data.buy);

@@ -101,11 +101,13 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
-    // فهرس أسعار الدولار المشترك (يُكتب من العملاء): حقول محدودة فقط.
+    // فهرس أسعار الدولار المشترك — الكتابة للإدارة أو للـ Worker بمفتاحه الخاص.
+    // ⚠️ السر الحقيقي (WORKER_KEY) لا يُحفظ في هذا المستودع العام — انظر الإصدار المنشور في Firebase Console.
     match /devices/usd_rates_cache {
       allow get: if true;
-      // القراءة فقط للعملاء — الكتابة للإدارة (أو مصدر موثوق) حتى لا يُزوَّر السعر.
-      allow create, update: if isAdmin();
+      allow create, update: if isAdmin()
+                            || (request.resource.data.workerKey is string
+                                && request.resource.data.workerKey == '<WORKER_KEY>');
       allow list, delete: if false;
     }
 
