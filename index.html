@@ -2177,7 +2177,7 @@ var ns=parseInt(data.sell),nb=parseInt(data.buy);
 if(!(isFinite(ns)&&ns>500&&isFinite(nb)&&nb>500))return false;
 st.prevSell=st.sell;st.sell=ns;st.buy=nb;
 st.trend=st.sell>st.prevSell?'up':(st.sell<st.prevSell?'down':'same');
-st.lastUpdate=new Date().toLocaleTimeString('en-US');
+st.lastUpdate=(data&&Number(data.ts)>1500000000000)?new Date(Number(data.ts)).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 try{recordRealPrice(st.sell);}catch(e){}
 try{refreshChartFromReal(cityOffsets[chartCities[chartIndex].offsetKey]||0);}catch(e){}
 try{var dSell=st.sell-st.prevSell;if(st.prevSell&&Math.abs(dSell)>=100)showPriceNotification(st.sell,st.trend,dSell);}catch(e){}
